@@ -331,7 +331,7 @@ If you use the Books as Data MCP server in your research, please cite it as foll
 
 **APA (7th ed.)**
 
-> Bosse, A. (2026). *Books as Data MCP Server* (Version 0.31.0) [Software]. Research and Infrastructure Support (RISE), University of Basel. https://github.com/kintopp/books-as-data
+> Bosse, A. (2026). *Books as Data MCP Server* (Version 0.32.0) [Software]. Research and Infrastructure Support (RISE), University of Basel. https://github.com/kintopp/books-as-data
 
 **BibTeX**
 ```bibtex
@@ -339,7 +339,7 @@ If you use the Books as Data MCP server in your research, please cite it as foll
   author    = {Bosse, Arno},
   title     = {{Books as Data MCP Server}},
   year      = {2026},
-  version   = {0.31.0},
+  version   = {0.32.0},
   publisher = {Research and Infrastructure Support (RISE), University of Basel},
   url       = {https://github.com/kintopp/books-as-data},
   orcid     = {0000-0003-3681-1289},

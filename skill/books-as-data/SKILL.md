@@ -4,7 +4,7 @@ description: Sends the model to the research guidance tool of the MCP server (sg
 license: MIT
 compatibility: Requires the Books-as-Data MCP server and network access.
 metadata:
-  version: "0.31.0"
+  version: "0.32.0"
   last_updated: "2026-11-22"
 ---
 

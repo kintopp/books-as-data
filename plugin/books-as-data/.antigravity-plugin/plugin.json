@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "books-as-data",
   "displayName": "Books as Data",
-  "version": "0.31.0",
+  "version": "0.32.0",
   "description": "Search 750,000+ titles (1700–1900) from four Swiss libraries: full text, page images, fold-out plates and faceted counts.",
   "logo": "assets/logo.png",
   "author": {
