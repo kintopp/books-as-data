@@ -1,6 +1,6 @@
 {
   "name": "ub-sgbr-mcp",
-  "version": "0.30.2",
+  "version": "0.31.0",
   "private": true,
   "description": "MCP server for the \"Books as Data\" (RDV) GraphQL search platform of four Swiss libraries",
   "license": "MIT",
