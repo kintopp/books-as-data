@@ -2,27 +2,28 @@
   "manifest_version": "0.3",
   "name": "books-as-data",
   "display_name": "Books as Data",
-  "description": "An AI-assisted natural language interface for exploring \"Books as Data\", the digitised-books platform of four Swiss libraries.",
+  "description": "Search Books as Data, the joint platform of four Swiss libraries (UB Bern, UB Basel, ZHB Luzern, ZB Zürich): over 750,000 titles from 1700–1900, mostly German, with full text, page images and fold-out plates.",
   "long_description": "An open-source Model Context Protocol (MCP) server for the \"Books as Data\" platform. It provides natural language access for exploring, searching, and retrieving 750k+ titles from Swiss libraries, 1700–1900 — over a million records, under half with OCR full text. Ten tools cover metadata and keyword search, full record details, breakdowns by facet, exact two-dimension facet cross-tabs, paged OCR full-text retrieval, query autocompletion, AI-based IIIF-image analysis, per-page OCR text with layout coordinates, locating a phrase across a scanned volume's pages, plus the research guidance itself, one topic per call.",
   "author": {
-    "name": "Arno Bosse",
-    "url": "https://github.com/kintopp"
+    "name": "RISE (University of Basel)",
+    "url": "https://rise.unibas.ch"
   },
   "license": "MIT",
+  "icon": "assets/logo.png",
   "homepage": "https://github.com/kintopp/books-as-data",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kintopp/books-as-data"
+  },
   "documentation": "https://github.com/kintopp/books-as-data#readme",
   "support": "https://github.com/kintopp/books-as-data/issues",
   "keywords": [
-    "mcp",
-    "digital-library",
-    "digitised-books",
-    "graphql",
-    "elasticsearch",
-    "iiif",
-    "ocr",
     "books-as-data",
-    "rdv",
-    "swiss-books"
+    "digitised-books",
+    "ocr",
+    "iiif",
+    "libraries",
+    "digital-humanities"
   ],
   "server": {
     "type": "node",

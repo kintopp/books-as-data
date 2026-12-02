@@ -114,8 +114,8 @@ them.
 `manifest.json` (MCPB v0.3; the ten tools + five user_config entries — the
 sensitive `access_token` and four endpoint overrides, each mapped to its `SGBR_*`
 env var) is the source of truth for the Claude Desktop bundle.
-`npm run build:mcpb` (`scripts/build-mcpb.mjs`) stages `src/` + a
-**production-only** `npm ci --omit=dev --omit=optional` into a temp dir and packs it
+`npm run build:mcpb` (`scripts/build-mcpb.mjs`) stages `src/`, the plugins'
+`assets/logo.png` at the manifest's `icon` path, and a **production-only** `npm ci --omit=dev --omit=optional` into a temp dir and packs it
 → `dist/books-as-data.mcpb`
 (fat, ~2.4 MB, no devDeps; the repo's own `node_modules` is never touched). The
 `mcpb` CLI is a devDependency (`@anthropic-ai/mcpb`, local `node_modules/.bin`

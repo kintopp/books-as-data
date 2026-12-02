@@ -33,6 +33,8 @@ const PAYLOAD_FILES = ['manifest.json', 'package.json', 'package-lock.json'];
 const PAYLOAD_DIRS = ['src'];
 // The HTTP entry imports an optionalDependency, which the install below omits.
 const PAYLOAD_EXCLUDE = ['src/http.js'];
+// One image serves the bundle and the plugins; it is staged at manifest.json's `icon`.
+const ICON_SOURCE = 'plugin/books-as-data/assets/logo.png';
 
 const run = (cmd, args, cwd) =>
   execFileSync(cmd, args, { cwd, stdio: 'inherit' });
@@ -67,6 +69,8 @@ try {
   const { version } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
   const manifestPath = join(staging, 'manifest.json');
   const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+  mkdirSync(dirname(join(staging, manifest.icon)), { recursive: true });
+  cpSync(join(root, ICON_SOURCE), join(staging, manifest.icon));
   writeFileSync(manifestPath, `${JSON.stringify({ ...manifest, version }, null, 2)}\n`);
 
   // Production-only install → fat bundle without devDependencies.
