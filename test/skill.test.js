@@ -10,10 +10,10 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { inflateRawSync } from 'node:zlib';
-import { dirname, join, resolve, sep } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildSkillZip, readSkillFiles, SKILL_BUNDLE, SKILL_BUNDLE_ZIP, ENTRY_NAME } from '../scripts/build-skill.mjs';
 
@@ -120,21 +120,10 @@ test('a look-alike line in the SKILL.md body never stands in for a frontmatter f
 const PLUGIN = join(ROOT, 'plugin', 'books-as-data');
 const readJson = (...p) => JSON.parse(readFileSync(join(PLUGIN, ...p), 'utf8'));
 
-function listFiles(dir) {
-  return readdirSync(dir, { recursive: true })
-    .map(String)
-    .filter((rel) => !rel.split(sep).some((seg) => seg.startsWith('.')))
-    .filter((rel) => statSync(join(dir, rel)).isFile())
-    .sort()
-    .map((rel) => [rel.split(sep).join('/'), readFileSync(join(dir, rel), 'utf8')]);
-}
-
-test('the plugin carries an exact copy of the skill folder', () => {
-  assert.deepEqual(
-    listFiles(join(PLUGIN, 'skills', 'books-as-data')),
-    listFiles(join(ROOT, 'skill', 'books-as-data')),
-    'plugin/books-as-data/skills/ is stale — run `npm run build:skill` and commit the result',
-  );
+// The server's instructions and tool descriptions send the model to sgbr_guide; a
+// plugin skill would only add a second entry to each app's UI.
+test('the plugin carries no skill', () => {
+  assert.ok(!existsSync(join(PLUGIN, 'skills')), 'plugin/books-as-data/skills/ must not exist');
 });
 
 test('every plugin manifest names the plugin and carries package.json\'s version', () => {

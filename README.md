@@ -14,14 +14,15 @@ The sample [research-scenarios](docs/research-scenarios.md) are multilingual pro
 
 ### Hosted
 
-The easiest way to start is to install the Books as Data plugin. It adds the hosted version of the server as a connector, together with a short skill that tells the AI assistant how to use it. The server needs no account or sign-in information. Note: If you are on a free subscription plan, the use of any MCP server will consume your free usage quickly.
+The easiest way to start is to install the Books as Data plugin. It adds the hosted version of the server as a connector. The server needs no account or sign-in information. Note: If you are on a free subscription plan, the use of any MCP server will consume your free usage quickly.
 
 **Claude** ([claude.ai](https://claude.ai), or the Claude [desktop app](https://claude.com/download)): *// recommended* 
 
 1. Download [`books-as-data-claude.zip`](https://github.com/kintopp/books-as-data/raw/refs/heads/main/plugin/books-as-data-claude.zip).
 2. In Claude, go to *Settings* → _Plugins_ → *Browse plugins* (scroll down to the bottom) → *Add* → _Upload plugin_ and choose the file.
 3. Open the plugin, go to its _Connectors_ tab, and add the "Books-as-Data" connector.
-4. If you like, set the permissions for its tools in _Customize_ → _Connectors_, for example to "Always allow". All tools are read only.
+4. If you like, set the permissions for its tools in _Customize_ → _Connectors_, for example to "Always allow".
+5. To use it, start a new chat and select the plugin via the + symbol, or mention "Books as Data" at the start of the prompt. Claude asks for permission the first time each tool is used. All tools are read only.
 
 A free Claude account allows only one custom connector. To make room for it, you will need to remove (not just disable) any existing custom connector in _Customize_ → _Connectors_ first. Anthropic's [plugin instructions](https://claude.com/docs/plugins/overview#install-a-plugin) provides more details. If you added Books as Data as a custom connector before, remove it before you install the plugin, so the assistant does not see the tools twice. 
 
@@ -30,7 +31,7 @@ A free Claude account allows only one custom connector. To make room for it, you
 1. Download [`books-as-data-chatgpt.zip`](https://github.com/kintopp/books-as-data/raw/refs/heads/main/plugin/books-as-data-chatgpt.zip).
 2. In the ChatGPT desktop app, go to _Settings_ → _Plugins_ → _Add_ and *Upload plugin archive*. Select and *Add* the plugin.
 3. Next select, *Install plugin*. After this the plugin is available. 
-4. To use it, create a new chat, switch to ChatGPT 'Work' mode or Codex, and select the plugin via the + symbol. Else, type "@Books as Data" at the start of the prompt. 
+4. To use it, create a new chat, switch to ChatGPT 'Work' mode or Codex, and select the plugin via the + symbol. Else, type "@Books as Data" at the start of the prompt. ChatGPT asks for permission the first time each tool is used. All tools are read only.
 
 **Google Antigravity** ([Antigravity](https://antigravity.google) app):
 
@@ -38,16 +39,16 @@ A free Claude account allows only one custom connector. To make room for it, you
 2. In Antigravity, go to _Customizations_ → _Installed_ → _+ Create_. This opens a new conversation with a prompt that starts with the _plugin_ skill, followed by "Create a plugin that ...".
 3. Keep the _plugin_ skill. Replace "Create a plugin that ..." with "Install the attached Books as Data plugin", attach the zip file to the prompt, and send it.
 4. Antigravity installs the plugin. This can take a minute, and Antigravity may ask for permission to write to its plugins folder. Allow it.
-5. Start a new conversation to use the plugin. Antigravity asks for permission the first time each tool is used. All tools are read only.
+5. To use it, start a new conversation and mention "Books as Data" at the start of the prompt. Antigravity asks for permission the first time each tool is used. All tools are read only.
 
-The Antigravity plugin adds the connector only, without a skill: the server's `sgbr_guide` tool gives the assistant the same guidance. To update the plugin, install the new zip the same way. Advanced users can also unzip the file into a folder named `books-as-data` and move it into `~/.gemini/config/plugins/`, or install that folder with `agy plugin install <path>`.
+To update the plugin, install the new zip the same way. Advanced users can also unzip the file into a folder named `books-as-data` and move it into `~/.gemini/config/plugins/`, or install that folder with `agy plugin install <path>`.
 
-**Other AI clients:** add the hosted server as a remote MCP server (often called a "custom connector") with this URL, and leave the authentication settings empty:
+**Other AI clients:** add the hosted server as a remote MCP server (or "custom connector") with this URL, and leave the authentication settings empty:
 
 ```
 https://books-as-data-test.up.railway.app/mcp
 ```
-For example, the free version of [Mistral's Vibe](https://chat.mistral.ai) has excellent support for MCP servers, including components like interactive image viewers.
+For example, the free version of [Mistral's Vibe](https://chat.mistral.ai) has excellent support for MCP servers, including components like interactive image viewers. To make sure the assistant uses the server, mention "Books as Data" at the start of a new conversation. Most clients ask for permission the first time each tool is used. All tools are read only.
 
 ### Local
 
@@ -274,12 +275,12 @@ npm run test:cli         # just the CLI's own offline assertions
 npm run test:live        # ALSO run the live tests for the tools (= SGBR_LIVE=1 npm test)
 npm run test:pack        # pack → install with --omit=dev → launch both bins (needs the npm registry)
 npm run build:mcpb       # build the Claude Desktop bundle → dist/books-as-data.mcpb
-npm run build:skill      # sync SKILL.md's version, repack skill/<name>/ → the committed .skill zip + .skill.zip copy + plugin/books-as-data/
+npm run build:skill      # sync SKILL.md's version, repack skill/<name>/ → the committed .skill zip + .skill.zip copy + plugin manifest versions
 npm run build:docs       # regenerate docs/tools.md's generated blocks from the server
 npm run inspector        # open the MCP Inspector against the server
 ```
 
-The offline suite stubs the backend by construction: run `npm run test:live` before a release and after any backend-host change. Editing `SKILL.md` means running `npm run build:skill` and committing the result (`SKILL.md`, `.skill` and its `.skill.zip` copy, and the plugin's skill copy and manifests) — nothing else regenerates them, and `test/skill.test.js` fails if they disagree.
+The offline suite stubs the backend by construction: run `npm run test:live` before a release and after any backend-host change. Editing `SKILL.md` means running `npm run build:skill` and committing the result (`SKILL.md`, `.skill` and its `.skill.zip` copy, and the plugin manifests) — nothing else regenerates them, and `test/skill.test.js` fails if they disagree.
 
 CI (GitHub Actions, `.github/workflows/ci.yml`) runs two jobs on Node 24. **`build`** does `npm ci`, `npm run lint`, the offline `npm test`, and `npm run build:mcpb`. **`pack`** does `npm run test:pack`, which packs the tarball, installs it into a temp dir with `--omit=dev`, and launches both shipped bins for real — kept a separate job because it must reach the npm registry, which the offline suite deliberately avoids. The live tests (`SGBR_LIVE=1`) hit the public production APIs and are intentionally not run in CI, pending the library's policy on MCP access to its endpoints.
 

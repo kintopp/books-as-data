@@ -40,7 +40,7 @@ npm run inspector    # launch the MCP Inspector against the server
 npm run cli -- …     # headless CLI (scripts/cli.mjs); e.g. `npm run cli -- search "Basel" --max 5`
 npm run build:mcpb   # build the fat Claude Desktop bundle → dist/books-as-data.mcpb
 npm run build:skill  # sync SKILL.md's version, repack skill/<name>/ → the committed .skill zip + .skill.zip copy
-                     #   + plugin/books-as-data/ (skill copy, all three manifest versions)
+                     #   + the three plugin manifests' versions
 npm run build:docs   # regenerate docs/tools.md's wire-text blocks from the server
 npm run footprint    # token footprint of catalogue, instructions, skill, guide topics (exact with ANTHROPIC_API_KEY;
                      #   --estimate = chars/4, as test/footprint.test.js budgets it); calls no tool
@@ -180,9 +180,10 @@ side by side, all pointing at the hosted `/mcp` URL — under the connector key
 `Books-as-Data`, but `hosted` for Antigravity, which shows it as `books-as-data_hosted`.
 Each zip must carry only its own platform's files, at the archive root: Claude refuses
 an archive with more than one `plugin.json`, so the Antigravity zip carries its
-manifest as the root `plugin.json`. It has no `skills/`: Antigravity keeps the server
-instructions whole, and a skill there is an extra slash command. `build:skill` writes
-the `skills/` copy and all three manifest versions; never edit those by hand. ChatGPT cuts
+manifest as the root `plugin.json`. No plugin carries a skill: the server instructions
+and the tool descriptions already send the model to `sgbr_guide`, and a skill only adds
+an entry to each app's UI (a slash command in Antigravity). `build:skill` writes all
+three manifest versions; never edit those by hand. ChatGPT cuts
 `shortDescription` off after 57 characters. Installed copies update only when
 `version` changes, and the URL is baked in, so a host change needs a release.
 

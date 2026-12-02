@@ -14,14 +14,14 @@
 // Node's bundled one compress the same input to different byte counts, which is
 // exactly a CI-vs-laptop mismatch. Content in, bytes out.
 //
-// It also writes the same files into the plugin folder's skills/<name>/ and the
-// version into every plugin manifest: a marketplace installs the plugin from a git
-// subdirectory, so the skill must sit inside that folder as real files.
+// It also writes the version into every plugin manifest. The plugins carry no copy
+// of the skill: the server's instructions and tool descriptions already send the
+// model to sgbr_guide.
 //
-// Usage: npm run build:skill   →   skill/books-as-data.skill + .skill.zip + plugin/books-as-data/
+// Usage: npm run build:skill   →   skill/books-as-data.skill + .skill.zip + plugin manifest versions
 
 import { crc32 } from 'node:zlib';
-import { mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -165,17 +165,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   writeFileSync(join(root, SKILL_BUNDLE), zip);
   writeFileSync(join(root, SKILL_BUNDLE_ZIP), zip);
 
-  const pluginSkills = join(root, PLUGIN_DIR, 'skills');
-  rmSync(pluginSkills, { recursive: true, force: true });
-  for (const { name, content } of files) {
-    const dest = join(pluginSkills, name);
-    mkdirSync(dirname(dest), { recursive: true });
-    writeFileSync(dest, content);
-  }
   const { version } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
   for (const rel of PLUGIN_MANIFESTS) {
     const manifest = JSON.parse(readFileSync(join(root, rel), 'utf8'));
     writeFileSync(join(root, rel), `${JSON.stringify({ ...manifest, version }, null, 2)}\n`);
   }
-  console.log(`${SKILL_BUNDLE} + .zip copy + ${PLUGIN_DIR}/ ← ${SKILL_DIR}/ (${files.length} files, ${zip.length} bytes)`);
+  console.log(`${SKILL_BUNDLE} + .zip copy ← ${SKILL_DIR}/ (${files.length} files, ${zip.length} bytes); ${PLUGIN_MANIFESTS.length} plugin manifests stamped`);
 }
