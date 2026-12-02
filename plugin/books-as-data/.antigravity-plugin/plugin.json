@@ -1,0 +1,28 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "books-as-data",
+  "displayName": "Books as Data",
+  "version": "0.30.2",
+  "description": "Search 750,000+ titles (1700–1900) from four Swiss libraries: full text, page images, fold-out plates and faceted counts.",
+  "logo": "assets/logo.png",
+  "author": {
+    "name": "RISE (University of Basel)",
+    "url": "https://rise.unibas.ch"
+  },
+  "homepage": "https://github.com/kintopp/books-as-data",
+  "repository": "https://github.com/kintopp/books-as-data",
+  "license": "MIT",
+  "keywords": [
+    "books-as-data",
+    "digitised-books",
+    "ocr",
+    "iiif",
+    "libraries",
+    "digital-humanities"
+  ],
+  "suggestedPrompts": [
+    "Search Books as Data for 19th-century works on alpine botany",
+    "Analyze publication counts by decade and language for Zurich imprints",
+    "Locate and inspect illustrations or fold-out maps in a digitized volume"
+  ]
+}

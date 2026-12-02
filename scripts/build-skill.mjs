@@ -15,7 +15,7 @@
 // exactly a CI-vs-laptop mismatch. Content in, bytes out.
 //
 // It also writes the same files into the plugin folder's skills/<name>/ and the
-// version into both plugin manifests: a marketplace installs the plugin from a git
+// version into every plugin manifest: a marketplace installs the plugin from a git
 // subdirectory, so the skill must sit inside that folder as real files.
 //
 // Usage: npm run build:skill   →   skill/books-as-data.skill + .skill.zip + plugin/books-as-data/
@@ -37,8 +37,13 @@ export const SKILL_BUNDLE_ZIP = `${SKILL_BUNDLE}.zip`;
 // entry must carry that folder level — a bare SKILL.md at the root will not load.
 export const ENTRY_NAME = `${SKILL_NAME}/SKILL.md`;
 export const PLUGIN_DIR = join('plugin', SKILL_NAME);
-// Claude reads .claude-plugin/plugin.json; ChatGPT and Codex read the root plugin.json.
-export const PLUGIN_MANIFESTS = [join(PLUGIN_DIR, '.claude-plugin', 'plugin.json'), join(PLUGIN_DIR, 'plugin.json')];
+// Claude reads .claude-plugin/plugin.json; ChatGPT and Codex read the root plugin.json;
+// Antigravity prefers .antigravity-plugin/plugin.json, which its zip carries at the root.
+export const PLUGIN_MANIFESTS = [
+  join(PLUGIN_DIR, '.claude-plugin', 'plugin.json'),
+  join(PLUGIN_DIR, 'plugin.json'),
+  join(PLUGIN_DIR, '.antigravity-plugin', 'plugin.json'),
+];
 
 /**
  * Every file in the skill folder as [{ name, content }], `name` being its

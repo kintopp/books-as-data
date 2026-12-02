@@ -40,7 +40,7 @@ npm run inspector    # launch the MCP Inspector against the server
 npm run cli -- …     # headless CLI (scripts/cli.mjs); e.g. `npm run cli -- search "Basel" --max 5`
 npm run build:mcpb   # build the fat Claude Desktop bundle → dist/books-as-data.mcpb
 npm run build:skill  # sync SKILL.md's version, repack skill/<name>/ → the committed .skill zip + .skill.zip copy
-                     #   + plugin/books-as-data/ (skill copy, both manifest versions)
+                     #   + plugin/books-as-data/ (skill copy, all three manifest versions)
 npm run build:docs   # regenerate docs/tools.md's wire-text blocks from the server
 npm run footprint    # token footprint of catalogue, instructions, skill, guide topics (exact with ANTHROPIC_API_KEY;
                      #   --estimate = chars/4, as test/footprint.test.js budgets it); calls no tool
@@ -148,7 +148,7 @@ walk, by `test/packaging.test.js`).
 `package-lock.json` copies — a hand edit strands them, and `test/version.test.js`
 catches that). `config.js` imports `SERVER_VERSION` from it; `build:mcpb` stamps it
 into the staged `manifest.json` (the repo's copy has no `version`) and `build:skill`
-into SKILL.md's `metadata.version`, source and zip alike, and into both plugin manifests — so a bump means re-running
+into SKILL.md's `metadata.version`, source and zip alike, and into all three plugin manifests — so a bump means re-running
 `npm run build:skill` and committing the result. `CITATION.cff` (`version`,
 `date-released`) and the README's APA/BibTeX citation are edited by hand on a bump;
 `test/version.test.js` checks their version, not the date. `metadata.last_updated` moves on
@@ -169,15 +169,20 @@ Node's bundled one, so compressing it made the byte comparison fail in CI while
 passing locally. So an unchanged rebuild is byte-identical and never dirties the
 tree. Nothing else regenerates it.
 
-`plugin/books-as-data/` is the source of the two plugin zips users upload by hand,
+`plugin/books-as-data/` is the source of the three plugin zips users upload by hand,
 built into `plugin/` and committed, so collaborators can download them from the remote
 (claude.ai/Desktop: Customize → Plugins → Upload plugin; ChatGPT: personal plugin
-upload). It is not listed in any marketplace. It holds Claude files
-(`.claude-plugin/plugin.json`, `.mcp.json`) and Agent Plugins files (`plugin.json`,
-`mcp.json`) side by side, both pointing at the hosted `/mcp` URL under the connector
-key `Books-as-Data`. Each zip must carry only its own platform's files, at the archive
-root: Claude refuses an archive with more than one `plugin.json`. `build:skill` writes
-the `skills/` copy and both manifest versions; never edit those by hand. ChatGPT cuts
+upload; Antigravity: attach the zip to a `/plugin` prompt). It is not listed in any
+marketplace. It holds Claude files (`.claude-plugin/plugin.json`, `.mcp.json`), Agent
+Plugins files (`plugin.json`, `mcp.json`) and Antigravity files
+(`.antigravity-plugin/plugin.json`, `mcp_config.json`, `assets/logo.png`, `README.md`)
+side by side, all pointing at the hosted `/mcp` URL — under the connector key
+`Books-as-Data`, but `hosted` for Antigravity, which shows it as `books-as-data_hosted`.
+Each zip must carry only its own platform's files, at the archive root: Claude refuses
+an archive with more than one `plugin.json`, so the Antigravity zip carries its
+manifest as the root `plugin.json`. It has no `skills/`: Antigravity keeps the server
+instructions whole, and a skill there is an extra slash command. `build:skill` writes
+the `skills/` copy and all three manifest versions; never edit those by hand. ChatGPT cuts
 `shortDescription` off after 57 characters. Installed copies update only when
 `version` changes, and the URL is baked in, so a host change needs a release.
 

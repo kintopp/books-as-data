@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "hosted": {
+      "serverUrl": "https://books-as-data-test.up.railway.app/mcp"
+    }
+  }
+}

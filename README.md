@@ -32,6 +32,16 @@ A free Claude account allows only one custom connector. To make room for it, you
 3. Next select, *Install plugin*. After this the plugin is available. 
 4. To use it, create a new chat, switch to ChatGPT 'Work' mode or Codex, and select the plugin via the + symbol. Else, type "@Books as Data" at the start of the prompt. 
 
+**Google Antigravity** ([Antigravity](https://antigravity.google) app):
+
+1. Download [`books-as-data-antigravity.zip`](https://github.com/kintopp/books-as-data/raw/refs/heads/main/plugin/books-as-data-antigravity.zip). Do not unzip it.
+2. In Antigravity, go to _Customizations_ → _Installed_ → _+ Create_. This opens a new conversation with a prompt that starts with the _plugin_ skill, followed by "Create a plugin that ...".
+3. Keep the _plugin_ skill. Replace "Create a plugin that ..." with "Install the attached Books as Data plugin", attach the zip file to the prompt, and send it.
+4. Antigravity installs the plugin. This can take a minute, and Antigravity may ask for permission to write to its plugins folder. Allow it.
+5. Start a new conversation to use the plugin. Antigravity asks for permission the first time each tool is used. All tools are read only.
+
+The Antigravity plugin adds the connector only, without a skill: the server's `sgbr_guide` tool gives the assistant the same guidance. To update the plugin, install the new zip the same way. Advanced users can also unzip the file into a folder named `books-as-data` and move it into `~/.gemini/config/plugins/`, or install that folder with `agy plugin install <path>`.
+
 **Other AI clients:** add the hosted server as a remote MCP server (often called a "custom connector") with this URL, and leave the authentication settings empty:
 
 ```

@@ -115,7 +115,7 @@ test('a look-alike line in the SKILL.md body never stands in for a frontmatter f
   assert.throws(() => buildSkillZip(undated), /metadata\.last_updated/);
 });
 
-// --- plugin/books-as-data/: what a marketplace installs on Claude and ChatGPT ---
+// --- plugin/books-as-data/: what Claude, ChatGPT and Antigravity install ---
 
 const PLUGIN = join(ROOT, 'plugin', 'books-as-data');
 const readJson = (...p) => JSON.parse(readFileSync(join(PLUGIN, ...p), 'utf8'));
@@ -137,29 +137,44 @@ test('the plugin carries an exact copy of the skill folder', () => {
   );
 });
 
-test('both plugin manifests name the plugin and carry package.json\'s version', () => {
+test('every plugin manifest names the plugin and carries package.json\'s version', () => {
   const { version } = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
   const claude = readJson('.claude-plugin', 'plugin.json');
   const portable = readJson('plugin.json');
-  for (const m of [claude, portable]) {
+  const antigravity = readJson('.antigravity-plugin', 'plugin.json');
+  for (const m of [claude, portable, antigravity]) {
     assert.equal(m.name, 'books-as-data');
     assert.equal(m.version, version, 'run `npm run build:skill` and commit the result');
   }
   assert.equal(claude.displayName, 'Books as Data');
   assert.equal(portable.extensions?.['com.openai']?.interface?.displayName, 'Books as Data');
   assert.equal(portable.$schema, 'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json');
+  assert.equal(antigravity.displayName, 'Books as Data');
+  assert.equal(antigravity.$schema, 'https://antigravity.google/schemas/v1/plugin.json');
+});
+
+// Antigravity's Marketplace requires these fields and a bundled logo.
+test('the Antigravity manifest is complete enough for its Marketplace', () => {
+  const m = readJson('.antigravity-plugin', 'plugin.json');
+  for (const key of ['description', 'logo', 'suggestedPrompts', 'author']) assert.ok(m[key], `missing ${key}`);
+  assert.ok(m.suggestedPrompts.length <= 3);
+  assert.ok(existsSync(join(PLUGIN, m.logo)), `${m.logo} is missing`);
+  assert.ok(existsSync(join(PLUGIN, 'README.md')));
 });
 
 // Claude reads .mcp.json with type "http"; the Agent Plugins schema behind mcp.json
 // calls the same transport "streamable-http" and allows no other server keys.
 // The key is the connector's label: Claude shows it as written and ChatGPT capitalises
 // its first letter, and neither allows a space, so "Books-as-Data" reads the same on both.
-test('both MCP configs point at the hosted server', () => {
+test('every MCP config points at the hosted server', () => {
   const url = 'https://books-as-data-test.up.railway.app/mcp';
   assert.deepEqual(readJson('.mcp.json').mcpServers, { 'Books-as-Data': { type: 'http', url } });
   const portable = readJson('mcp.json');
   assert.equal(portable.$schema, 'https://agent-plugins.org/schemas/1.0.0/mcp.schema.json');
   assert.deepEqual(portable.mcpServers, { 'Books-as-Data': { type: 'streamable-http', url } });
+  // Antigravity reads only mcp_config.json, takes `serverUrl`, and shows the server as
+  // `<plugin>_<key>`, so the key names the server: books-as-data_hosted.
+  assert.deepEqual(readJson('mcp_config.json').mcpServers, { hosted: { serverUrl: url } });
 });
 
 test('the plugin has no top-level bin/ directory, which claude.ai refuses', () => {
