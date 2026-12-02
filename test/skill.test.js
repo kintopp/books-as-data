@@ -142,6 +142,19 @@ test('every plugin manifest names the plugin and carries package.json\'s version
   assert.equal(antigravity.$schema, 'https://antigravity.google/schemas/v1/plugin.json');
 });
 
+test('every manifest shows the bundled logo', () => {
+  const paths = [
+    readJson('.claude-plugin', 'plugin.json').icon,
+    readJson('plugin.json').extensions?.['com.openai']?.interface?.logo,
+    readJson('plugin.json').extensions?.['com.openai']?.interface?.composerIcon,
+    readJson('.antigravity-plugin', 'plugin.json').logo,
+  ];
+  for (const p of paths) {
+    assert.ok(p, 'a manifest names no logo');
+    assert.ok(existsSync(join(PLUGIN, p)), `${p} is missing from the plugin folder`);
+  }
+});
+
 // Antigravity's Marketplace requires these fields and a bundled logo.
 test('the Antigravity manifest is complete enough for its Marketplace', () => {
   const m = readJson('.antigravity-plugin', 'plugin.json');

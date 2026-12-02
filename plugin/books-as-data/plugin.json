@@ -25,7 +25,9 @@
         "shortDescription": "Search historical books from Swiss libraries.",
         "developerName": "RISE (University of Basel)",
         "category": "Productivity",
-        "websiteURL": "https://github.com/kintopp/books-as-data"
+        "websiteURL": "https://github.com/kintopp/books-as-data",
+        "logo": "./assets/logo.png",
+        "composerIcon": "./assets/logo.png"
       }
     }
   }

@@ -175,9 +175,9 @@ built into `plugin/` and committed, so collaborators can download them from the 
 upload; Antigravity: attach the zip to a `/plugin` prompt). It is not listed in any
 marketplace. It holds Claude files (`.claude-plugin/plugin.json`, `.mcp.json`), Agent
 Plugins files (`plugin.json`, `mcp.json`) and Antigravity files
-(`.antigravity-plugin/plugin.json`, `mcp_config.json`, `assets/logo.png`, `README.md`)
-side by side, all pointing at the hosted `/mcp` URL — under the connector key
-`Books-as-Data`, but `hosted` for Antigravity, which shows it as `books-as-data_hosted`.
+(`.antigravity-plugin/plugin.json`, `mcp_config.json`, `README.md`) side by side, plus
+one `assets/logo.png` that every zip carries and every manifest names. All three MCP
+configs point at the hosted `/mcp` URL, under the connector key `Books-as-Data`, but `hosted` for Antigravity, which shows it as `books-as-data_hosted`.
 Each zip must carry only its own platform's files, at the archive root: Claude refuses
 an archive with more than one `plugin.json`, so the Antigravity zip carries its
 manifest as the root `plugin.json`. No plugin carries a skill: the server instructions

@@ -10,6 +10,7 @@
   "homepage": "https://github.com/kintopp/books-as-data",
   "repository": "https://github.com/kintopp/books-as-data",
   "license": "MIT",
+  "icon": "./assets/logo.png",
   "keywords": [
     "books-as-data",
     "digitised-books",
