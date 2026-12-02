@@ -182,9 +182,9 @@ Roughly a sixth of all records are single **fold-out plates** (`object_type: fol
 
 **Why it matters:** Swiss official statistics was born in this period and much of its output survives as fold-out tables. Read cell by cell from the page image, such a plate becomes structured data that can be checked against its own totals and percentages.
 
-**Optional follow-up:** *Transcribe the table into CSV so I can analyse it — keep the original column headings, flag every cell you could not read with confidence, and give me the file for download.*
-
 <p align="center"><img src="images/statistics.webp" width="75%" alt="The answer to the CSV follow-up beside a full-resolution crop of the emigration table’s figures, listing printed inconsistencies: yearly entries that do not add up to the printed totals, and percentages that do not match the population figures."></p>
+
+**Optional follow-up:** *Transcribe the table into CSV so I can analyse it — keep the original column headings, flag every cell you could not read with confidence, and give me the file for download.*
 
 ## For the Library
 
