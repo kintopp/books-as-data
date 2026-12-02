@@ -6,6 +6,8 @@
 // - it starts with SGBR_ACCESS_TOKEN set, or its refusal quotes the token
 // - the MCP endpoint answers on a path other than /mcp, or another path answers anything but 404
 // - /health is closed or checks the Host
+// - /icon.png or /favicon.ico serves anything but the signet PNG, or checks the Host
+// - serverInfo names no icon on the public host, or names one when there is no public host
 // - it lists other tools than stdio, or a tool call fails on either protocol revision
 // - its backend requests are not tagged `(http)` in the User-Agent
 // - a foreign or malformed Origin passes, or claude.ai or Origin: null is refused; with a
@@ -24,6 +26,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
 import { once } from 'node:events';
+import { readFileSync } from 'node:fs';
 import { request } from 'node:http';
 import { join } from 'node:path';
 import { ENVELOPE, MODERN_VERSION, ROOT, withClient } from './helpers.js';
@@ -164,6 +167,45 @@ test('/health is public and reports the version and commit', async () => {
     assert.equal(body.commit, 'abc123');
     assert.match(body.node, /^v24\./);
     assert.equal((await fetch(`${server.url}/health`, { method: 'POST' })).status, 404);
+  });
+});
+
+test('the signet is public at /icon.png and /favicon.ico', async () => {
+  const logo = readFileSync(join(ROOT, 'plugin', 'books-as-data', 'assets', 'logo.png'));
+  await withServer({ MCP_ALLOWED_HOSTS: 'mcp.example.org' }, async (server) => {
+    for (const path of ['/icon.png', '/favicon.ico']) {
+      const res = await fetch(`${server.url}${path}`);
+      assert.equal(res.status, 200, path);
+      assert.equal(res.headers.get('content-type'), 'image/png', path);
+      assert.deepEqual(Buffer.from(await res.arrayBuffer()), logo, path);
+      assert.equal((await fetch(`${server.url}${path}`, { method: 'POST' })).status, 404, path);
+    }
+  });
+});
+
+test('serverInfo names the icon on the public host, and none without one', async () => {
+  const init = { protocolVersion: LEGACY, capabilities: {}, clientInfo: { name: 't', version: '0' } };
+  const rpc = { jsonrpc: '2.0', id: 1, method: 'initialize', params: init };
+  await withServer({}, async (server) => {
+    const info = (await post(server, { 'mcp-protocol-version': LEGACY }, rpc)).body?.result?.serverInfo;
+    assert.equal(info?.icons, undefined);
+    assert.equal(info?.title, undefined, 'a title breaks Claude Desktop\'s tool search');
+  });
+  await withServer({ RAILWAY_PUBLIC_DOMAIN: 'mcp.example.org' }, async (server) => {
+    const res = await new Promise((resolve, reject) => {
+      const body = JSON.stringify(rpc);
+      const req = request(server.mcp, {
+        method: 'POST',
+        headers: { 'mcp-protocol-version': LEGACY, host: 'mcp.example.org', 'content-type': 'application/json',
+          accept: 'application/json, text/event-stream', 'content-length': Buffer.byteLength(body) },
+      }, (r) => { let t = ''; r.on('data', (c) => { t += c; }); r.on('end', () => resolve(parseBody(t))); });
+      req.on('error', reject);
+      req.end(body);
+    });
+    const icon = res?.result?.serverInfo?.icons?.[0];
+    assert.equal(icon?.src, 'https://mcp.example.org/icon.png');
+    assert.equal(icon?.mimeType, 'image/png');
+    assert.match(res?.result?.serverInfo?.websiteUrl ?? '', /^https:\/\//);
   });
 });
 

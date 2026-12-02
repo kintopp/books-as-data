@@ -350,7 +350,8 @@ tool → shaper):
   (`createMcpHandler` + `toNodeHandler`, after skkg-mcp), never a mode of
   `index.js`, since the `.mcpb` launches that. Anonymous only: it refuses to start
   with `SGBR_ACCESS_TOKEN` set. The endpoint is `/mcp`; every other path
-  but a public `GET /health` gets 404. Origin/Host
+  but a public `GET /health` and the signet at `GET /icon.png` (also `/favicon.ico`,
+  and `serverInfo.icons` on the public host) gets 404. Origin/Host
   checks against DNS rebinding live in `src/lib/origin.js`; every call is logged at
   a level, without its input or error message — a failure only by `error_type` and
   `status` (`useHostedLog` in `src/lib/tool.js`).

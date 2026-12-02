@@ -14,6 +14,7 @@ export const SERVER_NAME = 'books-as-data';
 // connectors. The stable machine `name` gives a clean slug. The friendly label
 // lives only in manifest.json `display_name` (the .mcpb bundle path).
 export const SERVER_VERSION = pkg.version;
+export const SERVER_WEBSITE_URL = 'https://github.com/kintopp/books-as-data';
 
 // Outbound User-Agent, so the library can attribute this server's traffic in its
 // logs. SGBR_ENTRY_POINT is set by the launcher (manifest.json → `mcpb`, the bbad

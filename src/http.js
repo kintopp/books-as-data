@@ -5,6 +5,7 @@
 
 import { createServer as createHttpServer } from 'node:http';
 import { once } from 'node:events';
+import { readFile } from 'node:fs/promises';
 import { createMcpHandler } from '@modelcontextprotocol/server';
 import { toNodeHandler } from '@modelcontextprotocol/node';
 import { createServer } from './server.js';
@@ -49,7 +50,14 @@ try {
   refuse(err.message);
 }
 
-const handler = createMcpHandler(() => createServer(), {
+// The plugins' signet, served for clients that show a connector's icon. An npm install
+// ships no plugin/, so the icon routes then stay 404 rather than failing the start.
+const icon = await readFile(new URL('../plugin/books-as-data/assets/logo.png', import.meta.url)).catch(() => null);
+const icons = icon && RAILWAY_PUBLIC_DOMAIN
+  ? [{ src: `https://${RAILWAY_PUBLIC_DOMAIN}/icon.png`, mimeType: 'image/png', sizes: ['512x512'] }]
+  : undefined;
+
+const handler = createMcpHandler(() => createServer({ icons }), {
   maxRequestBodySize: HTTP_MAX_BODY_BYTES,
   onerror: (err) => log('error', 'transport error', err),
 });
@@ -178,6 +186,9 @@ const server = createHttpServer((req, res) => {
   } else if (pathname === '/health' && req.method === 'GET') {
     // No Host check: platform health probes use their own Host.
     sendJson(res, 200, health());
+  } else if (icon && (pathname === '/icon.png' || pathname === '/favicon.ico') && req.method === 'GET') {
+    res.writeHead(200, { 'content-type': 'image/png', 'content-length': icon.length, 'cache-control': 'public, max-age=86400' });
+    res.end(icon);
   } else {
     sendJson(res, 404, { error: 'Not found' });
   }

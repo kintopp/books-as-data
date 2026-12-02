@@ -2,7 +2,7 @@
 
 `src/http.js` serves the same ten tools over stateless Streamable HTTP, so claude.ai and other web clients can use them without a local install. `src/index.js` stays the stdio entry, and the only one the `.mcpb` bundle ships. The server holds no credentials and only reads the public `books-as-data.ch` services.
 
-The endpoint is `POST /mcp`. Every other path answers 404. `GET /health` is public and returns `{ status, server, version, commit, node }`. `GET` and `DELETE` on the endpoint answer 405, because there are no sessions.
+The endpoint is `POST /mcp`. Every other path answers 404. `GET /health` is public and returns `{ status, server, version, commit, node }`. `GET /icon.png` and `GET /favicon.ico` serve the plugins' logo, and the server names `/icon.png` as its icon in `serverInfo.icons`, for clients that show a connector's icon. `GET` and `DELETE` on the endpoint answer 405, because there are no sessions.
 
 The HTTP entry serves anonymous access only. It refuses to start with `SGBR_ACCESS_TOKEN` set, because a shared endpoint must not serve ACL-restricted records to everyone who has the URL.
 
