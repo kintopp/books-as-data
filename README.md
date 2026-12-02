@@ -23,7 +23,7 @@ The easiest way to start is to install the Books as Data plugin. It adds the hos
 3. Open the plugin, go to its _Connectors_ tab, and add the "Books-as-Data" connector.
 4. If you like, set the permissions for its tools in _Customize_ → _Connectors_, for example to "Always allow". All tools are read only.
 
-**N.B.** A free Claude account allows only one custom connector. To make room for it, you will need to remove (not just disable) any existing custom connector in _Customize_ → _Connectors_ first. Anthropic's [plugin instructions](https://claude.com/docs/plugins/overview#install-a-plugin) provides more details. If you added Books as Data as a custom connector before, remove it before you install the plugin, so the assistant does not see the tools twice. 
+A free Claude account allows only one custom connector. To make room for it, you will need to remove (not just disable) any existing custom connector in _Customize_ → _Connectors_ first. Anthropic's [plugin instructions](https://claude.com/docs/plugins/overview#install-a-plugin) provides more details. If you added Books as Data as a custom connector before, remove it before you install the plugin, so the assistant does not see the tools twice. 
 
 **ChatGPT** ([desktop app](https://chatgpt.com/download/) – not chatgpt.com):
 
