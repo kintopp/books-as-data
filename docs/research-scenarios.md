@@ -122,6 +122,7 @@ Note: The inconsistent mix of languages in the answers is a side-effect of Claud
 - Where the almanac itself is missing, a digitised history of it can stand in: its OCR points to the facsimiles it reprints, and `sgbr_inspect_image` shows them.
 
 **Why it matters:** Almanacs reached print runs no learned book approached — for much of the countryside they were the *only* book bought annually — yet they survive worse than almost any other print: read to pieces, replaced every year, and rarely collected by learned libraries. The corpus shows that survival bias at once: two copies of the almanac against a nineteenth-century history and some 260 books that mention it.
+
 ## Reading the Full Text
 
 `sgbr_get_fulltext` reads a digitised book's OCR text in sections, or a span of scan pages with each page marked. The text is uncorrected machine recognition of mostly Fraktur print — usable for finding and skimming, never quotable without verification. For page-level work, `sgbr_locate_text` finds the scanned page for a phrase, `sgbr_get_page_ocr` returns that page's text and layout boxes, and `sgbr_inspect_image` checks the crucial passage against the page image.
@@ -138,7 +139,9 @@ Note: The inconsistent mix of languages in the answers is a side-effect of Claud
 
 **Why it matters:** OCR errors in dialect are hard to spot: the misread „Stuchl" looks as plausible as the correct „Stuehl" (chair), and a standard German dictionary knows neither. Having the model check the verses against the page image catches these errors.
 
-**Optional follow-up:** *Erstell mir eine Lesefassung des Gedichts als Dokument zum Herunterladen: Originalverse nach dem Seitenbild korrigiert, daneben eine Zeile für Zeile nachgeführte hochdeutsche Übertragung — und vermerke, wo die OCR danebenlag.*
+**Optional follow-up:** *Erstell mir eine Lesefassung des Gedichts als Dokument zum Herunterladen: Originalverse nach dem Seitenbild korrigiert, daneben eine Zeile für Zeile nachgeführte hochdeutsche Übertragung — und vermerke, wo die OCR danebenlag.* [Demo](https://claude.ai/artifact/LVBy2PeZ38V9g1HL4QzhUo#bfaf4dbd-9a8d)
+
+<p align="center"><img src="images/hebel1.webp" width="75%" alt="The reading edition of „Erinnerung an Basel“ as a table of verse number, original dialect line and High German rendering, with a Claude comment on verse 1.5 asking whether the rendering should keep the printed full stop instead of a question mark."></p>
 
 ### 10. Where the Dragons Are
 
@@ -151,6 +154,8 @@ Note: The inconsistent mix of languages in the answers is a side-effect of Claud
 - `sgbr_inspect_image` verifies the key passages before they are quoted, and `sgbr_get_record` supplies the `viewer_url` with `?page=` for each citation.
 
 **Why it matters:** Scheuchzer's dragons are usually told through a few famous engravings and his catalogue of sightings. Reading every occurrence across a whole work shows where the word sits in his system of nature. In 1752 he files it under weather, explaining the legends away as misread meteors. His catalogue of dragon sightings is in his earlier works, so anyone citing it needs those, not this edition.
+
+<p align="center"><img src="images/drachen.webp" width="75%" alt="Detail of a Fraktur page from Scheuchzer’s Natur-Historie des Schweitzerlandes with the hyphenated word „Drachen-“ highlighted, followed by the heading „Von Feurigen Pfeilen / Spiessen / Brünnenden Balken / und ganzen Heerzeugen“."></p>
 
 ## Looking at What OCR Cannot Read
 
@@ -178,6 +183,8 @@ Roughly a sixth of all records are single **fold-out plates** (`object_type: fol
 **Why it matters:** Swiss official statistics was born in this period and much of its output survives as fold-out tables. Read cell by cell from the page image, such a plate becomes structured data that can be checked against its own totals and percentages.
 
 **Optional follow-up:** *Transcribe the table into CSV so I can analyse it — keep the original column headings, flag every cell you could not read with confidence, and give me the file for download.*
+
+<p align="center"><img src="images/statistics.webp" width="75%" alt="The answer to the CSV follow-up beside a full-resolution crop of the emigration table’s figures, listing printed inconsistencies: yearly entries that do not add up to the printed totals, and percentages that do not match the population figures."></p>
 
 ## For the Library
 
