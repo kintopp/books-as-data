@@ -420,7 +420,9 @@ claim no broader than the data supports:
   misreads, period spelling, and the availability class (topic `collection`) all
   suppress hits — a thin full-text count often means the OCR misread the word,
   not that the topic is missing. Argue from absence only after checking coverage
-  and triangulating: metadata scope (`title`/`subject`), spelling variants, fuzzy.
+  and triangulating: metadata scope (`title`/`subject`), spelling variants, fuzzy,
+  and, when the answer could be a map, table or picture, a separate
+  `object_type: ["foldout"]` search with no year filter (topic `foldouts`).
 
 ## Ordering and scale
 
@@ -571,6 +573,11 @@ Read this before working with fold-out plates (`object_type: foldout`).
   buckets are broad, and ~20,000 plates sit in `Sonstige` (other), so also search
   the descriptions in German (`scope: "image_description"`, `Wappen`, `Pferd`):
   for `Karte`, foldouts return ~2,600 by OCR, ~22,000 with them.
+- **Dates and titles come from the parent book.** A map of an 1847 event
+  often sits in a book printed decades later, so don't narrow foldout
+  searches to the event's years. Search work-level terms as well as
+  figure-level ones; such plates often match on the parent title, not the
+  description, which quotes the plate's own title in its original language.
 - **Recognising one.** A foldout carries `availability: Falttafel` on both the
   search hit and `sgbr_get_record` (as does its record note, "nur eine einzelne
   Falttafel aus dem oben verlinkten Buch"), and its *title* is the parent work's,
