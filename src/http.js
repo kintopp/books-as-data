@@ -11,6 +11,7 @@ import { toNodeHandler } from '@modelcontextprotocol/node';
 import { createServer } from './server.js';
 import { useHostedLog } from './lib/tool.js';
 import { getAccessToken } from './lib/auth.js';
+import { callerIpFrom, runAsCaller } from './lib/caller.js';
 import { parseAllowedOrigins, isAllowedOrigin, allowedHosts, isAllowedHost } from './lib/origin.js';
 import { SERVER_NAME, SERVER_VERSION } from './config.js';
 import {
@@ -131,7 +132,7 @@ async function handleTransport(req, res) {
 
   flushOnWriteHead(res);
   try {
-    await handleRequest(req, res);
+    await runAsCaller(callerIpFrom(req.headers), () => handleRequest(req, res));
   } catch (err) {
     // After a 504, toNodeHandler's unconditional writeHead throws ERR_HTTP_HEADERS_SENT.
     if (!timedOut || err.code !== 'ERR_HTTP_HEADERS_SENT') throw err;

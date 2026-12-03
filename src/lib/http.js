@@ -7,6 +7,7 @@
 
 import { REQUEST_TIMEOUT_MS, MAX_RETRIES, RETRY_MAX_DELAY_MS, userAgent } from '../config.js';
 import { abortableSleep, throwIfAborted } from './async.js';
+import { forwardedFor } from './caller.js';
 
 const RETRYABLE_STATUS = new Set([429, 500, 502, 503, 504]);
 const backoffMs = (attempt) => Math.min(1000 * 2 ** attempt, RETRY_MAX_DELAY_MS); // 1s, 2s, 4s, … capped
@@ -58,7 +59,11 @@ export function parseRetryAfter(res) {
 export async function fetchWithRetry(url, { signal, fetchOptions = {}, service, makeError, onOk }) {
   // Set here, not per client, so no client can go out unidentified — including
   // the collection client, whose no-auth policy doesn't extend to this header.
-  fetchOptions = { ...fetchOptions, headers: { ...fetchOptions.headers, 'User-Agent': userAgent() } };
+  const ip = forwardedFor(url);
+  fetchOptions = {
+    ...fetchOptions,
+    headers: { ...fetchOptions.headers, 'User-Agent': userAgent(), ...(ip && { 'X-Forwarded-For': ip }) },
+  };
   let lastError;
   let timeouts = 0;
   for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {

@@ -10,6 +10,9 @@
 // - serverInfo names no icon on the public host, or names one when there is no public host
 // - it lists other tools than stdio, or a tool call fails on either protocol revision
 // - its backend requests are not tagged `(http)` in the User-Agent
+// - a backend request lacks the caller's X-Real-IP as X-Forwarded-For, passes on a client's
+//   own X-Forwarded-For or a malformed X-Real-IP, carries another concurrent caller's IP,
+//   or the log records an IP
 // - a foreign or malformed Origin passes, or claude.ai or Origin: null is refused; with a
 //   configured host or RAILWAY_PUBLIC_DOMAIN a foreign Host passes
 // - a bad allowlist entry starts a server that refuses every request, instead of exiting with its name
@@ -240,6 +243,45 @@ test('every backend request carries the http entry point in its User-Agent', asy
   } finally {
     await backend.close();
   }
+});
+
+// A locate call carrying the given request headers, and the distinct X-Forwarded-For values
+// the stub backend saw for its scan.
+const locateAs = (server, scan, headers) => modern(server, 'tools/call',
+  { name: 'sgbr_locate_text', arguments: { ...locateArgs(), scan_id: scan } }, 'sgbr_locate_text', headers);
+const ipsFor = (seen, scan) => [...new Set(seen.filter((r) => r.path.includes(scan)).map((r) => r.ip))];
+
+test('backend requests carry the caller\'s X-Real-IP as X-Forwarded-For, never a forged chain', async () => {
+  const backend = await startStubServer(makeRouter({ ocr }));
+  try {
+    await withServer({}, async (server) => {
+      const res = await locateAs(server, 'XFF-REAL');
+      assert.equal(res.body?.result?.isError, undefined, JSON.stringify(res.body));
+      await locateAs(server, 'XFF-FORGED', { 'x-real-ip': '203.0.113.7', 'x-forwarded-for': '198.51.100.1, 198.51.100.2' });
+      await locateAs(server, 'XFF-JUNK', { 'x-real-ip': '203.0.113.9, 198.51.100.3' });
+      await sleep(100);
+      assert.doesNotMatch(server.stderr(), /203\.0\.113|198\.51\.100/, 'the log holds no IP');
+    }, backend);
+    const seen = backend.forwarded();
+    assert.deepEqual(ipsFor(seen, 'XFF-REAL'), [undefined], JSON.stringify(seen));
+    assert.deepEqual(ipsFor(seen, 'XFF-FORGED'), ['203.0.113.7'], JSON.stringify(seen));
+    assert.deepEqual(ipsFor(seen, 'XFF-JUNK'), [undefined], JSON.stringify(seen));
+  } finally {
+    await backend.close();
+  }
+});
+
+test('overlapping calls each forward their own caller\'s IP', async () => {
+  await withServer({}, async (server) => {
+    const results = await Promise.all([
+      locateAs(server, 'XFF-ONE', { 'x-real-ip': '203.0.113.1' }),
+      locateAs(server, 'XFF-TWO', { 'x-real-ip': '2001:db8::2' }),
+    ]);
+    for (const r of results) assert.equal(r.status, 200);
+  }, slow);
+  const seen = slow.forwarded();
+  assert.deepEqual(ipsFor(seen, 'XFF-ONE'), ['203.0.113.1'], JSON.stringify(seen));
+  assert.deepEqual(ipsFor(seen, 'XFF-TWO'), ['2001:db8::2'], JSON.stringify(seen));
 });
 
 test('Origin: claude.ai and Origin: null pass, a foreign or malformed Origin is 403', async () => {

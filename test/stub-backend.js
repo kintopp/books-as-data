@@ -261,17 +261,19 @@ export function installFetchStub(router) {
 
 /**
  * Start the router on 127.0.0.1:0, answering each request after `delayMs`. Returns
- * { env, requests, userAgents, close }: `env` is the SGBR_*_ENDPOINT overrides to hand a
- * child process, `requests()` the number of requests received so far, `userAgents()` the
- * User-Agent each one carried. Loopback only — the
+ * { env, requests, userAgents, forwarded, close }: `env` is the SGBR_*_ENDPOINT overrides to
+ * hand a child process, `requests()` the number of requests received so far, `userAgents()`
+ * the User-Agent each one carried, `forwarded()` each one's path and X-Forwarded-For. Loopback only — the
  * default suite stays offline.
  */
 export async function startStubServer(router, { delayMs = 0 } = {}) {
   let received = 0;
   const agents = [];
+  const forwarded = [];
   const server = createServer((req, res) => {
     received++;
     agents.push(req.headers['user-agent']);
+    forwarded.push({ path: req.url, ip: req.headers['x-forwarded-for'] });
     const chunks = [];
     req.on('data', (c) => chunks.push(c));
     req.on('end', () => setTimeout(() => {
@@ -303,6 +305,7 @@ export async function startStubServer(router, { delayMs = 0 } = {}) {
     },
     requests: () => received,
     userAgents: () => [...agents],
+    forwarded: () => [...forwarded],
     close: () => new Promise((resolve) => server.close(resolve)),
   };
 }

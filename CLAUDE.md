@@ -554,6 +554,10 @@ Every outbound request carries `User-Agent: ub-sgbr-mcp/<version> (<entry>)`
 `bbad` CLI → `cli`, default `stdio` — because they all run the same stdio entry;
 `src/http.js` defaults it to `http` itself. No contact URL, by choice.
 
+A hosted request also sends the caller's IP as `X-Forwarded-For`, at the library's request
+(`src/lib/caller.js`; details in `docs/deploy.md`). The caller is Railway's `X-Real-IP`,
+never a client's own `X-Forwarded-For`, and no log records it.
+
 **A wrong `SGBR_GRAPHQL_ENDPOINT` returns HTTP 200 and plausible counts over the
 wrong corpus.** The defaults are the public production proxies on
 `books-as-data.ch` (`/query/graphql`, `/gbooksapi/…`, `/media/…`) — the ones the
