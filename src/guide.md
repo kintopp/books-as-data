@@ -572,7 +572,9 @@ Read this before working with fold-out plates (`object_type: foldout`).
   rather than translating an English term, which matches nothing. Its largest
   buckets are broad, and ~20,000 plates sit in `Sonstige` (other), so also search
   the descriptions in German (`scope: "image_description"`, `Wappen`, `Pferd`):
-  for `Karte`, foldouts return ~2,600 by OCR, ~22,000 with them.
+  for `Karte`, foldouts return ~2,600 by OCR, ~22,000 with them. Each
+  description is one sentence, so search single words or join alternatives
+  (`Karte|Plan`) rather than AND-ing several terms.
 - **Dates and titles come from the parent book.** A map of an 1847 event
   often sits in a book printed decades later, so don't narrow foldout
   searches to the event's years. Search work-level terms as well as

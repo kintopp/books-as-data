@@ -32,7 +32,9 @@
 
 import { clashCause, narrowsDimension } from './applied.js';
 import { ToolError } from './errors.js';
-import { FACET_DIMENSIONS, FULLTEXT_ONLY_DIMENSION, TYPICAL_PAGE_LONG_EDGE } from '../config.js';
+import {
+  AVAILABILITY_FULLTEXT_VALUES, FACET_DIMENSIONS, FULLTEXT_ONLY_DIMENSION, TYPICAL_PAGE_LONG_EDGE,
+} from '../config.js';
 
 const WARN_PREFIX = '⚠ ';
 
@@ -149,8 +151,9 @@ const VOCABULARY_DIMENSIONS = new Set(
  * contain nothing.
  *
  * Deliberately narrow: only fires at EXACTLY zero and only when a pinned
- * dimension was used, so a legitimately empty niche query is the only false
- * positive, and it costs no extra backend call. Pure — `total` is the shaped
+ * dimension was used, and costs no extra backend call. A legitimately empty
+ * query also fires it, so the text names that cause too and says how the facet
+ * tells the two apart. Pure — `total` is the shaped
  * response's own count.
  */
 export function detectVocabularyWarnings(args, total) {
@@ -183,14 +186,27 @@ export function detectVocabularyWarnings(args, total) {
     remedies.push(`re-check the live values with sgbr_facet_values (${facetArg(passed)}) and retry`);
   }
   if (mapped.length) {
-    remedies.push(`compare with sgbr_facet_values (${facetArg(mapped)}) over the same query: ` +
-      `${mapped.join(', ')} ${mapped.length > 1 ? 'are' : 'is'} mapped to stored values by this server, so ` +
-      'records there mean the mapping is stale — drop that narrowing and say so');
+    // Records under a label the server already maps cannot explain the zero (the
+    // filter would have matched them); only a label outside that table signals a
+    // rename. The availability facet also carries non-full-text labels, so for
+    // full_text_only only an unknown full-text label counts.
+    const known = mapped.map((d) => (d === 'full_text_only'
+      ? `for full_text_only the full-text labels ${AVAILABILITY_FULLTEXT_VALUES.join(', ')}`
+      : `for ${d} the labels ${[...new Set(Object.values(FACET_DIMENSIONS[d].valueMap).flat())].join(', ')}`));
+    const unknownFt = mapped.includes('full_text_only') ? ' (for full_text_only, an unknown full-text label)' : '';
+    const untyped = mapped.includes('object_type')
+      ? ' (absent_records carry no object type, and no object_type filter reaches them)'
+      : '';
+    remedies.push(`compare with sgbr_facet_values (${facetArg(mapped)}) over the same query and filters. ` +
+      `${mapped.join(', ')} ${mapped.length > 1 ? 'are' : 'is'} mapped to stored values by this server, which ` +
+      `knows ${known.join('; and ')}. Records under a label it does not know${unknownFt} mean the mapping is ` +
+      `stale — drop that narrowing and say so; other records mean the filter worked and excluded them${untyped}; ` +
+      'none at all mean nothing matches the query with the remaining narrowing');
   }
   return [
-    `Zero results while narrowing by ${used.join(', ')}. The backend occasionally renames these ` +
-    'values, and a stale one matches nothing rather than erroring — before concluding the corpus ' +
-    `has none, ${remedies.join('; and ')}.${alsoCheck}`,
+    `Zero results while narrowing by ${used.join(', ')}. Either nothing matches this query with this ` +
+    'narrowing, or a value is stale: the backend occasionally renames these values, and a stale one ' +
+    `matches nothing rather than erroring — before concluding the corpus has none, ${remedies.join('; and ')}.${alsoCheck}`,
   ];
 }
 

@@ -192,6 +192,39 @@ test('a server-mapped value is compared against the facet, never retried', () =>
   assert.match(w, /facet="availability"/, 'full_text_only reads back through the availability facet');
 });
 
+// The same zero comes from a query that matches nothing, so the warning must not
+// pin it on the filter alone.
+test('a zero under a pinned dimension names an empty query as a cause too', () => {
+  for (const args of [{ filters: { object_type: ['foldout'] } }, { filters: { availability: ['Volltext'] } }]) {
+    const [w] = detectVocabularyWarnings(args, 0);
+    assert.match(w, /Either nothing matches this query with this narrowing, or a value is stale/);
+  }
+});
+
+// A valid filter that legitimately excludes everything (`Zürich` in image
+// descriptions is all plates, so object_type "work" returns 0) leaves facet
+// records under a label the server already maps. Only an unknown label is a
+// rename; reading "any records" as stale would drop a filter that worked.
+test('a mapped dimension is stale only on a label outside the server table', () => {
+  const [w] = detectVocabularyWarnings({ filters: { object_type: ['work'] } }, 0);
+  assert.match(w, /knows for object_type the labels Werk, Falttafel, Einzelseite, Band/,
+    'the facet reads raw labels, so the table must be spelled out for every key, not just the filtered one');
+  assert.match(w, /a label it does not know mean the mapping is stale/);
+  assert.match(w, /other records mean the filter worked/);
+  assert.match(w, /absent_records carry no object type/);
+});
+
+// The facet keeps every other narrowing, so `foldout` + full_text_only can leave
+// it empty although the query alone matches: an empty facet is not "the query
+// matches nothing".
+test('an empty facet is read against the remaining narrowing, not the bare query', () => {
+  const [w] = detectVocabularyWarnings({ filters: { object_type: ['foldout'] }, full_text_only: true }, 0);
+  assert.match(w, /over the same query and filters/);
+  assert.match(w, /none at all mean nothing matches the query with the remaining narrowing/);
+  assert.match(w, /for full_text_only, an unknown full-text label/,
+    'the availability facet always carries non-full-text labels, which are no sign of a rename');
+});
+
 test('stays silent on a non-zero total and on filters with no pinned dimension', () => {
   assert.deepEqual(detectVocabularyWarnings({ filters: { availability: ['x'] } }, 1), []);
   assert.deepEqual(detectVocabularyWarnings({ filters: { scan_source: ['BSB'] } }, 0), []);
