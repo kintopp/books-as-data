@@ -204,7 +204,8 @@ const server = createHttpServer((req, res) => {
 
 server.listen(HTTP_PORT, '0.0.0.0');
 await once(server, 'listening');
-log('info', `listening on 0.0.0.0:${server.address().port}`);
+const { address, port } = server.address();
+log('info', `listening on ${address}:${port}`);
 
 process.once('SIGTERM', () => {
   log('info', 'SIGTERM: draining');

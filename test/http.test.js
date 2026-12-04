@@ -70,7 +70,7 @@ async function boot(env = {}, backend = fast) {
     const timer = setTimeout(() => reject(new Error(`server did not start in 10 s; stderr: ${stderr}`)), 10_000);
     child.stderr.on('data', (chunk) => {
       stderr += chunk;
-      const m = /listening on 0\.0\.0\.0:(\d+)/.exec(stderr);
+      const m = /listening on [^"\s]+:(\d+)/.exec(stderr);
       if (m) { clearTimeout(timer); resolve(`http://127.0.0.1:${m[1]}`); }
     });
     child.on('exit', () => { clearTimeout(timer); reject(new Error(`server exited early; stderr: ${stderr}`)); });
