@@ -16,7 +16,7 @@ import { parseAllowedOrigins, isAllowedOrigin, allowedHosts, isAllowedHost } fro
 import { SERVER_NAME, SERVER_VERSION } from './config.js';
 import {
   HTTP_PORT, HTTP_MAX_BODY_BYTES, HTTP_RESPONSE_TIMEOUT_MS, HTTP_MAX_INFLIGHT,
-  MCP_ALLOWED_ORIGINS, MCP_ALLOWED_HOSTS, RAILWAY_PUBLIC_DOMAIN,
+  MCP_ALLOWED_ORIGINS, MCP_ALLOWED_HOSTS, RAILWAY_PUBLIC_DOMAIN, GLAMA_CLAIM,
   DEPLOYED_COMMIT, HTTP_BUSY_RETRY_AFTER_S, HTTP_CORS_MAX_AGE_S, HTTP_DRAIN_MS,
 } from './http-config.js';
 
@@ -49,6 +49,11 @@ try {
   hosts = allowedHosts(MCP_ALLOWED_HOSTS, RAILWAY_PUBLIC_DOMAIN);
 } catch (err) {
   refuse(err.message);
+}
+
+// The token is public by design, but anything else in it would be served verbatim.
+if (GLAMA_CLAIM !== undefined && !/^[A-Za-z0-9_-]{1,200}$/.test(GLAMA_CLAIM)) {
+  refuse('SGBR_GLAMA_CLAIM is not a Glama claim token (letters, digits, "_" and "-" only).');
 }
 
 // The plugins' signet, served for clients that show a connector's icon. An npm install
@@ -190,6 +195,8 @@ const server = createHttpServer((req, res) => {
   } else if (icon && (pathname === '/icon.png' || pathname === '/favicon.ico') && req.method === 'GET') {
     res.writeHead(200, { 'content-type': 'image/png', 'content-length': icon.length, 'cache-control': 'public, max-age=86400' });
     res.end(icon);
+  } else if (GLAMA_CLAIM && pathname === '/.well-known/glama.json' && req.method === 'GET') {
+    sendJson(res, 200, { $schema: 'https://glama.ai/mcp/schemas/connector.json', claim: GLAMA_CLAIM });
   } else {
     sendJson(res, 404, { error: 'Not found' });
   }

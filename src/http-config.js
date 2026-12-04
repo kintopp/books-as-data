@@ -15,6 +15,8 @@ export const MCP_ALLOWED_ORIGINS = process.env.MCP_ALLOWED_ORIGINS;
 // Comma-separated hosts; with none (and no RAILWAY_PUBLIC_DOMAIN) the Host check is off.
 export const MCP_ALLOWED_HOSTS = process.env.MCP_ALLOWED_HOSTS;
 export const RAILWAY_PUBLIC_DOMAIN = process.env.RAILWAY_PUBLIC_DOMAIN;
+// Glama's connector claim token, served at /.well-known/glama.json as the domain ownership proof.
+export const GLAMA_CLAIM = process.env.SGBR_GLAMA_CLAIM?.trim() || undefined;
 export const DEPLOYED_COMMIT = process.env.RAILWAY_GIT_COMMIT_SHA ?? 'unknown';
 export const HTTP_BUSY_RETRY_AFTER_S = 5;
 export const HTTP_CORS_MAX_AGE_S = 600;

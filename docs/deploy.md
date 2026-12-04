@@ -24,6 +24,7 @@ Point the inspector at `http://localhost:3000/mcp` with `npx @modelcontextprotoc
 | `MCP_ALLOWED_HOSTS` | unset | Comma-separated hostnames the `Host` header must match. `RAILWAY_PUBLIC_DOMAIN` and localhost are added. With neither set, the Host check is off. An entry that is no hostname, a glob included, stops the server at startup. |
 | `SGBR_HTTP_RESPONSE_TIMEOUT_MS` | `235000` | Wall-clock limit per request to the endpoint, then 504, or the stream is cut if it has started. Kept under claude.ai's 240 s per tool call. |
 | `SGBR_HTTP_MAX_INFLIGHT` | `16` | Concurrent requests to the endpoint. More get 503 with `Retry-After: 5`. |
+| `SGBR_GLAMA_CLAIM` | unset | Glama's connector claim token. When set, `GET /.well-known/glama.json` serves it as the domain ownership proof; otherwise that path is 404. A value with characters other than letters, digits, `_` and `-` stops the server at startup. Keep it set after the claim: Glama re-checks daily. |
 
 The other variables in the README's configuration table apply too, except `SGBR_ACCESS_TOKEN`. `SGBR_ENTRY_POINT` defaults to `http`, so the outbound `User-Agent` tells hosted traffic apart.
 

@@ -7,6 +7,8 @@
 // - the MCP endpoint answers on a path other than /mcp, or another path answers anything but 404
 // - /health is closed or checks the Host
 // - /icon.png or /favicon.ico serves anything but the signet PNG, or checks the Host
+// - /.well-known/glama.json answers without SGBR_GLAMA_CLAIM, or serves anything but the claim
+//   document with it; a malformed token starts the server
 // - serverInfo names no icon on the public host, or names one when there is no public host
 // - it lists other tools than stdio, or a tool call fails on either protocol revision
 // - its backend requests are not tagged `(http)` in the User-Agent
@@ -171,6 +173,27 @@ test('/health is public and reports the version and commit', async () => {
     assert.match(body.node, /^v24\./);
     assert.equal((await fetch(`${server.url}/health`, { method: 'POST' })).status, 404);
   });
+});
+
+test('/.well-known/glama.json serves the Glama claim only when SGBR_GLAMA_CLAIM is set', async () => {
+  const path = '/.well-known/glama.json';
+  await withServer({}, async (server) => {
+    assert.equal((await fetch(`${server.url}${path}`)).status, 404);
+  });
+  await withServer({ SGBR_GLAMA_CLAIM: ' glama_claim_abc-123 ', MCP_ALLOWED_HOSTS: 'mcp.example.org' }, async (server) => {
+    const res = await fetch(`${server.url}${path}`);
+    assert.equal(res.status, 200);
+    assert.match(res.headers.get('content-type'), /^application\/json/);
+    assert.deepEqual(await res.json(), { $schema: 'https://glama.ai/mcp/schemas/connector.json', claim: 'glama_claim_abc-123' });
+    assert.equal((await fetch(`${server.url}${path}`, { method: 'POST' })).status, 404);
+  });
+});
+
+test('a malformed SGBR_GLAMA_CLAIM stops the server at startup', async () => {
+  const { code, stderr, error } = await refusal({ SGBR_GLAMA_CLAIM: 'glama_claim_x"}' });
+  assert.equal(code, 1, stderr);
+  assert.doesNotMatch(stderr, /listening on/);
+  assert.match(error?.msg ?? '', /^SGBR_GLAMA_CLAIM is not a Glama claim token/, stderr);
 });
 
 test('the signet is public at /icon.png and /favicon.ico', async () => {

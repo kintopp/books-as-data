@@ -350,8 +350,9 @@ tool → shaper):
   (`createMcpHandler` + `toNodeHandler`, after skkg-mcp), never a mode of
   `index.js`, since the `.mcpb` launches that. Anonymous only: it refuses to start
   with `SGBR_ACCESS_TOKEN` set. The endpoint is `/mcp`; every other path
-  but a public `GET /health` and the signet at `GET /icon.png` (also `/favicon.ico`,
-  and `serverInfo.icons` on the public host) gets 404. Origin/Host
+  but a public `GET /health`, the signet at `GET /icon.png` (also `/favicon.ico`,
+  and `serverInfo.icons` on the public host) and, with `SGBR_GLAMA_CLAIM` set, Glama's
+  ownership proof at `GET /.well-known/glama.json` gets 404. Origin/Host
   checks against DNS rebinding live in `src/lib/origin.js`; every call is logged at
   a level, without its input or error message — a failure only by `error_type` and
   `status` (`useHostedLog` in `src/lib/tool.js`).
@@ -543,7 +544,7 @@ overridable separately so it can move independently of the image base),
 `SGBR_RESULT_CHAR_CEILING`, `SGBR_ACCESS_TOKEN` (all optional; sensible defaults
 in `config.js`). The HTTP entry also reads, in `src/http-config.js`, `PORT`, `SGBR_HTTP_RESPONSE_TIMEOUT_MS` (wall
 clock per request, kept under Claude's 240 s), `SGBR_HTTP_MAX_INFLIGHT`,
-`MCP_ALLOWED_ORIGINS`, `MCP_ALLOWED_HOSTS`, and Railway's `RAILWAY_PUBLIC_DOMAIN`
+`MCP_ALLOWED_ORIGINS`, `MCP_ALLOWED_HOSTS`, `SGBR_GLAMA_CLAIM`, and Railway's `RAILWAY_PUBLIC_DOMAIN`
 and `RAILWAY_GIT_COMMIT_SHA`. `SGBR_LOG=1` turns on a gated one-JSON-line-per-call debug log on
 stderr (`{tool, ms, ok, error?, input?, progress_token?, output_bytes, structured_bytes}`, read at
 call time in `src/lib/tool.js#withTool`); off by default.
