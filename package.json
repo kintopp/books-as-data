@@ -64,10 +64,10 @@
   "devDependencies": {
     "@anthropic-ai/mcpb": "2.1.2",
     "@eslint/js": "10.0.1",
-    "eslint": "10.15.0",
-    "globals": "17.7.0",
+    "eslint": "10.16.0",
+    "globals": "17.15.0",
     "graphql": "16.14.2",
-    "railway": "^3.17.0"
+    "railway": "^3.20.3"
   },
   "overrides": {
     "tmp": "^0.2.7",
