@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { withClient } from './helpers.js';
 import {
-  filtersSchema, yearSchema, enrichmentDims, assertRanges, rangeInputs,
+  filtersSchema, excludeSchema, yearSchema, enrichmentDims, assertRanges, rangeInputs,
 } from '../src/tools/filter-schema.js';
 import { RANGE_KEYS } from '../src/config.js';
 import { FILTER_DIMENSIONS, FACET_DIMENSIONS, MAX_FILTER_VALUES_PER_DIMENSION } from '../src/config.js';
@@ -40,12 +40,50 @@ test('filtersSchema refuses an empty value and one over 200 characters', () => {
 test('the server refuses empty filter and exclude values before any request', async () => {
   const env = { SGBR_GRAPHQL_ENDPOINT: 'http://127.0.0.1:9/graphql' };
   await withClient('ub-sgbr-filter-limits', async (client) => {
-    for (const narrowing of [{ filters: { library: [] } }, { filters: { library: [''] } }, { exclude: { library: [''] } }]) {
+    for (const narrowing of [
+      { filters: { library: [] } }, { filters: { library: [''] } },
+      { exclude: { library: [] } }, { exclude: { library: [''] } },
+    ]) {
       const res = await client.callTool({ name: 'sgbr_search', arguments: { query: 'Basel', ...narrowing } });
       assert.equal(res.isError, true, `not refused: ${JSON.stringify(narrowing)}`);
       assert.match(res.content[0].text, /Give at least one value|Each value must be/, res.content[0].text);
     }
   }, { env });
+});
+
+test('excludeSchema takes every filter dimension and refuses unknown or empty ones', () => {
+  for (const dim of FILTER_DIMENSIONS) {
+    const value = FACET_DIMENSIONS[dim].valueMap ? Object.keys(FACET_DIMENSIONS[dim].valueMap)[0] : 'x';
+    assert.equal(excludeSchema.safeParse({ [dim]: [value] }).success, true, dim);
+  }
+  assert.equal(excludeSchema.safeParse({ not_a_dimension: ['x'] }).success, false);
+  assert.equal(excludeSchema.safeParse({ library: [] }).success, false);
+  assert.equal(excludeSchema.safeParse({ library: [''] }).success, false);
+  assert.equal(excludeSchema.safeParse(undefined).success, true, 'exclude is optional');
+});
+
+test('excludeSchema takes only friendly keys for a valueMap dimension, naming them on refusal', () => {
+  const keys = Object.keys(FACET_DIMENSIONS.object_type.valueMap);
+  const raw = FACET_DIMENSIONS.object_type.valueMap.volume[0]; // the facet's label, e.g. "Band"
+  const res = excludeSchema.safeParse({ object_type: [raw] });
+  assert.equal(res.success, false);
+  assert.match(res.error.issues[0].message, new RegExp(keys.join(', ')));
+});
+
+// exclude has no per-key enum, so this sentence is the model's only list of the keys:
+// without it, models copied the facets' raw labels (Band, Einzelseite) into exclude.
+test("exclude's description names every friendly key of each valueMap dimension", () => {
+  for (const dim of FILTER_DIMENSIONS.filter((d) => FACET_DIMENSIONS[d].valueMap)) {
+    for (const key of Object.keys(FACET_DIMENSIONS[dim].valueMap)) {
+      assert.match(excludeSchema.description, new RegExp(`${dim} takes only the friendly keys[^.]*\\b${key}\\b`), `${dim}: ${key}`);
+    }
+  }
+});
+
+// zod's record parse drops this key silently, which would run the call unexcluded.
+test('excludeSchema refuses an own __proto__ key', () => {
+  assert.equal(excludeSchema.safeParse(JSON.parse('{"__proto__":["x"]}')).success, false);
+  assert.equal(excludeSchema.safeParse(JSON.parse('{"__proto__":["x"],"library":["B"]}')).success, false);
 });
 
 test('a valueMap dimension (object_type) is enum-constrained to its friendly keys', () => {

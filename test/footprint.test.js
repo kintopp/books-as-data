@@ -17,13 +17,13 @@ import { withClient } from './helpers.js';
 import { estimate, toApiTool } from '../scripts/footprint.mjs';
 
 // About 10% above the estimate. Raise one only in a commit that says why.
-const CATALOGUE_BUDGET = 13_200;
-const TOOL_BUDGET = 3_200;
+const CATALOGUE_BUDGET = 11_300;
+const TOOL_BUDGET = 2_500;
 const INSTRUCTIONS_BUDGET_CHARS = 2_950;
 const CLAUDE_CODE_INSTRUCTIONS_CHARS = 4_096;
 // The whole tools/list result as sent, output schemas included: hosts download it on
 // every connect though the model never sees the output half. About 3% above the size.
-const WIRE_BUDGET_BYTES = 75_300;
+const WIRE_BUDGET_BYTES = 68_000;
 
 test('the catalogue and the instructions stay within their budget', async (t) => {
   await withClient('ub-sgbr-footprint-budget', async (client) => {
