@@ -121,25 +121,25 @@ test('withTool marks progress_token only when the client asked for progress', as
   assert.equal('progress_token' in silent, false);
 });
 
-test('a hosted line names a failure by its class and status, never by its message or the input', async () => {
+test('a hosted line carries the input as an object and a failure by class, status and message', async () => {
   // A fresh module instance, so switching it to hosted logging leaves the shared one alone.
   const hosted = await import('../src/lib/tool.js?hosted');
   hosted.useHostedLog();
-  const backendDown = async () => { throw Object.assign(new Error('upstream said markerquery'), { name: 'OcrError', status: 503 }); };
+  const backendDown = async () => { throw Object.assign(new Error('upstream said no'), { name: 'OcrError', status: 503 }); };
   const refused = async () => { throw new ToolError('no record markerid', 'check markerid'); };
-  const odd = async () => { throw Object.assign(new Error('x'), { name: 'name with markerquery', status: '503' }); };
+  const odd = async () => { throw Object.assign(new Error('x'), { name: 'name with spaces', status: '503' }); };
   const { lines } = await capture(undefined, async () => {
     await hosted.withTool('sgbr_x', 'X failed', backendDown)({ q: 'markerquery' });
     await hosted.withTool('sgbr_x', 'X failed', refused)({ id: 'markerid' });
     await hosted.withTool('sgbr_x', 'X failed', odd)({});
-    await hosted.withTool('sgbr_x', 'X failed', ok)({ q: 'markerquery' });
+    await hosted.withTool('sgbr_x', 'X failed', ok)({ q: 'markerquery', filters: { language: ['Deutsch'] } });
   });
   const parsed = lines.map((l) => JSON.parse(l));
-  assert.deepEqual(parsed.map((l) => [l.level, l.ok, l.error_type, l.status]), [
-    ['warn', false, 'OcrError', 503],
-    ['warn', false, 'ToolError', undefined],
-    ['warn', false, 'unknown', undefined],
-    ['info', true, undefined, undefined],
+  assert.deepEqual(parsed.map((l) => [l.level, l.ok, l.error_type, l.status, l.input]), [
+    ['warn', false, 'OcrError', 503, { q: 'markerquery' }],
+    ['warn', false, 'ToolError', undefined, { id: 'markerid' }],
+    ['warn', false, 'unknown', undefined, undefined],
+    ['info', true, undefined, undefined, { q: 'markerquery', filters: { language: ['Deutsch'] } }],
   ]);
-  assert.doesNotMatch(lines.join('\n'), /marker|upstream said/);
+  assert.deepEqual(parsed.map((l) => l.error), ['upstream said no', 'no record markerid — check markerid', 'x', undefined]);
 });

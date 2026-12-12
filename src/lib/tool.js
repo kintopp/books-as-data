@@ -5,7 +5,7 @@
 //
 // Logging is OFF by default; set SGBR_LOG=1 for one JSON line per call on stderr:
 // { tool, ms, ok, error?, input?, progress_token?, output_bytes, structured_bytes }.
-// The hosted line drops error and input for { level, error_type?, status? }.
+// The hosted line adds { level, error_type?, status? } and logs input as an object.
 // `progress_token: true` shows which hosts ask for progress. A local debug
 // aid, NOT a shared analyser contract — the shape matches the sibling servers only
 // so the same jq filters work. The env is read at call time (like the auth seam),
@@ -24,9 +24,9 @@ import { progressTokenOf } from './progress.js';
 const LOG_ENV = 'SGBR_LOG';
 
 // The HTTP entry logs every call, with a level (Railway files a line without one
-// as an error), and never the input or an error message, which can quote it:
-// queries are user content. Switched on by the entry itself, never by an env var
-// a deployment could change.
+// as an error), the input as an object, uncapped (schema-bounded, and filterable
+// in Railway's log search), and a failure's message. Switched on by the entry
+// itself, never by an env var a deployment could change.
 let hostedLog = false;
 export const useHostedLog = () => { hostedLog = true; };
 // Cap the logged input so one oversized query (up to MAX_QUERY_LEN) can't bloat a
@@ -79,19 +79,23 @@ export function withTool(name, label, handler) {
         structured_bytes: byteLengthOfStructured(result),
       };
       console.error(JSON.stringify(hostedLog
-        ? { level: line.ok ? 'info' : 'warn', ...line, ...errorCause(thrown) }
+        ? { level: line.ok ? 'info' : 'warn', ...line, ...errorCause(thrown), ...hostedDetail(thrown, callArgs[0]) }
         : { ...line, ...debugDetail(thrown, callArgs[0]) }));
     }
     return result;
   };
 }
 
-// What a hosted line may say about a failure: the error's class and HTTP status, which
-// no input can reach. Its message can quote the input.
+// A failure's class and HTTP status, as their own fields so Railway can filter on them.
 function errorCause(err) {
   if (err === undefined) return {};
   const type = /^\w{1,40}$/.test(err?.name ?? '') ? err.name : 'unknown';
   return { error_type: type, ...(Number.isInteger(err?.status) && { status: err.status }) };
+}
+
+function hostedDetail(err, args) {
+  const input = args && typeof args === 'object' && Object.keys(args).length ? args : undefined;
+  return { ...(err !== undefined && { error: formatErrorText(err) }), ...(input && { input }) };
 }
 
 function debugDetail(err, args) {

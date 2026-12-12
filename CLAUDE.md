@@ -354,8 +354,9 @@ tool → shaper):
   and `serverInfo.icons` on the public host) and, with `SGBR_GLAMA_CLAIM` set, Glama's
   ownership proof at `GET /.well-known/glama.json` gets 404. Origin/Host
   checks against DNS rebinding live in `src/lib/origin.js`; every call is logged at
-  a level, without its input or error message — a failure only by `error_type` and
-  `status` (`useHostedLog` in `src/lib/tool.js`).
+  a level, with its input as an object and, on failure, its `error_type`, `status` and
+  message (`useHostedLog` in `src/lib/tool.js`), in the sibling servers' shape so
+  their Railway-log analyses carry over.
 - **`src/server.js`** — `createServer()` builds a fresh `McpServer` and registers
   the ten tools. It's invoked **per connection**, so it must stay side-effect-free
   beyond registration; shared state (caches) lives at module scope in the module

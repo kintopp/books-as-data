@@ -36,6 +36,10 @@ The header goes only to the origins of the four configured library endpoints, ne
 
 Every tool call writes one JSON line to stderr with a level, the tool, the latency and whether it succeeded. It never holds the input or an error message, which can quote the input: a failure is named only by its error class and HTTP status. The Origin check lets through a missing Origin, `null`, schemes other than http(s), and loopback. Requests over 1 MiB get 413, and compressed request bodies 415. Railpack installs the Node version in `.nvmrc`.
 
+## Logs
+
+Every tool call writes one JSON line to stderr: `tool`, `ms`, `ok`, `level`, `input`, `output_bytes`, `structured_bytes`, `progress_token` when the client asked for progress, and on failure `error_type`, `status` and the `error` message. `input` holds the arguments the assistant sent, after schema defaults are filled in, not the user's prompt. A call the SDK rejects for a bad schema writes no line. The line holds no caller IP; Railway's own HTTP logs do, and for the hosted chat apps that is the provider's address. Railway keeps both for 30 days.
+
 ## Railway
 
 The service `books-as-data`, in the Railway project `endearing-warmth` shared with other services, runs `node src/http.js` with `/health` as its health check, one replica in `europe-west4-drams3a` and a 1 GB memory limit. Its configuration is `.railway/railway.ts`, which declares the partial `books-as-data`, so it never touches the other services of the project.

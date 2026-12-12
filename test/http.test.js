@@ -460,15 +460,14 @@ test('a request over the in-flight limit is 503 with Retry-After, and the slot c
   }, slow);
 });
 
-test('every call is logged with a level, without its input or an error that quotes it', async () => {
+test('every call is logged with a level, its input and a failure\'s message', async () => {
   await withServer({}, async (server) => {
     await call(server, 'sgbr_locate_text', { ...locateArgs(), scan_id: 'MARKERSCAN-0001' });
-    // A wrapped query is refused by the handler, so the error names it.
+    // A wrapped query is refused by the handler.
     const refused = await call(server, 'sgbr_search', { query: '(markerquery)' });
     assert.equal(refused.body?.result?.isError, true, JSON.stringify(refused.body));
-    const missing = await call(server, 'sgbr_get_record', { id: 'markerid-0000' });
-    assert.match(missing.body?.result?.content?.[0]?.text ?? '', /markerid-0000/, 'the error quotes the input');
-    // Rejected by the SDK before any handler runs, so only the transport could log them.
+    await call(server, 'sgbr_get_record', { id: 'markerid-0000' });
+    // Rejected by the SDK before any handler runs, so no tool line is written for them.
     await call(server, 'sgbr_search', { query: 'markerschema', markerkey: 1 });
     await call(server, 'markertool', { query: 'markerunknown' });
     await sleep(100);
@@ -477,7 +476,12 @@ test('every call is logged with a level, without its input or an error that quot
       [['sgbr_locate_text', true, 'info', undefined], ['sgbr_search', false, 'warn', 'ToolError'],
         ['sgbr_get_record', false, 'warn', 'ToolError']]);
     for (const l of calls) assert.equal(typeof l.ms, 'number');
-    assert.doesNotMatch(server.stderr(), /MARKERSCAN|markerquery|markerschema|markerkey|markertool|markerunknown|markerid|in Basel/);
+    assert.equal(calls[0].input.scan_id, 'MARKERSCAN-0001');
+    // The input is logged after schema parsing, so defaults are filled in.
+    assert.equal(calls[1].input.query, '(markerquery)');
+    assert.equal(calls[1].input.page_size, 10);
+    assert.match(calls[2].error, /markerid-0000/);
+    assert.doesNotMatch(server.stderr(), /markerschema|markerkey|markertool|markerunknown/);
     for (const l of server.lines()) assert.ok(l.level, JSON.stringify(l));
   });
 });
