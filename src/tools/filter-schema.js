@@ -40,7 +40,7 @@ export const rangeInputs = {
 // filtersSchema is inlined once per tool in the model-facing catalogue —
 // restating this inside every dimension's own description multiplied one
 // sentence by sixty. Per-dimension descriptions carry only the label; don't
-// re-add per-dimension boilerplate here.
+// re-add per-dimension boilerplate here, constraints included (see checkValues).
 export const FILTER_VALUES_HINT =
   'Dimension values are exact facet values — discover them with sgbr_facet_values '
   + 'facet=<dim> — except object_type, whose enum lists friendly keys.';
@@ -50,12 +50,29 @@ export const FILTER_VALUES_HINT =
 // different dimensions AND. A dimension carrying a `valueMap` (e.g. object_type)
 // takes that map's friendly keys; every other dimension takes exact facet values
 // (discoverable via sgbr_facet_values).
+//
+// The value limits are checked here rather than declared with .min()/.max(), which
+// would repeat them in every dimension of every copy in tools/list. They must stay
+// enforced: an empty value matches the whole corpus.
+const MAX_VALUE_CHARS = 200;
+function checkValues(values, ctx) {
+  if (values.length < 1) {
+    ctx.addIssue({ code: 'custom', message: 'Give at least one value; to drop a dimension, leave it out.' });
+  }
+  if (values.length > MAX_FILTER_VALUES_PER_DIMENSION) {
+    ctx.addIssue({ code: 'custom', message: `At most ${MAX_FILTER_VALUES_PER_DIMENSION} values per dimension; split the query.` });
+  }
+  values.forEach((v, i) => {
+    if (v.length < 1 || v.length > MAX_VALUE_CHARS) {
+      ctx.addIssue({ code: 'custom', path: [i], message: `Each value must be 1–${MAX_VALUE_CHARS} characters.` });
+    }
+  });
+}
+
 const filterProps = {};
 for (const dim of FILTER_DIMENSIONS) {
   const { label, valueMap } = FACET_DIMENSIONS[dim];
-  const values = valueMap
-    ? z.array(z.enum(Object.keys(valueMap))).min(1).max(MAX_FILTER_VALUES_PER_DIMENSION)
-    : z.array(z.string().min(1).max(200)).min(1).max(MAX_FILTER_VALUES_PER_DIMENSION);
+  const values = (valueMap ? z.array(z.enum(Object.keys(valueMap))) : z.array(z.string())).superRefine(checkValues);
   // The valueMap caveat stays per-dimension (it is the one place the friendly
   // key ↔ raw label mismatch can bite); the key list itself lives in the enum.
   const how = valueMap
@@ -103,9 +120,10 @@ export const enrichmentDims = FILTER_DIMENSIONS.filter((d) => FACET_DIMENSIONS[d
 // Reject an inverted range before it reaches the backend: the compiler turns each
 // bound pair into an Elasticsearch date range whose start is after its end, and the
 // backend answers with an opaque HTTP 400 ("all shards failed") that a caller cannot
-// self-correct from. A handler-level guard rather than a zod .refine(): it keeps the
-// registered input schemas plain `.strict()` objects, and it matches how the tools'
-// sibling cross-field checks (facet ≠ breakdown, the cross-tab cell cap) already
+// self-correct from. A handler-level guard rather than a refine on the tool's input
+// object: a check spanning several arguments would make the registered top-level
+// schema more than a plain `.strict()` object, and this matches how the tools'
+// sibling cross-argument checks (facet ≠ breakdown, the cross-tab cell cap) already
 // surface — as actionable ToolErrors. Every tool taking the ranges (sgbr_search,
 // sgbr_facet_values, sgbr_facet_breakdown) must call this first.
 export function assertRanges(args = {}) {

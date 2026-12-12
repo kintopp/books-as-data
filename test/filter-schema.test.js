@@ -5,6 +5,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { withClient } from './helpers.js';
 import {
   filtersSchema, yearSchema, enrichmentDims, assertRanges, rangeInputs,
 } from '../src/tools/filter-schema.js';
@@ -25,6 +26,26 @@ test('filtersSchema accepts a non-empty string-array value and rejects an empty 
   assert.equal(filtersSchema.safeParse({ library: [] }).success, false,
     'an empty value array is not a valid narrowing');
   assert.equal(filtersSchema.safeParse({}).success, true, 'no narrowing at all is valid');
+});
+
+test('filtersSchema refuses an empty value and one over 200 characters', () => {
+  assert.equal(filtersSchema.safeParse({ library: [''] }).success, false, 'an empty value matches the whole corpus');
+  assert.equal(filtersSchema.safeParse({ library: ['x'.repeat(201)] }).success, false);
+  assert.equal(filtersSchema.safeParse({ library: ['x'.repeat(200)] }).success, true, 'exactly 200 is valid');
+});
+
+// The limits are a refine, which leaves no trace in the listed JSON Schema, so prove the
+// SDK runs it: each call must come back refused by validation. The backend is a closed
+// port, so a call that slipped through fails without reaching the library.
+test('the server refuses empty filter and exclude values before any request', async () => {
+  const env = { SGBR_GRAPHQL_ENDPOINT: 'http://127.0.0.1:9/graphql' };
+  await withClient('ub-sgbr-filter-limits', async (client) => {
+    for (const narrowing of [{ filters: { library: [] } }, { filters: { library: [''] } }, { exclude: { library: [''] } }]) {
+      const res = await client.callTool({ name: 'sgbr_search', arguments: { query: 'Basel', ...narrowing } });
+      assert.equal(res.isError, true, `not refused: ${JSON.stringify(narrowing)}`);
+      assert.match(res.content[0].text, /Give at least one value|Each value must be/, res.content[0].text);
+    }
+  }, { env });
 });
 
 test('a valueMap dimension (object_type) is enum-constrained to its friendly keys', () => {
