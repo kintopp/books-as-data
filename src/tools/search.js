@@ -80,9 +80,8 @@ const recordOut = z.object({
   image_description: z.string().optional().describe(IMAGE_DESCRIPTION_NOTE),
   snippets: z.array(z.string()).optional(),
 });
-// applied_filters echoes the (already-validated) request params verbatim, so its
-// schema is the same shapes the input uses — reused, not re-derived, to stay in
-// lockstep with the filter registry and range bounds.
+// applied_filters echoes the (already-validated) request params verbatim; its
+// schema is the shared one in filter-schema.js, plus the two search-only keys.
 const appliedOut = appliedFiltersSchema.extend({
   scope: z.enum(SCOPE_NAMES).optional(),
   full_text_only: z.boolean().optional(),

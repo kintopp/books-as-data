@@ -21,11 +21,20 @@ const CATALOGUE_BUDGET = 14_500;
 const TOOL_BUDGET = 3_700;
 const INSTRUCTIONS_BUDGET_CHARS = 2_950;
 const CLAUDE_CODE_INSTRUCTIONS_CHARS = 4_096;
+// The whole tools/list result as sent, output schemas included: hosts download it on
+// every connect though the model never sees the output half. About 3% above the size.
+const WIRE_BUDGET_BYTES = 81_100;
 
 test('the catalogue and the instructions stay within their budget', async (t) => {
   await withClient('ub-sgbr-footprint-budget', async (client) => {
-    const { tools } = await client.listTools();
+    const listed = await client.listTools();
+    const { tools } = listed;
     const api = tools.map(toApiTool);
+
+    await t.test('the tools/list result on the wire', () => {
+      const bytes = JSON.stringify(listed).length;
+      assert.ok(bytes <= WIRE_BUDGET_BYTES, `tools/list ${bytes} > ${WIRE_BUDGET_BYTES} characters`);
+    });
 
     await t.test('the measured definition is what a host gives the model', () => {
       for (const tool of api) assert.deepEqual(Object.keys(tool).sort(), ['description', 'input_schema', 'name'], tool.name);

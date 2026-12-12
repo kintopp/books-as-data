@@ -78,9 +78,13 @@ export const excludeSchema = filtersSchema.optional().describe(
 
 // Output twin of the narrowing inputs: the applied_filters echo built by
 // src/lib/applied.js#buildApplied. sgbr_search extends it with scope/full_text_only.
+// The echo is built from input zod has already validated, so a loose dimension map
+// re-checks nothing that matters and keeps two inlined copies of the dimension schema
+// per narrowing tool out of tools/list.
+const appliedDimsSchema = z.partialRecord(z.enum(FILTER_DIMENSIONS), z.array(z.string()));
 export const appliedFiltersSchema = z.object({
-  filters: filtersSchema.optional(),
-  exclude: filtersSchema.optional(),
+  filters: appliedDimsSchema.optional(),
+  exclude: appliedDimsSchema.optional(),
   ...rangeInputs,
 });
 
