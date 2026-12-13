@@ -4,7 +4,7 @@
 
 A pilot [Model Context Protocol](https://modelcontextprotocol.io) (MCP) server for AI-assisted natural language search and exploration of the [*Books as Data*](https://books-as-data.ch/en) platform with digitized prints (1700-1900) from the collections of [UB Bern](https://www.ub.unibe.ch/), [UB Basel](https://ub.unibas.ch/de/), [ZHB Luzern](https://www.zhbluzern.ch/theke/sempacherstrasse) and [ZB Zürich](https://www.zb.uzh.ch/).
 
-> This MCP server was developed by the [Research and Infrastructure Support](https://rise.unibas.ch/en/) (RISE) group at the University of Basel. We are particularly interested in exploring the research opportunities, methodological risks, and technical challenges posed by retrieving and analysing data with LLMs. If you would like to collaborate with us in this area, please [get in touch](mailto:rise@unibas.ch).
+> This MCP server was developed by the [Research and Infrastructure Support](https://rise.unibas.ch/en/) (RISE) group at the University of Basel. We are particularly interested in exploring the research opportunities, methodological risks, and technical challenges posed by retrieving and analysing data with LLMs. Other cultural heritage MCP servers we have built include [Rijksmuseum](https://github.com/kintopp/rijksmuseum-mcp-plus), [Iconclass](https://github.com/kintopp/rijksmuseum-iconclass-mcp), [Globalise](https://github.com/kintopp/globalise-mcp), and [Odeuropa](https://github.com/kintopp/odeuropa-eokg-mcp). If you would like to collaborate with us in this area, please [get in touch](mailto:rise@unibas.ch).
 
 ## Research Scenarios
 
@@ -69,17 +69,13 @@ All ten tools are read-only and return both a human-readable summary (`content[]
 | [`sgbr_autocomplete`](docs/tools.md#sgbr_autocomplete) | Type-ahead title / author / subject suggestions to turn a partial term into search phrases for `sgbr_search`. |
 | [`sgbr_get_page_ocr`](docs/tools.md#sgbr_get_page_ocr) | Fetches one page's OCR text plus its layout regions (block / line / word boxes) from IIIF hOCR, each with pixel `bbox_px` and a percent `region_pct` that feeds straight into `sgbr_inspect_image` to crop and visually verify that exact spot. |
 | [`sgbr_locate_text`](docs/tools.md#sgbr_locate_text) | Finds which page(s) of a scanned book contain a phrase, in one scan volume — asking the platform's IIIF content search first and falling back to a page-by-page scan of the normalised OCR — returning a page, a context snippet, and line/word regions (`bbox_px` + `region_pct`) per hit; also lists sibling volumes for multivolume works. |
-| [`sgbr_guide`](docs/tools.md#sgbr_guide) | Serves the research guidance for the other tools, one topic per call, e.g. the collection, query-syntax traps, historic spelling, OCR, facets, citing pages, fold-out plates. A model reads it before its first search. |
+| [`sgbr_guide`](docs/tools.md#sgbr_guide) | Serves the research guidance for the other tools, one topic per call, e.g. the collection, query-syntax traps, historic spelling, OCR, facets, citing pages, fold-out plates. A model reads it before its first search; it comes from the server, so it is always current. |
 
 See [tool descriptions and parameters](docs/tools.md) for the description of each individual tool and its full parameter list.
 
 ## CLI
 
 You can also use a command-line client, `scripts/cli.mjs` (bin `bbad`), with one verb for each of the ten MCP tools. For details, please see the [technical guide](docs/technical-guide.md).
-
-## Research guidance
-
-The technical and research guidance (i.e. which tool to choose for a given question type, how to combine searches, important metadata distinctions, and known limitations) needed by the LLM to make best use of the MCP server is provided to the LLM by the `sgbr_guide`, so every client always receives the current version. 
 
 ## Citation
 
