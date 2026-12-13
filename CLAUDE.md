@@ -479,7 +479,8 @@ tool → shaper):
   in `server.js` (in manifest order), `manifest.json` `tools[]`, `REQUIRED_PROPS` in
   `test/smoke.test.js`, a scenario in `test/channel_parity.test.js`, a
   `docs/tools.md` section (then `build:docs`), a `VERBS` row + example in
-  `scripts/cli.mjs`, `src/guide.md`, and the "ten" counts here and in README.
+  `scripts/cli.mjs`, `src/guide.md`, and the "ten" counts here, in README and in
+  `docs/technical-guide.md` (diagram, CLI verbs, source tree).
 - **Committed files never reference `plans/` or `research/` by path** — those
   dirs are gitignored maintainer-local notes, so a path there is a broken link
   for every other reader. In `docs/`, name what a probe backs in resolvable

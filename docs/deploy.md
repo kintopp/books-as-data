@@ -26,7 +26,7 @@ Point the inspector at `http://localhost:3000/mcp` with `npx @modelcontextprotoc
 | `SGBR_HTTP_MAX_INFLIGHT` | `16` | Concurrent requests to the endpoint. More get 503 with `Retry-After: 5`. |
 | `SGBR_GLAMA_CLAIM` | unset | Glama's connector claim token. When set, `GET /.well-known/glama.json` serves it as the domain ownership proof; otherwise that path is 404. A value with characters other than letters, digits, `_` and `-` stops the server at startup. Keep it set after the claim: Glama re-checks daily. |
 
-The other variables in the README's configuration table apply too, except `SGBR_ACCESS_TOKEN`. `SGBR_ENTRY_POINT` defaults to `http`, so the outbound `User-Agent` tells hosted traffic apart.
+The other variables in the [technical guide's configuration table](technical-guide.md#configuration-env-vars) apply too, except `SGBR_ACCESS_TOKEN`. `SGBR_ENTRY_POINT` defaults to `http`, so the outbound `User-Agent` tells hosted traffic apart.
 
 ## Caller IP
 
