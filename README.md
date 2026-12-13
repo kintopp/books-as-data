@@ -77,6 +77,10 @@ See [tool descriptions and parameters](docs/tools.md) for the description of eac
 
 You can also use a command-line client, `scripts/cli.mjs` (bin `bbad`), with one verb for each of the ten MCP tools. For details, please see the [technical guide](docs/technical-guide.md).
 
+## Development
+
+The server is plain Node.js (version 24) with no build step, and its only runtime dependencies are the MCP SDK and `zod`. After `npm install`, `npm start` serves it over stdio and `npm run serve` over HTTP at `/mcp`. `npm test` runs the offline test suite, which uses prepared sample responses in place of the library's services; `npm run test:live` also runs the tests against the live services. The [technical guide](docs/technical-guide.md#development) lists every script and describes the architecture and the source tree, and the [deployment notes](docs/deploy.md) cover the hosted server.
+
 ## Citation
 
 If you use the Books as Data MCP server in your research, please cite it as follows:
