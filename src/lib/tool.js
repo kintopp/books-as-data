@@ -5,7 +5,8 @@
 //
 // Logging is OFF by default; set SGBR_LOG=1 for one JSON line per call on stderr:
 // { tool, ms, ok, error?, input?, progress_token?, output_bytes, structured_bytes }.
-// The hosted line adds { level, error_type?, status? } and logs input as an object.
+// The hosted line adds { level, error_type?, status?, client?, client_version?, protocol?,
+// capabilities?, extensions? } and logs input as an object.
 // `progress_token: true` shows which hosts ask for progress. A local debug
 // aid, NOT a shared analyser contract — the shape matches the sibling servers only
 // so the same jq filters work. The env is read at call time (like the auth seam),
@@ -18,6 +19,7 @@
 // bare error object fails SDK validation against a tool's outputSchema (-32602).
 
 import { performance } from 'node:perf_hooks';
+import { CLIENT_CAPABILITIES_META_KEY, CLIENT_INFO_META_KEY, PROTOCOL_VERSION_META_KEY } from '@modelcontextprotocol/server';
 import { formatErrorText } from './errors.js';
 import { progressTokenOf } from './progress.js';
 
@@ -79,7 +81,7 @@ export function withTool(name, label, handler) {
         structured_bytes: byteLengthOfStructured(result),
       };
       console.error(JSON.stringify(hostedLog
-        ? { level: line.ok ? 'info' : 'warn', ...line, ...errorCause(thrown), ...hostedDetail(thrown, callArgs[0]) }
+        ? { level: line.ok ? 'info' : 'warn', ...line, ...errorCause(thrown), ...envelopeClient(callArgs[1]), ...hostedDetail(thrown, callArgs[0]) }
         : { ...line, ...debugDetail(thrown, callArgs[0]) }));
     }
     return result;
@@ -91,6 +93,35 @@ function errorCause(err) {
   if (err === undefined) return {};
   const type = /^\w{1,40}$/.test(err?.name ?? '') ? err.name : 'unknown';
   return { error_type: type, ...(Number.isInteger(err?.status) && { status: err.status }) };
+}
+
+// Client-supplied, so every string is capped: the envelope may run to the 1 MiB body limit.
+const CLIENT_FIELD_MAX = 100;
+const CLIENT_LIST_MAX = 20;
+const clip = (v) => (typeof v === 'string' && v ? v.slice(0, CLIENT_FIELD_MAX) : undefined);
+const names = (o) => (o && typeof o === 'object' && !Array.isArray(o) ? Object.keys(o).slice(0, CLIENT_LIST_MAX).map(clip) : undefined);
+
+/** The log fields naming a client: its name, version and protocol revision, and the names of its capabilities. */
+export function clientFields(info, protocol, capabilities) {
+  const client = clip(info?.name);
+  const version = clip(info?.version);
+  const caps = names(capabilities);
+  const extensions = names(capabilities?.extensions);
+  return {
+    ...(client && { client }),
+    ...(version && { client_version: version }),
+    ...(clip(protocol) && { protocol: clip(protocol) }),
+    ...(caps?.length && { capabilities: caps }),
+    ...(extensions?.length && { extensions }),
+  };
+}
+
+// A 2026-07-28 request names its client in every envelope; a 2025 one only in `initialize`,
+// which the HTTP entry logs itself.
+function envelopeClient(ctx) {
+  const envelope = ctx?.mcpReq?.envelope;
+  if (!envelope) return {};
+  return clientFields(envelope[CLIENT_INFO_META_KEY], envelope[PROTOCOL_VERSION_META_KEY], envelope[CLIENT_CAPABILITIES_META_KEY]);
 }
 
 function hostedDetail(err, args) {

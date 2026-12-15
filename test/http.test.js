@@ -28,6 +28,9 @@
 // - importing the stdio server reads the HTTP entry's env
 // - a call is not logged, a log line has no level or a failure no error_type, or it holds the
 //   input or an error that quotes it
+// - a 2026 call's line lacks its envelope's client, version and revision; a 2025 `initialize` is not
+//   logged once with its client, revision and capability names; a 2026 request or a 2025 follow-up
+//   writes an `initialize` line; a client-supplied field is logged uncapped
 // - SIGTERM drops a call in flight
 
 import { test, before, after } from 'node:test';
@@ -537,6 +540,45 @@ test('every call is logged with a level, its input and a failure\'s message', as
     assert.match(calls[2].error, /markerid-0000/);
     assert.doesNotMatch(server.stderr(), /markerschema|markerkey|markertool|markerunknown/);
     for (const l of server.lines()) assert.ok(l.level, JSON.stringify(l));
+  });
+});
+
+test('the log names the client: per call on 2026, once per initialize on 2025', async () => {
+  await withServer({}, async (server) => {
+    const long = 'x'.repeat(5000);
+    // Extensions take any key; the SDK drops capability names it does not know.
+    const many = Object.fromEntries(Array.from({ length: 30 }, (_, i) => [`io.example/ext${i}`, {}]));
+    // By hand: modern() always sends the standard envelope.
+    const rich = await post(server, { 'mcp-protocol-version': MODERN_VERSION, 'mcp-method': 'tools/call', 'mcp-name': 'sgbr_guide' },
+      { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'sgbr_guide', arguments: {},
+        _meta: { ...ENVELOPE, 'io.modelcontextprotocol/clientCapabilities': { sampling: {}, extensions: { 'io.example/ui': {} } } } } });
+    assert.equal(rich.status, 200);
+    const longCall = await post(server, { 'mcp-protocol-version': MODERN_VERSION, 'mcp-method': 'tools/call', 'mcp-name': 'sgbr_guide' },
+      { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'sgbr_guide', arguments: {}, _meta: { ...ENVELOPE, 'io.modelcontextprotocol/clientInfo': { name: long, version: long } } } });
+    assert.equal(longCall.status, 200);
+    await modern(server, 'tools/list');
+    const init = await legacy(server, 'initialize', { protocolVersion: LEGACY, clientInfo: { name: 'legacy-client', version: '9.1' },
+      capabilities: { elicitation: {}, roots: {}, extensions: { [long]: {}, ...many } } });
+    assert.equal(init.status, 200);
+    // Hand-built: legacy() gives every message an id, and a notification has none.
+    assert.equal((await post(server, { 'mcp-protocol-version': LEGACY }, { jsonrpc: '2.0', method: 'notifications/initialized' })).status, 202);
+    await legacy(server, 'tools/call', { name: 'sgbr_guide', arguments: {} });
+    await sleep(100);
+    const calls = server.lines().filter((l) => l.tool === 'sgbr_guide');
+    assert.equal(calls.length, 3);
+    assert.deepEqual([calls[0].client, calls[0].client_version, calls[0].protocol], ['ub-sgbr-test', '0.0.0', MODERN_VERSION]);
+    assert.deepEqual([calls[0].capabilities, calls[0].extensions], [['sampling', 'extensions'], ['io.example/ui']]);
+    assert.equal(calls[1].capabilities, undefined, 'an empty capability set is left out');
+    assert.ok(calls[1].client.length <= 100 && calls[1].client_version.length <= 100);
+    assert.doesNotMatch(server.stderr(), /x{101}/);
+    assert.equal(calls[2].client, undefined, 'a stateless 2025 call carries no client');
+    const inits = server.lines().filter((l) => l.msg === 'initialize');
+    assert.equal(inits.length, 1, JSON.stringify(inits));
+    assert.equal(inits[0].level, 'info');
+    assert.deepEqual([inits[0].client, inits[0].client_version, inits[0].protocol], ['legacy-client', '9.1', LEGACY]);
+    assert.ok(inits[0].capabilities.includes('elicitation') && inits[0].capabilities.includes('roots'), JSON.stringify(inits[0]));
+    assert.equal(inits[0].extensions.length, 20);
+    assert.equal(inits[0].extensions[0], 'x'.repeat(100));
   });
 });
 

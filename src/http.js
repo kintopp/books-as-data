@@ -9,7 +9,7 @@ import { readFile } from 'node:fs/promises';
 import { createMcpHandler } from '@modelcontextprotocol/server';
 import { toNodeHandler } from '@modelcontextprotocol/node';
 import { createServer } from './server.js';
-import { useHostedLog } from './lib/tool.js';
+import { useHostedLog, clientFields } from './lib/tool.js';
 import { getAccessToken } from './lib/auth.js';
 import { callerIpFrom, runAsCaller } from './lib/caller.js';
 import { parseAllowedOrigins, isAllowedOrigin, allowedHosts, isAllowedHost } from './lib/origin.js';
@@ -66,7 +66,26 @@ const icons = icon && RAILWAY_PUBLIC_DOMAIN
 // Static on purpose: nothing from the request may reach the page.
 const landing = await readFile(new URL('./landing.html', import.meta.url));
 
-const handler = createMcpHandler(() => createServer({ icons }), {
+// The revision that replaced `initialize` with a per-request envelope, which the tool-call
+// line reads. Revisions are dates, so an earlier one sorts lower.
+const ENVELOPE_REVISION = '2026-07-28';
+
+// Stateless 2025 clients name themselves only in `initialize`, a request of its own whose
+// instance closes holding that identity; the tool calls that follow carry none.
+function logInitialize(mcp) {
+  const { server } = mcp;
+  server.onclose = () => {
+    const protocol = server.getNegotiatedProtocolVersion();
+    const info = server.getClientVersion();
+    if (!info || !protocol || protocol >= ENVELOPE_REVISION) return;
+    console.error(JSON.stringify({
+      level: 'info', server: SERVER_NAME, msg: 'initialize', ...clientFields(info, protocol, server.getClientCapabilities()),
+    }));
+  };
+  return mcp;
+}
+
+const handler = createMcpHandler(() => logInitialize(createServer({ icons })), {
   maxRequestBodySize: HTTP_MAX_BODY_BYTES,
   onerror: (err) => log('error', 'transport error', err),
 });

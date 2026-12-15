@@ -356,8 +356,9 @@ tool → shaper):
   (`Accept: text/html`) gets the static `src/landing.html`, which defers to the README's
   install section; keep it free of facts that go stale. Origin/Host
   checks against DNS rebinding live in `src/lib/origin.js`; every call is logged at
-  a level, with its input as an object and, on failure, its `error_type`, `status` and
-  message (`useHostedLog` in `src/lib/tool.js`), in the sibling servers' shape so
+  a level, with its input as an object, the client the 2026 envelope names and, on failure,
+  its `error_type`, `status` and message (`useHostedLog` in `src/lib/tool.js`); a 2025 client is
+  named once, by an `initialize` line from `src/http.js`'s per-request close hook, in the sibling servers' shape so
   their Railway-log analyses carry over.
 - **`src/server.js`** — `createServer()` builds a fresh `McpServer` and registers
   the ten tools. It's invoked **per connection**, so it must stay side-effect-free
