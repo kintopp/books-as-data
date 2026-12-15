@@ -52,6 +52,7 @@ export function parseRetryAfter(res) {
 // fetch drops only Authorization on a cross-origin redirect, so a hop off the library's hosts
 // would carry the caller's IP with it. A request that sends the IP follows its redirects here
 // instead, as fetch would, but with each hop's X-Forwarded-For decided by that hop's URL.
+// Authorization is not handled: a caller IP exists only in the HTTP entry, which refuses a token.
 async function fetchSendingCallerIp(url, init) {
   let { method = 'GET', body, headers } = init;
   for (let hops = 0; ; hops++) {
@@ -63,12 +64,11 @@ async function fetchSendingCallerIp(url, init) {
     if (hops === MAX_REDIRECTS) throw new TypeError('fetch failed', { cause: new Error('redirect count exceeded') });
     const next = new URL(location, url);
     if (!/^https?:$/.test(next.protocol)) throw new TypeError('fetch failed', { cause: new Error(`redirect to ${next.protocol}`) });
-    const crossOrigin = next.origin !== new URL(url).origin;
     const toGet = (res.status === 303 && method !== 'HEAD') || ([301, 302].includes(res.status) && method === 'POST');
     if (toGet) { method = 'GET'; body = undefined; }
     const ip = forwardedFor(next.href);
-    headers = Object.fromEntries(Object.entries(headers).filter(([k]) => !/^x-forwarded-for$/i.test(k)
-      && !(crossOrigin && /^authorization$/i.test(k)) && !(toGet && BODY_HEADERS.test(k))));
+    headers = Object.fromEntries(Object.entries(headers)
+      .filter(([k]) => !/^x-forwarded-for$/i.test(k) && !(toGet && BODY_HEADERS.test(k))));
     if (ip) headers['X-Forwarded-For'] = ip;
     url = next.href;
   }
