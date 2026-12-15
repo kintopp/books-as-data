@@ -13,17 +13,16 @@ import { withTool } from '../lib/tool.js';
 import { progressReporter } from '../lib/progress.js';
 import { ToolError } from '../lib/errors.js';
 import {
-  DEFAULT_FULLTEXT_MAX_CHARS, MAX_FULLTEXT_MAX_CHARS, MAX_FULLTEXT_PAGE_SPAN, READ_ONLY_ANNOTATIONS,
-} from '../config.js';
+  DEFAULT_FULLTEXT_MAX_CHARS, MAX_FULLTEXT_MAX_CHARS, MAX_FULLTEXT_PAGE_SPAN, READ_ONLY_ANNOTATIONS, MAX_ID_LEN } from '../config.js';
 
 export const GET_FULLTEXT_TOOL_NAME = 'sgbr_get_fulltext';
 
 const inputSchema = z.object({
-  id: z.string().min(1).optional().describe(
+  id: z.string().min(1).max(MAX_ID_LEN).optional().describe(
     'Record id from an sgbr_search result. The tool resolves its scan id automatically. ' +
     'Provide this OR scan_id.'
   ),
-  scan_id: z.string().min(1).optional().describe(
+  scan_id: z.string().min(1).max(MAX_ID_LEN).optional().describe(
     'Scan id from sgbr_get_record (`digital.scan_id`, e.g. "UBBS-00190048"). Use it to skip ' +
     'the id→scan lookup. Provide this OR id.'
   ),

@@ -268,6 +268,10 @@ export const OCR_TEXT_FIELD_BUDGET = Math.floor(PER_CHANNEL_RESULT_BUDGET / 2);
 // the backend as GraphQL variables.
 export const MAX_QUERY_LEN = 2048;
 
+// Upper bound on an `id`/`scan_id` argument. Real ids stay under 40 characters; this leaves a
+// pasted viewer URL inside the limit, so it still gets the handler's "check the id" answer.
+export const MAX_ID_LEN = 200;
+
 // The AI description of a foldout plate (one German sentence per plate); without
 // it in the default fields a plate is findable only by its sparse OCR.
 export const IMAGE_DESCRIPTION_FIELD = 'mapping.temp.field1';

@@ -14,17 +14,16 @@ import { detectImageSizingWarnings, mirrorWarnings } from '../lib/warnings.js';
 import { withTool } from '../lib/tool.js';
 import { ToolError } from '../lib/errors.js';
 import {
-  DEFAULT_IMAGE_LONG_EDGE, MIN_IMAGE_LONG_EDGE, MAX_IMAGE_LONG_EDGE, READ_ONLY_ANNOTATIONS,
-} from '../config.js';
+  DEFAULT_IMAGE_LONG_EDGE, MIN_IMAGE_LONG_EDGE, MAX_IMAGE_LONG_EDGE, READ_ONLY_ANNOTATIONS, MAX_ID_LEN } from '../config.js';
 
 export const INSPECT_IMAGE_TOOL_NAME = 'sgbr_inspect_image';
 
 const inputSchema = z.object({
-  id: z.string().min(1).optional().describe(
+  id: z.string().min(1).max(MAX_ID_LEN).optional().describe(
     'Record id from an sgbr_search result. The tool resolves its scan id automatically. ' +
     'Provide this OR scan_id.'
   ),
-  scan_id: z.string().min(1).optional().describe(
+  scan_id: z.string().min(1).max(MAX_ID_LEN).optional().describe(
     'Scan id from sgbr_get_record (`digital.scan_id`, e.g. "UBBS-00190048"). Use it to skip ' +
     'the id→scan lookup. Provide this OR id.'
   ),

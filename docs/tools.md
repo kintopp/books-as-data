@@ -64,7 +64,7 @@ Full detail for one record by `id` (as returned by `sgbr_search`). Curates the ~
 <!-- generated:sgbr_get_record:parameters -->
 | Param | Type | Default | Description |
 |---|---|---|---|
-| `id` | string | **required** | The record id, exactly as returned in the `id` field of an sgbr_search result (e.g. "id991104550959705501_UBBS-00173645"). |
+| `id` | string (≤ 200) | **required** | The record id, exactly as returned in the `id` field of an sgbr_search result (e.g. "id991104550959705501_UBBS-00173645"). |
 <!-- /generated -->
 
 ## `sgbr_facet_values`
@@ -180,8 +180,8 @@ Retrieve the machine-readable **OCR full text** of a digitised item, one bounded
 <!-- generated:sgbr_get_fulltext:parameters -->
 | Param | Type | Default | Description |
 |---|---|---|---|
-| `id` | string | — | Record id from an sgbr_search result. The tool resolves its scan id automatically. Provide this OR scan_id. |
-| `scan_id` | string | — | Scan id from sgbr_get_record (`digital.scan_id`, e.g. "UBBS-00190048"). Use it to skip the id→scan lookup. Provide this OR id. |
+| `id` | string (≤ 200) | — | Record id from an sgbr_search result. The tool resolves its scan id automatically. Provide this OR scan_id. |
+| `scan_id` | string (≤ 200) | — | Scan id from sgbr_get_record (`digital.scan_id`, e.g. "UBBS-00190048"). Use it to skip the id→scan lookup. Provide this OR id. |
 | `page_from` | int (≥ 1) | — | Read from this scan page (the numbering sgbr_locate_text, sgbr_get_page_ocr and the viewer's ?page=N use) instead of the whole book. Each page is marked `--- page N ---`. |
 | `page_to` | int (≥ 1) | — | Last scan page to read (inclusive; defaults to page_from; at most 50 pages per call). Requires page_from. |
 | `offset` | int (≥ 0) | `0` | 0-based character offset into the full text (or into the page span). Use the `next_offset` from a prior call to page forward. |
@@ -231,8 +231,8 @@ Fetch a single **page image** (cover, map, fold-out plate, illustration, music n
 <!-- generated:sgbr_inspect_image:parameters -->
 | Param | Type | Default | Description |
 |---|---|---|---|
-| `id` | string | — | Same as `sgbr_get_fulltext`. |
-| `scan_id` | string | — | Same as `sgbr_get_fulltext`. |
+| `id` | string (≤ 200) | — | Same as `sgbr_get_fulltext`. |
+| `scan_id` | string (≤ 200) | — | Same as `sgbr_get_fulltext`. |
 | `page` | int (≥ 1) | — | Scanned-image page to fetch, 1-based (the same axis as the viewer's `?page=N` deep link). Defaults to 1 — except a foldout/Falttafel record addressed by `id`, whose own plate page is resolved automatically (override by passing `page`). Note the thumbnail page shown by sgbr_get_record is often a different, editorially-chosen "representative page" — request the page you actually want. |
 | `region_pct` | number[4] | — | Optional sub-region crop as percentages of the full page: [x, y, width, height], top-left origin. E.g. [0, 85, 30, 15] = the bottom-left corner (good for reading a printed page number cheaply), [25, 25, 50, 50] = the centre. Omit for the whole page. The crop is delivered at its own scanned resolution, never enlarged, so a small region arrives small and cheap — prefer a crop over a full page whenever you only need part of it. |
 | `max_long_edge` | int (400–1988) | `1988` | Upper bound on the image's longest edge in pixels (400-1988, default 1988 = the largest that reaches you undownscaled). This is a ceiling, not a target: the image is also capped at the region's own scanned resolution, so a small crop arrives small (and cheap) no matter what you pass here. Request smaller only for frugality; to see more detail, change region_pct, not this. |
@@ -257,8 +257,8 @@ Fetch **one page's OCR** from IIIF hOCR and parse it into layout regions: block,
 <!-- generated:sgbr_get_page_ocr:parameters -->
 | Param | Type | Default | Description |
 |---|---|---|---|
-| `id` | string | — | Record id from an sgbr_search result. Resolves its scan id automatically. Provide this OR scan_id. |
-| `scan_id` | string | — | Scan id from sgbr_get_record (`digital.scan_id`, e.g. "ZBZ-00123359"). Skips the id→scan lookup. Provide this OR id. |
+| `id` | string (≤ 200) | — | Record id from an sgbr_search result. Resolves its scan id automatically. Provide this OR scan_id. |
+| `scan_id` | string (≤ 200) | — | Scan id from sgbr_get_record (`digital.scan_id`, e.g. "ZBZ-00123359"). Skips the id→scan lookup. Provide this OR id. |
 | `page` | int (≥ 1) | — | Scanned-image page, 1-based (same axis as the viewer's ?page=N and sgbr_inspect_image `page`). Omit only for a fold-out plate `id`, which supplies its own plate page; every other address requires it. Passing a page other than a plate's own reads the parent volume instead, so the response `id` is null (that page is not what the plate record stands for). |
 | `level` | enum: `page` · `block` · `line` · `word` | `line` | Granularity of returned regions. "line" (default) balances detail and size; "word" can be large; "page" returns only the page box + counts. |
 | `include_text` | bool | `true` | Also fetch the plain per-page OCR text (reading order). Set false to skip the extra fetch. |
@@ -280,8 +280,8 @@ Locate a phrase in a scanned book's OCR and return the page(s) it is on, in **on
 <!-- generated:sgbr_locate_text:parameters -->
 | Param | Type | Default | Description |
 |---|---|---|---|
-| `id` | string | — | Record id from an sgbr_search result. Resolves its scan id automatically and enables sibling-volume enumeration for multivolume works. Provide this OR scan_id. |
-| `scan_id` | string | — | Scan id directly (e.g. "ZBZ-00123359"), from sgbr_get_record's digital.scan_id. Skips the id→scan lookup but yields no sibling volume list (no record to derive it from). Provide this OR id. |
+| `id` | string (≤ 200) | — | Record id from an sgbr_search result. Resolves its scan id automatically and enables sibling-volume enumeration for multivolume works. Provide this OR scan_id. |
+| `scan_id` | string (≤ 200) | — | Scan id directly (e.g. "ZBZ-00123359"), from sgbr_get_record's digital.scan_id. Skips the id→scan lookup but yields no sibling volume list (no record to derive it from). Provide this OR id. |
 | `phrase` | string (≤ 200) | **required** | Text to locate, as a phrase. Content search matches it as whole words, case-insensitively but with exact accents; the page scan matches it as a case/diacritic-insensitive substring of normalized OCR (Fraktur long-ſ folded, hyphen-at-linebreak joined). |
 | `engine` | enum: `auto` · `content_search` · `page_scan` | `auto` | "auto" (default) asks the platform's content search — the website viewer's search, the whole volume in one call — and falls back to the page scan when it finds nothing or cannot run. "page_scan" also finds the phrase inside longer words, in other accent forms, and split across a line break. "content_search" never falls back. |
 | `start_page` | int (≥ 1) | `1` | 1-based page to begin at (resume within a large volume, or past the last hit). |

@@ -10,15 +10,15 @@ import { resolveScanTarget, attributedRecordId } from '../lib/resolve.js';
 import { ocrAssetUrl, parseHocr, buildPageOcrResponse } from '../lib/ocr.js';
 import { withTool } from '../lib/tool.js';
 import { ToolError } from '../lib/errors.js';
-import { DEFAULT_OCR_MAX_REGIONS, MAX_OCR_MAX_REGIONS, READ_ONLY_ANNOTATIONS } from '../config.js';
+import { DEFAULT_OCR_MAX_REGIONS, MAX_OCR_MAX_REGIONS, READ_ONLY_ANNOTATIONS, MAX_ID_LEN } from '../config.js';
 
 export const GET_PAGE_OCR_TOOL_NAME = 'sgbr_get_page_ocr';
 
 const inputSchema = z.object({
-  id: z.string().min(1).optional().describe(
+  id: z.string().min(1).max(MAX_ID_LEN).optional().describe(
     'Record id from an sgbr_search result. Resolves its scan id automatically. Provide this OR scan_id.'
   ),
-  scan_id: z.string().min(1).optional().describe(
+  scan_id: z.string().min(1).max(MAX_ID_LEN).optional().describe(
     'Scan id from sgbr_get_record (`digital.scan_id`, e.g. "ZBZ-00123359"). Skips the id→scan lookup. ' +
     'Provide this OR id.'
   ),

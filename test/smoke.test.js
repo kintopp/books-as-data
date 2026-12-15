@@ -75,6 +75,28 @@ test('exposes the expected tools with strict, $ref-free input schemas', async ()
   });
 });
 
+// A pasted viewer URL must stay inside the bound: the handler answers it with "check the id",
+// which tells the model more than a schema rejection does.
+const PASTED_VIEWER_URL = 'https://books-as-data.ch/en/detail/id991104550959705501_ZHBL-00173645?page=1234';
+
+test('every id and scan_id argument is bounded, with room for a pasted viewer URL', async () => {
+  await withClient('ub-sgbr-smoke', async (client) => {
+    const { tools } = await client.listTools();
+    const bounded = tools.flatMap((t) => ['id', 'scan_id']
+      .filter((p) => t.inputSchema.properties?.[p])
+      .map((p) => ({ where: `${t.name}.${p}`, max: t.inputSchema.properties[p].maxLength })));
+    assert.ok(bounded.length > 0);
+    for (const { where, max } of bounded) {
+      assert.ok(Number.isInteger(max), `${where} has no maxLength`);
+      assert.ok(max >= PASTED_VIEWER_URL.length, `${where}: maxLength ${max} refuses a pasted viewer URL`);
+    }
+
+    const tooLong = 'x'.repeat(Math.max(...bounded.map((b) => b.max)) + 1);
+    const res = await client.callTool({ name: 'sgbr_get_record', arguments: { id: tooLong } });
+    assert.equal(res.isError, true);
+  });
+});
+
 // Gloss-truncation guard: hosts truncate each tool's description in the tool
 // list, and the tightest budget we've measured is the deferred-tool catalogue
 // gloss (tool-search surfacing) at 79 content chars + a 1-char ellipsis. So the
