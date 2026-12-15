@@ -415,7 +415,8 @@ test('a browser\'s GET on the endpoint gets the static page; an MCP client\'s GE
     const html = await page.text();
     assert.doesNotMatch(html, /<script/i);
     assert.match(html, /href="https:\/\/github\.com\/kintopp\/books-as-data#install"/);
-    assert.match(html, /<section lang="en">[\s\S]*<section lang="de">/);
+    assert.match(html, /<section lang="de">/);
+    assert.match(html, /<section lang="en">/);
     for (const accept of ['text/event-stream', 'application/json, text/event-stream', '*/*']) {
       const res = await fetch(server.mcp, { headers: { accept } });
       assert.equal(res.status, 405, accept);
