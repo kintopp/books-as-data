@@ -8,7 +8,7 @@ A pilot [Model Context Protocol](https://modelcontextprotocol.io) (MCP) server f
 
 ## Research Scenarios
 
-The sample [research-scenarios](docs/research-scenarios.md) are multilingual prompts designed to test/demo the MCP server's capabilities, plus one example that draws on the CLI client. Alongside each prompt is a `demo` link to a previously saved response generated in Claude which you can review to see how well the server works in practice.
+The sample [research-scenarios](docs/research-scenarios.md) are multilingual prompts designed to showcase the MCP server's capabilities. Alongside each prompt is a `demo` link to a previously saved response generated with an AI assistant (Claude) which you can review to see how well the server works in practice. In addition, the scenarios include one example that draws on the server's command-line client.
 
 ## Install
 
