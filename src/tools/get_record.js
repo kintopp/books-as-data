@@ -8,12 +8,13 @@ import { graphqlRequest } from '../graphql/client.js';
 import { buildRecordResponse, isEmptyRecord, MULTI_SCAN_KINDS } from '../lib/detail.js';
 import { withTool } from '../lib/tool.js';
 import { ToolError } from '../lib/errors.js';
-import { READ_ONLY_ANNOTATIONS, IMAGE_DESCRIPTION_NOTE, MAX_ID_LEN } from '../config.js';
+import { READ_ONLY_ANNOTATIONS, IMAGE_DESCRIPTION_NOTE } from '../config.js';
+import { idString } from './id-schema.js';
 
 export const GET_RECORD_TOOL_NAME = 'sgbr_get_record';
 
 const inputSchema = z.object({
-  id: z.string().min(1).max(MAX_ID_LEN).describe(
+  id: idString.describe(
     'The record id, exactly as returned in the `id` field of an sgbr_search result ' +
     '(e.g. "id991104550959705501_UBBS-00173645").'
   ),

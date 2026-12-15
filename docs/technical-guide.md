@@ -254,7 +254,8 @@ src/
   tools/              search.js, get_record.js, facet_values.js,
                       facet_breakdown.js, get_fulltext.js, autocomplete.js,
                       inspect_image.js, get_page_ocr.js, locate_text.js,
-                      guide.js, filter-schema.js (shared filters schema)
+                      guide.js, filter-schema.js (shared filters schema),
+                      id-schema.js (shared id argument schema)
 test/                 smoke.test.js (real stdio server) + offline unit tests
                       (compiler, record, facet, config, clients, …)
 ```

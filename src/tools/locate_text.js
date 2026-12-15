@@ -29,16 +29,18 @@ import { ToolError } from '../lib/errors.js';
 import { withWarnings } from '../lib/warnings.js';
 import {
   DEFAULT_LOCATE_MAX_PAGES, MAX_LOCATE_MAX_PAGES, DEFAULT_LOCATE_MAX_HITS, MAX_LOCATE_MAX_HITS,
-  OCR_PAGE_CONCURRENCY, READ_ONLY_ANNOTATIONS, MAX_ID_LEN } from '../config.js';
+  OCR_PAGE_CONCURRENCY, READ_ONLY_ANNOTATIONS,
+} from '../config.js';
+import { idString } from './id-schema.js';
 
 export const LOCATE_TEXT_TOOL_NAME = 'sgbr_locate_text';
 
 const inputSchema = z.object({
-  id: z.string().min(1).max(MAX_ID_LEN).optional().describe(
+  id: idString.optional().describe(
     'Record id from an sgbr_search result. Resolves its scan id automatically and enables sibling-' +
     'volume enumeration for multivolume works. Provide this OR scan_id.'
   ),
-  scan_id: z.string().min(1).max(MAX_ID_LEN).optional().describe(
+  scan_id: idString.optional().describe(
     'Scan id directly (e.g. "ZBZ-00123359"), from sgbr_get_record\'s digital.scan_id. Skips the ' +
     'id→scan lookup but yields no sibling volume list (no record to derive it from). Provide this OR id.'
   ),
