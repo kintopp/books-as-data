@@ -119,7 +119,7 @@ export function registerFacetValuesTool(server) {
   server.registerTool(
     FACET_VALUES_TOOL_NAME,
     {
-      title: FACET_VALUES_TOOL_NAME,
+      title: 'Facet Values',
       description,
       inputSchema,
       outputSchema,

@@ -275,7 +275,7 @@ export function registerLocateTextTool(server) {
   server.registerTool(
     LOCATE_TEXT_TOOL_NAME,
     {
-      title: LOCATE_TEXT_TOOL_NAME,
+      title: 'Locate Text',
       description,
       inputSchema,
       outputSchema,

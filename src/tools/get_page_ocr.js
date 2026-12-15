@@ -90,7 +90,7 @@ export function registerGetPageOcrTool(server) {
   server.registerTool(
     GET_PAGE_OCR_TOOL_NAME,
     {
-      title: GET_PAGE_OCR_TOOL_NAME,
+      title: 'Get Page OCR',
       description,
       inputSchema,
       outputSchema,

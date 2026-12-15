@@ -202,7 +202,7 @@ export function registerFacetBreakdownTool(server) {
   server.registerTool(
     FACET_BREAKDOWN_TOOL_NAME,
     {
-      title: FACET_BREAKDOWN_TOOL_NAME,
+      title: 'Facet Breakdown',
       description,
       inputSchema,
       outputSchema,

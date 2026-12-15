@@ -373,10 +373,11 @@ tool → shaper):
   (the shared four-hint block in `config.js`), and wraps its handler in `withTool`
   (`src/lib/tool.js`) — the one place owning the try/catch → `isError` shape and the
   gated `SGBR_LOG` per-call debug line.
-  - Every tool sets `title: <TOOL_NAME_CONST>` (the literal name, e.g.
-    `SEARCH_TOOL_NAME`): Desktop shows `title` to humans and otherwise prettifies
-    `name`, so its list would disagree with the name SKILL.md, the model and the
-    CLI use. The model never sees `title`.
+  - Every tool sets a readable `title` derived from its name: drop `sgbr_`, Title Case each
+    word, "OCR" in capitals (`sgbr_inspect_image` → "Inspect Image"). Desktop shows `title`
+    to people and the model never sees it; keeping it this close to the name lets a support
+    reply name both ("Inspect Image (`sgbr_inspect_image`)"). `test/smoke.test.js` pins the
+    derivation.
 - **`src/search/compiler.js`** — translates high-level tool args → RDV GraphQL
   variables (the `view`/`searchFields`/`filters`/`facet` plumbing above). The one
   place that knows the backend's argument shape; `buildDimensionFilters` builds

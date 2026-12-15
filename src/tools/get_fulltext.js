@@ -143,7 +143,7 @@ export function registerGetFullTextTool(server) {
   server.registerTool(
     GET_FULLTEXT_TOOL_NAME,
     {
-      title: GET_FULLTEXT_TOOL_NAME,
+      title: 'Get Fulltext',
       description,
       inputSchema,
       outputSchema,

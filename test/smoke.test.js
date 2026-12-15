@@ -75,6 +75,19 @@ test('exposes the expected tools with strict, $ref-free input schemas', async ()
   });
 });
 
+// Desktop shows the title to people; a support reply names the tool by both, so the title must
+// stay the name in readable form.
+test('every tool title is its name without the prefix, in Title Case', async () => {
+  await withClient('ub-sgbr-smoke', async (client) => {
+    const { tools } = await client.listTools();
+    for (const { name, title } of tools) {
+      assert.ok(title && title !== name, `${name}: title ${JSON.stringify(title)}`);
+      assert.match(title, /^[A-Z][A-Za-z]*( [A-Z][A-Za-z]*)*$/, `${name}: "${title}" is not Title Case`);
+      assert.equal(title.toLowerCase().replaceAll(' ', '_'), name.replace(/^sgbr_/, ''), name);
+    }
+  });
+});
+
 // A pasted viewer URL must stay inside the bound: the handler answers it with "check the id",
 // which tells the model more than a schema rejection does.
 const PASTED_VIEWER_URL = 'https://books-as-data.ch/en/detail/id991104550959705501_ZHBL-00173645?page=1234';

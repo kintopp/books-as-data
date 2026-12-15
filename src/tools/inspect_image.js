@@ -111,7 +111,7 @@ export function registerInspectImageTool(server) {
   server.registerTool(
     INSPECT_IMAGE_TOOL_NAME,
     {
-      title: INSPECT_IMAGE_TOOL_NAME,
+      title: 'Inspect Image',
       description,
       inputSchema,
       outputSchema,

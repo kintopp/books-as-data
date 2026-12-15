@@ -140,7 +140,7 @@ export function registerSearchTool(server) {
   server.registerTool(
     SEARCH_TOOL_NAME,
     {
-      title: SEARCH_TOOL_NAME,
+      title: 'Search',
       description,
       inputSchema,
       outputSchema,

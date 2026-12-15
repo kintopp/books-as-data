@@ -112,7 +112,7 @@ export function registerGetRecordTool(server) {
   server.registerTool(
     GET_RECORD_TOOL_NAME,
     {
-      title: GET_RECORD_TOOL_NAME,
+      title: 'Get Record',
       description,
       inputSchema,
       outputSchema,

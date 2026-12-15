@@ -65,7 +65,7 @@ export function registerAutocompleteTool(server) {
   server.registerTool(
     AUTOCOMPLETE_TOOL_NAME,
     {
-      title: AUTOCOMPLETE_TOOL_NAME,
+      title: 'Autocomplete',
       description,
       inputSchema,
       outputSchema,

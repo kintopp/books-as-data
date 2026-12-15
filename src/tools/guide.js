@@ -67,7 +67,7 @@ export function registerGuideTool(server) {
   server.registerTool(
     GUIDE_TOOL_NAME,
     {
-      title: GUIDE_TOOL_NAME,
+      title: 'Guide',
       description,
       inputSchema,
       outputSchema,
