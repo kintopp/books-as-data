@@ -215,6 +215,8 @@ const server = createHttpServer((req, res) => {
   // A kept-alive socket would otherwise hold server.close() open until its idle timeout.
   res.once('close', () => { if (draining) server.closeIdleConnections(); });
   res.setHeader('X-Content-Type-Options', 'nosniff');
+  // No includeSubDomains: other people's apps share Railway's up.railway.app.
+  res.setHeader('Strict-Transport-Security', 'max-age=31536000');
   // Node's parser accepts targets such as `//%` that URL rejects; a throw here would kill the process.
   const pathname = URL.parse(req.url ?? '/', 'http://localhost')?.pathname;
   if (pathname === undefined) {

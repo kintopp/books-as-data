@@ -22,7 +22,8 @@
 // - GET or DELETE on the endpoint is not 405; a body over 1 MiB is not 413; a compressed body is decoded
 // - a browser's GET on the endpoint gets anything but the static page, the page can run a script or be
 //   framed, an MCP client's GET gets the page, or an endpoint answer lacks Vary: Accept
-// - a response of any route lacks X-Content-Type-Options: nosniff
+// - a response of any route lacks X-Content-Type-Options: nosniff, or an HSTS header of at least a year
+//   that leaves other subdomains alone
 // - a slow call is not cut at the wall-clock guard, or keeps reaching the backend after it; the request
 //   over the in-flight limit is not 503; a 2025 SSE answer holds back its headers until the tool is done
 // - importing the stdio server reads the HTTP entry's env
@@ -433,7 +434,7 @@ test('a browser\'s GET on the endpoint gets the static page; an MCP client\'s GE
   });
 });
 
-test('every route answers with X-Content-Type-Options: nosniff', async () => {
+test('every route answers with nosniff and HSTS', async () => {
   await withServer({}, async (server) => {
     const answers = [
       await fetch(server.mcp, { headers: { accept: 'text/html' } }),
@@ -452,6 +453,9 @@ test('every route answers with X-Content-Type-Options: nosniff', async () => {
     for (const res of answers) {
       await res.arrayBuffer();
       assert.equal(res.headers.get('x-content-type-options'), 'nosniff', `${res.status} ${res.url}`);
+      const hsts = res.headers.get('strict-transport-security') ?? '';
+      assert.ok(Number(/max-age=(\d+)/.exec(hsts)?.[1]) >= 365 * 24 * 3600, `${res.status} ${res.url}: ${hsts}`);
+      assert.doesNotMatch(hsts, /includeSubDomains/i);
     }
   });
 });
