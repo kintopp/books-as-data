@@ -11,6 +11,8 @@
 //   document with it; a malformed token starts the server
 // - serverInfo names no icon on the public host, or names one when there is no public host
 // - it lists other tools than stdio, or a tool call fails on either protocol revision
+// - an unsupported revision, a header/envelope mismatch or a missing envelope is not a 400 with
+//   -32022 (listing the supported revisions), -32020 or -32602 (naming what is missing)
 // - its backend requests are not tagged `(http)` in the User-Agent
 // - a backend request lacks the caller's X-Real-IP as X-Forwarded-For, passes on a client's
 //   own X-Forwarded-For or a malformed X-Real-IP, carries another concurrent caller's IP,
@@ -257,6 +259,31 @@ test('both protocol revisions list the tools of the stdio server and call one', 
     assert.deepEqual(list.body.result.tools.map((t) => t.name).sort(), stdio);
     const now = await call(server, 'sgbr_locate_text', locateArgs());
     assert.equal(now.body?.result?.structuredContent?.hits?.length, 2, JSON.stringify(now.body));
+  });
+});
+
+// SDK behaviour, pinned so an SDK upgrade that changes what a client is told fails here first.
+test('a bad revision, a header/envelope mismatch and a missing envelope are 400s a client can act on', async () => {
+  await withServer({}, async (server) => {
+    const bogus = '1900-01-01';
+    const unsupported = await post(server, { 'mcp-protocol-version': bogus, 'mcp-method': 'tools/list' },
+      { jsonrpc: '2.0', id: 1, method: 'tools/list', params: { _meta: { ...ENVELOPE, 'io.modelcontextprotocol/protocolVersion': bogus } } });
+    assert.equal(unsupported.status, 400);
+    assert.equal(unsupported.body.error.code, -32022);
+    assert.ok(unsupported.body.error.data.supported.includes(MODERN_VERSION), JSON.stringify(unsupported.body));
+    assert.equal(unsupported.body.error.data.requested, bogus);
+
+    const mismatch = await post(server, { 'mcp-protocol-version': MODERN_VERSION, 'mcp-method': 'tools/list' },
+      { jsonrpc: '2.0', id: 1, method: 'tools/list', params: { _meta: { ...ENVELOPE, 'io.modelcontextprotocol/protocolVersion': LEGACY } } });
+    assert.equal(mismatch.status, 400);
+    assert.equal(mismatch.body.error.code, -32020);
+    assert.equal(mismatch.body.error.data.mismatch.header, MODERN_VERSION);
+
+    const bare = await post(server, { 'mcp-protocol-version': MODERN_VERSION, 'mcp-method': 'tools/list' },
+      { jsonrpc: '2.0', id: 1, method: 'tools/list', params: {} });
+    assert.equal(bare.status, 400);
+    assert.equal(bare.body.error.code, -32602);
+    assert.deepEqual(bare.body.error.data.envelope.missing, ['_meta']);
   });
 });
 
