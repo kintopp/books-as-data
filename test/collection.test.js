@@ -22,6 +22,7 @@ import { fetchCollectionChildren } from '../src/collection/client.js';
 import { fetchFullText } from '../src/fulltext/client.js';
 import { registerLocateTextTool } from '../src/tools/locate_text.js';
 import { clearGraphqlCache } from '../src/graphql/client.js';
+import { GRAPHQL_ENDPOINT } from '../src/config.js';
 import { setEnv, captureHandler } from './helpers.js';
 import { makeRouter, installFetchStub, record } from './stub-backend.js';
 
@@ -29,7 +30,8 @@ const realFetch = globalThis.fetch;
 afterEach(() => { globalThis.fetch = realFetch; clearGraphqlCache(); });
 
 let urlSeq = 0;
-const freshManifestUrl = () => `https://manifest.example/iiif/3/coll-${++urlSeq}/manifest`;
+// On the GraphQL endpoint's origin, the only one the client follows.
+const freshManifestUrl = () => new URL(`/iiif/3/coll-${++urlSeq}/manifest`, GRAPHQL_ENDPOINT).href;
 let scanSeq = 0;
 const freshScanId = () => `COLL-${String(++scanSeq).padStart(4, '0')}`;
 
@@ -104,6 +106,22 @@ test('the collection cache is keyed by URL alone, so a token change does not re-
   assert.deepEqual(anon, ['UBBS-000111']);
   assert.deepEqual(withToken, anon);
   assert.equal(calls, 1, 'one fetch: identity is not part of the key because it is not part of the request');
+});
+
+test('a manifest off the GraphQL endpoint\'s origin is never fetched', async () => {
+  let calls = 0;
+  globalThis.fetch = async () => { calls++; return okJson(collection('UBBS-000111')); };
+  const own = new URL(GRAPHQL_ENDPOINT);
+  const elsewhere = [
+    `https://manifest.example/iiif/3/coll-${++urlSeq}/manifest`,
+    `${own.protocol === 'https:' ? 'http:' : 'https:'}//${own.host}/iiif/3/coll-${++urlSeq}/manifest`,
+    `${own.protocol}//${own.hostname}:4444/iiif/3/coll-${++urlSeq}/manifest`,
+    `${own.protocol}//evil.${own.host}/iiif/3/coll-${++urlSeq}/manifest`,
+    'not a url',
+  ];
+  for (const url of elsewhere) assert.equal(await fetchCollectionChildren(url), null, url);
+  assert.equal(calls, 0);
+  assert.deepEqual(await fetchCollectionChildren(freshManifestUrl()), ['UBBS-000111'], 'control: its own origin is fetched');
 });
 
 // ── transport + degrade-to-null ──────────────────────────────────────────────

@@ -7,7 +7,7 @@
 // rdv-iiif-page-ocr.md *(internal)* for the shape of multivolume Collection
 // manifests.
 
-import { COLLECTION_CACHE_MAX, COLLECTION_CACHE_TTL_MS } from '../config.js';
+import { COLLECTION_CACHE_MAX, COLLECTION_CACHE_TTL_MS, GRAPHQL_ENDPOINT } from '../config.js';
 import { createAsyncCache } from '../lib/cache.js';
 import { fetchWithRetry } from '../lib/http.js';
 import { parseCollectionChildren } from '../lib/locate.js';
@@ -25,6 +25,10 @@ class CollectionFetchError extends Error {
 // is auth-independent and the extra key dimension is unnecessary.
 const collectionCache = createAsyncCache({ max: COLLECTION_CACHE_MAX, ttlMs: COLLECTION_CACHE_TTL_MS });
 
+// Every manifest a record names is served by the GraphQL endpoint's host; one that names
+// another host is not followed, so record data cannot point this server at an arbitrary URL.
+const MANIFEST_ORIGIN = URL.parse(GRAPHQL_ENDPOINT)?.origin;
+
 function downloadCollection(url, opts = {}) {
   return fetchWithRetry(url, {
     signal: opts.signal,
@@ -37,7 +41,8 @@ function downloadCollection(url, opts = {}) {
 
 /**
  * Fetch a record's IIIF manifest URL and return its ordered child scan ids
- * (null when it isn't a Collection, or on any failure). AUTH POLICY: sends NO
+ * (null when it isn't a Collection, is off the GraphQL endpoint's origin, or on any
+ * failure). AUTH POLICY: sends NO
  * auth headers and is keyed by URL alone — the manifest URL comes from
  * record data (digital.iiif_manifest), not one of the configured,
  * assertAuthEndpointsSecure-validated endpoints, so forwarding
@@ -48,6 +53,7 @@ function downloadCollection(url, opts = {}) {
  * resolved volume itself is still searched.
  */
 export async function fetchCollectionChildren(manifestUrl, opts = {}) {
+  if (URL.parse(manifestUrl)?.origin !== MANIFEST_ORIGIN) return null;
   try {
     const json = await collectionCache.fetchCached(
       manifestUrl,

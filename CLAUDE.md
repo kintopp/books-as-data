@@ -404,7 +404,8 @@ tool → shaper):
 - **`src/collection/client.js`** — **anonymous** REST client for a record's parent
   IIIF Collection manifest (multivolume sibling enumeration for `sgbr_locate_text`).
   Sends **no** auth headers, keyed by URL alone — the manifest URL is record-supplied,
-  not a validated endpoint, so forwarding the token could leak it. The pure parser
+  not a validated endpoint, so forwarding the token could leak it; and it is followed only on
+  the GraphQL endpoint's origin, where every live manifest is. The pure parser
   (`parseCollectionChildren`) stays in `src/lib/locate.js`.
 - **`src/lib/http.js`** — `fetchWithRetry`: the one fetch loop shared by every client
   above (timeout, abort propagation, capped exponential backoff, and RFC-9110

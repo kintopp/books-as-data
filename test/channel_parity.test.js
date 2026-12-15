@@ -42,7 +42,7 @@ import { registerGetPageOcrTool } from '../src/tools/get_page_ocr.js';
 import { registerLocateTextTool } from '../src/tools/locate_text.js';
 import { registerGuideTool } from '../src/tools/guide.js';
 import { clearGraphqlCache } from '../src/graphql/client.js';
-import { FACET_DIMENSIONS, MAX_IMAGE_LONG_EDGE } from '../src/config.js';
+import { FACET_DIMENSIONS, GRAPHQL_ENDPOINT, MAX_IMAGE_LONG_EDGE } from '../src/config.js';
 import { makeRouter, installFetchStub, record, searchPayload, facetPayload } from './stub-backend.js';
 import { captureHandler, withClient } from './helpers.js';
 
@@ -319,7 +319,7 @@ const SCENARIOS = [
     make: () => {
       const scan = freshScan();
       const id = `id991000000000005502_${scan}`;
-      const manifestUrl = `https://host/iiif/3/${scan}/collection`;
+      const manifestUrl = new URL(`/iiif/3/${scan}/collection`, GRAPHQL_ENDPOINT).href;
       return {
         fixtures: {
           graphql: {
@@ -346,7 +346,7 @@ const SCENARIOS = [
     tool: 'sgbr_locate_text', handler: locateText, min: 3,
     make: () => {
       const [first, second] = [freshScan(), freshScan()];
-      const manifestUrl = `https://host/iiif/3/${first}/manifest`;
+      const manifestUrl = new URL(`/iiif/3/${first}/manifest`, GRAPHQL_ENDPOINT).href;
       return {
         fixtures: {
           graphql: {
