@@ -30,7 +30,7 @@ The other variables in the [technical guide's configuration table](technical-gui
 
 ## Caller IP
 
-The library allowlists the server's Railway egress IPs and counts its limits per caller instead, by the `X-Forwarded-For` header the server sends. The server takes the caller from the `X-Real-IP` header that Railway's edge sets on every public request, overwriting any value the client sent. It never passes on a client's own `X-Forwarded-For`, and sends no header when `X-Real-IP` is missing or is not a single IP address. For claude.ai, ChatGPT and Le Chat, the caller is the platform's server, not the person using it.
+The library allowlists the server's Railway egress IPs and counts its limits per caller instead, by the `X-Forwarded-For` header the server sends. The server takes the caller from the `X-Real-IP` header that Railway's edge sets on every public request, overwriting any value the client sent. It never passes on a client's own `X-Forwarded-For`, and sends no header when `X-Real-IP` is missing or is not a single IP address. It sends the header only to the library's configured endpoints, and a redirect to any other host drops it. For claude.ai, ChatGPT and Le Chat, the caller is the platform's server, not the person using it.
 
 The header goes only to the origins of the four configured library endpoints, never to another host, including one a record names, and no log line records it. A response served from the server's cache sends no request, and a fetch that two concurrent callers share carries the first caller's IP. Requests over Railway's private network (`*.railway.internal`) bypass the edge, so another service in the same project could set its own `X-Real-IP`.
 

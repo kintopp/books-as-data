@@ -10,6 +10,9 @@ import { abortableSleep, throwIfAborted } from './async.js';
 import { forwardedFor } from './caller.js';
 
 const RETRYABLE_STATUS = new Set([429, 500, 502, 503, 504]);
+const REDIRECT_STATUS = new Set([301, 302, 303, 307, 308]);
+const MAX_REDIRECTS = 20; // fetch's own limit
+const BODY_HEADERS = /^content-(type|encoding|language|location)$/i;
 const backoffMs = (attempt) => Math.min(1000 * 2 ** attempt, RETRY_MAX_DELAY_MS); // 1s, 2s, 4s, … capped
 
 // fetch reports a network failure — refused, DNS, a body cut mid-stream — as a
@@ -46,6 +49,31 @@ export function parseRetryAfter(res) {
   return undefined;
 }
 
+// fetch drops only Authorization on a cross-origin redirect, so a hop off the library's hosts
+// would carry the caller's IP with it. A request that sends the IP follows its redirects here
+// instead, as fetch would, but with each hop's X-Forwarded-For decided by that hop's URL.
+async function fetchSendingCallerIp(url, init) {
+  let { method = 'GET', body, headers } = init;
+  for (let hops = 0; ; hops++) {
+    const res = await fetch(url, { ...init, method, body, headers, redirect: 'manual' });
+    const location = REDIRECT_STATUS.has(res.status) ? res.headers?.get?.('location') : null;
+    if (!location) return res;
+    discardBody(res);
+    // No error code in the cause, so the loop does not retry it: every retry would repeat it.
+    if (hops === MAX_REDIRECTS) throw new TypeError('fetch failed', { cause: new Error('redirect count exceeded') });
+    const next = new URL(location, url);
+    if (!/^https?:$/.test(next.protocol)) throw new TypeError('fetch failed', { cause: new Error(`redirect to ${next.protocol}`) });
+    const crossOrigin = next.origin !== new URL(url).origin;
+    const toGet = (res.status === 303 && method !== 'HEAD') || ([301, 302].includes(res.status) && method === 'POST');
+    if (toGet) { method = 'GET'; body = undefined; }
+    const ip = forwardedFor(next.href);
+    headers = Object.fromEntries(Object.entries(headers).filter(([k]) => !/^x-forwarded-for$/i.test(k)
+      && !(crossOrigin && /^authorization$/i.test(k)) && !(toGet && BODY_HEADERS.test(k))));
+    if (ip) headers['X-Forwarded-For'] = ip;
+    url = next.href;
+  }
+}
+
 /**
  * Fetch `url` with timeout + retry. Returns `await onOk(res)` on a 2xx.
  * @param {string} url
@@ -77,7 +105,7 @@ export async function fetchWithRetry(url, { signal, fetchOptions = {}, service, 
     if (signal) signal.addEventListener('abort', onAbort, { once: true });
     let res;
     try {
-      res = await fetch(url, { ...fetchOptions, signal: controller.signal });
+      res = await (ip ? fetchSendingCallerIp : fetch)(url, { ...fetchOptions, signal: controller.signal });
       if (!res.ok) {
         discardBody(res); // every non-ok path below leaves the body unread
         const retryable = RETRYABLE_STATUS.has(res.status);

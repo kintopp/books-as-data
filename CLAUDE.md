@@ -565,7 +565,8 @@ Every outbound request carries `User-Agent: ub-sgbr-mcp/<version> (<entry>)`
 
 A hosted request also sends the caller's IP as `X-Forwarded-For`, at the library's request
 (`src/lib/caller.js`; details in `docs/deploy.md`). The caller is Railway's `X-Real-IP`,
-never a client's own `X-Forwarded-For`, and no log records it.
+never a client's own `X-Forwarded-For`, and no log records it. Such a request follows its redirects
+itself (`fetchWithRetry`), since fetch would carry the header to another host.
 
 **A wrong `SGBR_GRAPHQL_ENDPOINT` returns HTTP 200 and plausible counts over the
 wrong corpus.** The defaults are the public production proxies on

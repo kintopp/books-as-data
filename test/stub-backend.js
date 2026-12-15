@@ -224,12 +224,13 @@ export function makeRouter(fx = {}) {
 // Minimal Response surface, covering exactly what the clients touch: json()
 // (graphql, collection), text() (fulltext, ocr), arrayBuffer() + headers.get
 // (image), and ok/status/headers on the failure path.
-function fakeResponse({ status, contentType, body }) {
+function fakeResponse({ status, contentType, body = '', location }) {
   const buf = Buffer.isBuffer(body) ? body : Buffer.from(String(body));
+  const headers = { 'content-type': contentType ?? null, location: location ?? null };
   return {
     ok: status >= 200 && status < 300,
     status,
-    headers: { get: (h) => (h.toLowerCase() === 'content-type' ? contentType : null) },
+    headers: { get: (h) => headers[h.toLowerCase()] ?? null },
     json: async () => JSON.parse(buf.toString('utf8')),
     text: async () => buf.toString('utf8'),
     arrayBuffer: async () => buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength),
