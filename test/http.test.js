@@ -20,6 +20,9 @@
 // - a bad allowlist entry starts a server that refuses every request, instead of exiting with its name
 // - the wall-clock guard exceeds Claude's 240 s per call, or cuts a default request's retries short
 // - GET or DELETE on the endpoint is not 405; a body over 1 MiB is not 413; a compressed body is decoded
+// - a browser's GET on the endpoint gets anything but the static page, the page can run a script or be
+//   framed, an MCP client's GET gets the page, or an endpoint answer lacks Vary: Accept
+// - a response of any route lacks X-Content-Type-Options: nosniff
 // - a slow call is not cut at the wall-clock guard, or keeps reaching the backend after it; the request
 //   over the in-flight limit is not 503; a 2025 SSE answer holds back its headers until the tool is done
 // - importing the stdio server reads the HTTP entry's env
@@ -396,6 +399,56 @@ test('GET and DELETE on the endpoint are 405, a body over 1 MiB is 413, a compre
       assert.equal(res.status, 415, encoding);
     }
     assert.equal((await modern(server, 'tools/list', {}, undefined, { 'content-encoding': 'identity' })).status, 200);
+  });
+});
+
+test('a browser\'s GET on the endpoint gets the static page; an MCP client\'s GET is still 405', async () => {
+  await withServer({}, async (server) => {
+    const browser = 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8';
+    const page = await fetch(`${server.mcp}?q=<script>`, { headers: { accept: browser } });
+    assert.equal(page.status, 200);
+    assert.equal(page.headers.get('content-type'), 'text/html; charset=utf-8');
+    assert.match(page.headers.get('vary'), /\bAccept\b/);
+    const csp = page.headers.get('content-security-policy') ?? '';
+    assert.match(csp, /default-src 'none'/);
+    assert.match(csp, /frame-ancestors 'none'/);
+    const html = await page.text();
+    assert.doesNotMatch(html, /<script/i);
+    assert.match(html, /href="https:\/\/github\.com\/kintopp\/books-as-data#install"/);
+    assert.match(html, /<section lang="en">[\s\S]*<section lang="de">/);
+    for (const accept of ['text/event-stream', 'application/json, text/event-stream', '*/*']) {
+      const res = await fetch(server.mcp, { headers: { accept } });
+      assert.equal(res.status, 405, accept);
+      assert.match(res.headers.get('vary') ?? '', /\bAccept\b/, accept);
+    }
+    const asPost = await post(server, { 'mcp-protocol-version': MODERN_VERSION, 'mcp-method': 'tools/list', accept: `${browser}, text/event-stream` },
+      { jsonrpc: '2.0', id: 1, method: 'tools/list', params: { _meta: ENVELOPE } });
+    assert.equal(asPost.status, 200);
+    assert.ok(asPost.body?.result?.tools?.length, 'a POST that accepts text/html still reaches the transport');
+    assert.match(asPost.headers.get('vary') ?? '', /\bAccept\b/);
+  });
+});
+
+test('every route answers with X-Content-Type-Options: nosniff', async () => {
+  await withServer({}, async (server) => {
+    const answers = [
+      await fetch(server.mcp, { headers: { accept: 'text/html' } }),
+      await fetch(server.mcp),
+      await fetch(server.mcp, { method: 'PUT' }),
+      await fetch(`${server.url}/health`),
+      await fetch(`${server.url}/icon.png`),
+      await fetch(`${server.url}/nowhere`),
+      await fetch(server.mcp, { headers: { origin: 'https://evil.example' } }),
+      await fetch(server.mcp, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream', 'mcp-protocol-version': MODERN_VERSION, 'mcp-method': 'tools/list' },
+        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list', params: { _meta: ENVELOPE } }),
+      }),
+    ];
+    for (const res of answers) {
+      await res.arrayBuffer();
+      assert.equal(res.headers.get('x-content-type-options'), 'nosniff', `${res.status} ${res.url}`);
+    }
   });
 });
 

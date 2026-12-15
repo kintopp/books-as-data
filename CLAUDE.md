@@ -352,7 +352,9 @@ tool → shaper):
   with `SGBR_ACCESS_TOKEN` set. The endpoint is `/mcp`; every other path
   but a public `GET /health`, the signet at `GET /icon.png` (also `/favicon.ico`,
   and `serverInfo.icons` on the public host) and, with `SGBR_GLAMA_CLAIM` set, Glama's
-  ownership proof at `GET /.well-known/glama.json` gets 404. Origin/Host
+  ownership proof at `GET /.well-known/glama.json` gets 404. A browser's `GET /mcp`
+  (`Accept: text/html`) gets the static `src/landing.html`, which defers to the README's
+  install section; keep it free of facts that go stale. Origin/Host
   checks against DNS rebinding live in `src/lib/origin.js`; every call is logged at
   a level, with its input as an object and, on failure, its `error_type`, `status` and
   message (`useHostedLog` in `src/lib/tool.js`), in the sibling servers' shape so

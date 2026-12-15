@@ -31,8 +31,8 @@ const mcpbBin = existsSync(localMcpb) ? localMcpb : 'mcpb';
 // the production install reproducible.
 const PAYLOAD_FILES = ['manifest.json', 'package.json', 'package-lock.json'];
 const PAYLOAD_DIRS = ['src'];
-// The HTTP entry imports an optionalDependency, which the install below omits.
-const PAYLOAD_EXCLUDE = ['src/http.js'];
+// The HTTP entry imports an optionalDependency, which the install below omits; its page goes with it.
+const PAYLOAD_EXCLUDE = ['src/http.js', 'src/landing.html'];
 // One image serves the bundle and the plugins; it is staged at manifest.json's `icon`.
 const ICON_SOURCE = 'plugin/books-as-data/assets/logo.png';
 

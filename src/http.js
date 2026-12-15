@@ -63,6 +63,9 @@ const icons = icon && RAILWAY_PUBLIC_DOMAIN
   ? [{ src: `https://${RAILWAY_PUBLIC_DOMAIN}/icon.png`, mimeType: 'image/png', sizes: ['512x512'] }]
   : undefined;
 
+// Static on purpose: nothing from the request may reach the page.
+const landing = await readFile(new URL('./landing.html', import.meta.url));
+
 const handler = createMcpHandler(() => createServer({ icons }), {
   maxRequestBodySize: HTTP_MAX_BODY_BYTES,
   onerror: (err) => log('error', 'transport error', err),
@@ -144,8 +147,13 @@ async function handleTransport(req, res) {
   }
 }
 
+// MCP clients never accept text/html, so only a browser's navigation gets the page.
+const wantsPage = (req) => req.method === 'GET' && /\btext\/html\b/i.test(req.headers.accept ?? '');
+
 async function handleMcp(req, res) {
   res.setHeader('X-Accel-Buffering', 'no');
+  // One URL answers HTML or MCP by Accept, so no cache may hand one to the other.
+  res.setHeader('Vary', 'Accept, Origin');
   if (!isAllowedHost(req.headers.host, hosts)) {
     sendJson(res, 403, { error: 'Forbidden host' });
     return;
@@ -157,9 +165,17 @@ async function handleMcp(req, res) {
   }
   if (origin !== undefined && origin !== 'null') {
     res.setHeader('Access-Control-Allow-Origin', origin);
-    res.setHeader('Vary', 'Origin');
   }
   if (req.method === 'OPTIONS') return handlePreflight(req, res);
+  if (wantsPage(req)) {
+    res.writeHead(200, {
+      'Content-Type': 'text/html; charset=utf-8',
+      'Content-Length': landing.length,
+      'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; frame-ancestors 'none'",
+    });
+    res.end(landing);
+    return;
+  }
   // The SDK answers GET and DELETE with 405: the server is stateless.
   if (['POST', 'GET', 'DELETE'].includes(req.method)) return handleTransport(req, res);
   sendJson(res, 405, { error: 'Method not allowed' }, { Allow: 'POST' });
@@ -179,6 +195,7 @@ let draining = false;
 const server = createHttpServer((req, res) => {
   // A kept-alive socket would otherwise hold server.close() open until its idle timeout.
   res.once('close', () => { if (draining) server.closeIdleConnections(); });
+  res.setHeader('X-Content-Type-Options', 'nosniff');
   // Node's parser accepts targets such as `//%` that URL rejects; a throw here would kill the process.
   const pathname = URL.parse(req.url ?? '/', 'http://localhost')?.pathname;
   if (pathname === undefined) {

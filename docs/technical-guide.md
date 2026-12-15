@@ -221,6 +221,7 @@ src/
   index.js            entry — serveStdio(createServer)
   http.js             entry — stateless Streamable HTTP (not in the .mcpb bundle)
   http-config.js      the HTTP entry's own settings (port, limits)
+  landing.html        the page a browser gets at /mcp (not in the .mcpb bundle)
   server.js           McpServer factory + tool registration
   config.js           endpoint, view, field maps, budgets
   guide.md            the research guidance sgbr_guide serves, one ## per topic
