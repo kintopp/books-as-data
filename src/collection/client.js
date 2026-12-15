@@ -42,10 +42,9 @@ function downloadCollection(url, opts = {}) {
 /**
  * Fetch a record's IIIF manifest URL and return its ordered child scan ids
  * (null when it isn't a Collection, is off the GraphQL endpoint's origin, or on any
- * failure). AUTH POLICY: sends NO
- * auth headers and is keyed by URL alone — the manifest URL comes from
- * record data (digital.iiif_manifest), not one of the configured,
- * assertAuthEndpointsSecure-validated endpoints, so forwarding
+ * failure). AUTH POLICY: sends NO auth headers and is keyed by URL alone —
+ * the manifest URL comes from record data (digital.iiif_manifest), not one of
+ * the configured, assertAuthEndpointsSecure-validated endpoints, so forwarding
  * SGBR_ACCESS_TOKEN to an arbitrary record-supplied URL could leak the
  * credential to an unexpected/non-HTTPS host. Sibling enumeration is
  * best-effort and anonymous: IIIF manifests are public metadata, and if a
@@ -53,7 +52,8 @@ function downloadCollection(url, opts = {}) {
  * resolved volume itself is still searched.
  */
 export async function fetchCollectionChildren(manifestUrl, opts = {}) {
-  if (URL.parse(manifestUrl)?.origin !== MANIFEST_ORIGIN) return null;
+  const origin = URL.parse(manifestUrl)?.origin;
+  if (!origin || origin !== MANIFEST_ORIGIN) return null;
   try {
     const json = await collectionCache.fetchCached(
       manifestUrl,

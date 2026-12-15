@@ -99,18 +99,19 @@ function errorCause(err) {
 const CLIENT_FIELD_MAX = 100;
 const CLIENT_LIST_MAX = 20;
 const clip = (v) => (typeof v === 'string' && v ? v.slice(0, CLIENT_FIELD_MAX) : undefined);
-const names = (o) => (o && typeof o === 'object' && !Array.isArray(o) ? Object.keys(o).slice(0, CLIENT_LIST_MAX).map(clip) : undefined);
+const names = (o) => (o && typeof o === 'object' && !Array.isArray(o) ? Object.keys(o).filter(Boolean).slice(0, CLIENT_LIST_MAX).map(clip) : undefined);
 
 /** The log fields naming a client: its name, version and protocol revision, and the names of its capabilities. */
 export function clientFields(info, protocol, capabilities) {
   const client = clip(info?.name);
   const version = clip(info?.version);
+  const revision = clip(protocol);
   const caps = names(capabilities);
   const extensions = names(capabilities?.extensions);
   return {
     ...(client && { client }),
     ...(version && { client_version: version }),
-    ...(clip(protocol) && { protocol: clip(protocol) }),
+    ...(revision && { protocol: revision }),
     ...(caps?.length && { capabilities: caps }),
     ...(extensions?.length && { extensions }),
   };
