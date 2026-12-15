@@ -4,6 +4,7 @@
 // at module scope in the modules that own it, not here.
 
 import { McpServer } from '@modelcontextprotocol/server';
+import { z } from 'zod';
 import { SERVER_NAME, SERVER_VERSION, SERVER_WEBSITE_URL, SERVER_INSTRUCTIONS, CACHE_HINTS } from './config.js';
 import { registerSearchTool } from './tools/search.js';
 import { registerGetRecordTool } from './tools/get_record.js';
@@ -15,6 +16,18 @@ import { registerInspectImageTool } from './tools/inspect_image.js';
 import { registerGetPageOcrTool } from './tools/get_page_ocr.js';
 import { registerLocateTextTool } from './tools/locate_text.js';
 import { registerGuideTool } from './tools/guide.js';
+
+// Some hosts send null for an argument they mean to leave out, and zod applies .default() only
+// to undefined, so a null-valued key is dropped, at any depth, before validation. A null inside
+// an array is a value, not an omission, and is still refused.
+const dropNullKeys = (v) => {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return v;
+  return Object.fromEntries(Object.entries(v).filter(([, x]) => x !== null).map(([k, x]) => [k, dropNullKeys(x)]));
+};
+const nullsAsAbsent = (server) => ({
+  registerTool: (name, config, handler) =>
+    server.registerTool(name, { ...config, inputSchema: z.preprocess(dropNullKeys, config.inputSchema) }, handler),
+});
 
 // `icons` (MCP Implementation icons) only where a public URL can serve them: the HTTP entry.
 export function createServer({ icons } = {}) {
@@ -32,15 +45,16 @@ export function createServer({ icons } = {}) {
       cacheHints: CACHE_HINTS,
     },
   );
-  registerSearchTool(server);
-  registerGetRecordTool(server);
-  registerFacetValuesTool(server);
-  registerFacetBreakdownTool(server);
-  registerGetFullTextTool(server);
-  registerAutocompleteTool(server);
-  registerInspectImageTool(server);
-  registerGetPageOcrTool(server);
-  registerLocateTextTool(server);
-  registerGuideTool(server);
+  const tools = nullsAsAbsent(server);
+  registerSearchTool(tools);
+  registerGetRecordTool(tools);
+  registerFacetValuesTool(tools);
+  registerFacetBreakdownTool(tools);
+  registerGetFullTextTool(tools);
+  registerAutocompleteTool(tools);
+  registerInspectImageTool(tools);
+  registerGetPageOcrTool(tools);
+  registerLocateTextTool(tools);
+  registerGuideTool(tools);
   return server;
 }

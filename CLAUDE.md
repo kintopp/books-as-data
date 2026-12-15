@@ -364,7 +364,9 @@ tool → shaper):
   the ten tools. It's invoked **per connection**, so it must stay side-effect-free
   beyond registration; shared state (caches) lives at module scope in the module
   that owns it, never here. Registration order **is** the `tools/list` order and
-  must equal `manifest.json`'s `tools[]` (`test/cache_hints.test.js`); `CACHE_HINTS`
+  must equal `manifest.json`'s `tools[]` (`test/cache_hints.test.js`). Tools register through
+  `nullsAsAbsent`, which drops null-valued keys before validation, so a host's `null` takes the
+  default; a null inside an array is still refused. `CACHE_HINTS`
   (SEP-2549, `config.js`) is the catalogue's only freshness signal.
 - **`src/tools/*.js`** — one file per MCP tool. Each defines a **`.strict()` zod
   `inputSchema`** and an `outputSchema`, sets `annotations: READ_ONLY_ANNOTATIONS`
