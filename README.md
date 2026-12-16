@@ -1,6 +1,6 @@
 # Books As Data MCP Server
 
-[![MCP Protocol](https://img.shields.io/badge/MCP_Protocol-2026--07--28-blue?logo=data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0id2hpdGUiPjxjaXJjbGUgY3g9IjEyIiBjeT0iMTIiIHI9IjEwIiBmaWxsPSJub25lIiBzdHJva2U9IndoaXRlIiBzdHJva2Utd2lkdGg9IjIiLz48Y2lyY2xlIGN4PSIxMiIgY3k9IjEyIiByPSIzIi8+PC9zdmc+)](https://modelcontextprotocol.io/specification/2026-07-28) [![MCP SDK](https://img.shields.io/badge/MCP_SDK-v2.4.0-blue?logo=npm&logoColor=white)](https://www.npmjs.com/package/@modelcontextprotocol/server) [![Glama MCP server](https://glama.ai/mcp/servers/kintopp/books-as-data/badges/score.svg)](https://glama.ai/mcp/servers/kintopp/books-as-data)
+[![MCP Protocol](https://img.shields.io/badge/MCP_Protocol-2026--07--28-blue?logo=data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0id2hpdGUiPjxjaXJjbGUgY3g9IjEyIiBjeT0iMTIiIHI9IjEwIiBmaWxsPSJub25lIiBzdHJva2U9IndoaXRlIiBzdHJva2Utd2lkdGg9IjIiLz48Y2lyY2xlIGN4PSIxMiIgY3k9IjEyIiByPSIzIi8+PC9zdmc+)](https://modelcontextprotocol.io/specification/2026-07-28) [![MCP SDK](https://img.shields.io/badge/MCP_SDK-v2.4.0-blue?logo=npm&logoColor=white)](https://www.npmjs.com/package/@modelcontextprotocol/server)
 
 A pilot [Model Context Protocol](https://modelcontextprotocol.io) (MCP) server for AI-assisted natural language search and exploration of the [*Books as Data*](https://books-as-data.ch/en) platform with digitized prints (1700-1900) from the collections of [UB Bern](https://www.ub.unibe.ch/), [UB Basel](https://ub.unibas.ch/de/), [ZHB Luzern](https://www.zhbluzern.ch/theke/sempacherstrasse) and [ZB Zürich](https://www.zb.uzh.ch/).
 
@@ -116,3 +116,5 @@ Those are governed by the platform's [Terms of Use](https://books-as-data.ch/en/
 - Material from the Bavarian State Library and the Austrian National Library, integrated through IIIF, is subject to similar restrictions; its terms are linked from each item.
 
 For larger quantities of material for non-commercial research, the platform asks you to contact info@books-as-data.ch.
+
+[![Glama MCP server](https://glama.ai/mcp/servers/kintopp/books-as-data/badges/score.svg)](https://glama.ai/mcp/servers/kintopp/books-as-data)
