@@ -14,7 +14,7 @@ The sample [research-scenarios](docs/research-scenarios.md) are multilingual pro
 
 ### Hosted
 
-The easiest way to start is to install the Books as Data plugin. It adds the hosted version of the server as a connector. The server needs no account or sign-in information. Note: If you are on a free subscription plan, the use of any MCP server will consume your free usage quickly.
+The easiest way to start is to install the Books as Data plugin. It adds the hosted version of the server as a connector. The server needs no account or sign-in information. The public deployment accepts requests from any web origin, because the server only reads. A copy you run yourself checks the Origin and Host headers by default (see [docs/deploy.md](docs/deploy.md)). Note: If you are on a free subscription plan, the use of any MCP server will consume your free usage quickly.
 
 **Claude** ([claude.ai](https://claude.ai), or the Claude [desktop app](https://claude.com/download)): *// recommended* 
 

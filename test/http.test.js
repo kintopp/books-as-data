@@ -18,7 +18,10 @@
 //   own X-Forwarded-For or a malformed X-Real-IP, carries another concurrent caller's IP,
 //   or the log records an IP
 // - a foreign or malformed Origin passes, or claude.ai or Origin: null is refused; with a
-//   configured host or RAILWAY_PUBLIC_DOMAIN a foreign Host passes
+//   configured host or RAILWAY_PUBLIC_DOMAIN a foreign Host passes; a local run listens beyond
+//   loopback or answers a foreign Host (DNS rebinding); a bind beyond loopback with no host
+//   configured refuses its callers, or turns the check off without a warning;
+//   MCP_ALLOWED_ORIGINS=* turns the Origin check off without a warning
 // - a bad allowlist entry starts a server that refuses every request, instead of exiting with its name
 // - the wall-clock guard exceeds Claude's 240 s per call, or cuts a default request's retries short
 // - GET or DELETE on the endpoint is not 405; a body over 1 MiB is not 413; a compressed body is decoded
@@ -64,7 +67,7 @@ let scans = 0;
 const locateArgs = () => ({ phrase: 'in Basel', engine: 'page_scan', scan_id: `HTTPTEST-${++scans}`, start_page: 1, max_pages: 3 });
 
 // Nothing inherited may reach the child: the default endpoints are production.
-const INHERITED = /^(SGBR_|MCP_ALLOWED_|RAILWAY_)|^PORT$/;
+const INHERITED = /^(SGBR_|MCP_ALLOWED_|RAILWAY_)|^(PORT|MCP_BIND_HOST)$/;
 function childEnv(env, backend) {
   const base = Object.fromEntries(Object.entries(process.env).filter(([k]) => !INHERITED.test(k)));
   return { ...base, PORT: '0', ...backend.env, ...env };
@@ -134,6 +137,13 @@ const modern = (server, method, params = {}, name, headers = {}) => post(server,
 const call = (server, name, args) => modern(server, 'tools/call', { name, arguments: args }, name);
 const legacy = (server, method, params = {}) => post(server, { 'mcp-protocol-version': LEGACY },
   { jsonrpc: '2.0', id: 2, method, params });
+
+// A raw GET of /health with a chosen Host.
+const healthWithHost = (server, host) => new Promise((resolve, reject) => {
+  const req = request(`${server.url}/health`, { headers: { host } }, (res) => { res.resume(); res.on('end', () => resolve(res.statusCode)); });
+  req.on('error', reject);
+  req.end();
+});
 
 // A raw request: fetch() forbids setting Host.
 const statusWithHost = (server, host) => new Promise((resolve, reject) => {
@@ -362,17 +372,44 @@ test('Origin: claude.ai and Origin: null pass, a foreign or malformed Origin is 
 });
 
 test('Host: a configured host or RAILWAY_PUBLIC_DOMAIN turns the check on, and /health is exempt', async () => {
-  await withServer({}, async (server) => {
-    assert.equal(await statusWithHost(server, 'anything.example'), 200, 'no host configured, no check');
-  });
   for (const env of [{ MCP_ALLOWED_HOSTS: 'mcp.example.org' }, { RAILWAY_PUBLIC_DOMAIN: 'mcp.example.org' }]) {
     await withServer(env, async (server) => {
       assert.equal(await statusWithHost(server, 'evil.example'), 403, JSON.stringify(env));
       assert.equal(await statusWithHost(server, 'mcp.example.org'), 200, JSON.stringify(env));
       assert.equal(await statusWithHost(server, 'MCP.example.org:8443'), 200, JSON.stringify(env));
-      assert.equal((await fetch(`${server.url}/health`)).status, 200);
+      assert.equal(await healthWithHost(server, 'evil.example'), 200, JSON.stringify(env));
     });
   }
+});
+
+test('a local run listens on loopback and answers only loopback names', async () => {
+  await withServer({}, async (server) => {
+    assert.match(server.stderr(), /listening on 127\.0\.0\.1:\d+/);
+    assert.equal(await statusWithHost(server, 'evil.example'), 403);
+    assert.equal(await statusWithHost(server, 'localhost:3000'), 200);
+    assert.equal(await statusWithHost(server, '127.0.0.1'), 200);
+    assert.equal(await healthWithHost(server, 'evil.example'), 200, '/health is exempt');
+  });
+});
+
+test('a bind beyond loopback with no host configured turns the Host check off, with a warning', async () => {
+  await withServer({ MCP_BIND_HOST: '0.0.0.0' }, async (server) => {
+    assert.match(server.stderr(), /listening on 0\.0\.0\.0:\d+/);
+    assert.equal(await statusWithHost(server, 'anything.example'), 200);
+    assert.ok(server.lines().some((l) => l.level === 'warn' && /Host validation off/.test(l.msg)), server.stderr());
+  });
+});
+
+test('MCP_ALLOWED_ORIGINS=* serves a foreign Origin and its preflight, with a warning', async () => {
+  await withServer({ MCP_ALLOWED_ORIGINS: '*' }, async (server) => {
+    assert.equal((await modern(server, 'tools/list', {}, undefined, { origin: 'https://evil.example' })).status, 200);
+    const pre = await fetch(server.mcp, { method: 'OPTIONS', headers: {
+      origin: 'https://evil.example', 'access-control-request-method': 'POST',
+      'access-control-request-headers': 'content-type, accept, mcp-protocol-version' } });
+    assert.equal(pre.status, 204);
+    assert.equal(pre.headers.get('access-control-allow-origin'), 'https://evil.example');
+    assert.ok(server.lines().some((l) => l.level === 'warn' && /origin validation disabled/.test(l.msg)), server.stderr());
+  });
 });
 
 test('a bad allowlist entry stops the server at startup, naming the entry', async () => {

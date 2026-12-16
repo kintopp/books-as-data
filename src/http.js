@@ -12,11 +12,11 @@ import { createServer } from './server.js';
 import { useHostedLog, clientFields } from './lib/tool.js';
 import { getAccessToken } from './lib/auth.js';
 import { callerIpFrom, runAsCaller } from './lib/caller.js';
-import { parseAllowedOrigins, isAllowedOrigin, allowedHosts, isAllowedHost } from './lib/origin.js';
+import { parseAllowedOrigins, isAllowedOrigin, allowedHosts, isAllowedHost, bindHost } from './lib/origin.js';
 import { SERVER_NAME, SERVER_VERSION } from './config.js';
 import {
   HTTP_PORT, HTTP_MAX_BODY_BYTES, HTTP_RESPONSE_TIMEOUT_MS, HTTP_MAX_INFLIGHT,
-  MCP_ALLOWED_ORIGINS, MCP_ALLOWED_HOSTS, RAILWAY_PUBLIC_DOMAIN, GLAMA_CLAIM,
+  MCP_ALLOWED_ORIGINS, MCP_ALLOWED_HOSTS, MCP_BIND_HOST, RAILWAY_PUBLIC_DOMAIN, GLAMA_CLAIM,
   DEPLOYED_COMMIT, HTTP_BUSY_RETRY_AFTER_S, HTTP_CORS_MAX_AGE_S, HTTP_DRAIN_MS,
 } from './http-config.js';
 
@@ -42,14 +42,16 @@ if (getAccessToken()) {
 
 useHostedLog();
 
+const BIND_HOST = bindHost(MCP_BIND_HOST, RAILWAY_PUBLIC_DOMAIN);
 let origins, hosts;
 try {
   origins = parseAllowedOrigins(MCP_ALLOWED_ORIGINS);
-  // The Host check is on only when a host is configured; the Origin check is always on.
-  hosts = allowedHosts(MCP_ALLOWED_HOSTS, RAILWAY_PUBLIC_DOMAIN);
+  hosts = allowedHosts(MCP_ALLOWED_HOSTS, RAILWAY_PUBLIC_DOMAIN, BIND_HOST);
 } catch (err) {
   refuse(err.message);
 }
+if (origins === '*') log('warn', 'origin validation disabled (MCP_ALLOWED_ORIGINS=*)');
+if (hosts.length === 0) log('warn', `Host validation off: bound to ${BIND_HOST} with no MCP_ALLOWED_HOSTS`);
 
 // The token is public by design, but anything else in it would be served verbatim.
 if (GLAMA_CLAIM !== undefined && !/^[A-Za-z0-9_-]{1,200}$/.test(GLAMA_CLAIM)) {
@@ -240,7 +242,7 @@ const server = createHttpServer((req, res) => {
   }
 });
 
-server.listen(HTTP_PORT, '0.0.0.0');
+server.listen(HTTP_PORT, BIND_HOST);
 await once(server, 'listening');
 const { address, port } = server.address();
 log('info', `listening on ${address}:${port}`);

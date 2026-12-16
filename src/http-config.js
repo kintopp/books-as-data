@@ -12,8 +12,11 @@ export const HTTP_RESPONSE_TIMEOUT_MS = posIntEnv('SGBR_HTTP_RESPONSE_TIMEOUT_MS
 export const HTTP_MAX_INFLIGHT = posIntEnv('SGBR_HTTP_MAX_INFLIGHT', 16, { min: 1, max: 10_000 });
 // Comma-separated origins or `*.host` globs that replace the defaults; "*" allows any.
 export const MCP_ALLOWED_ORIGINS = process.env.MCP_ALLOWED_ORIGINS;
-// Comma-separated hosts; with none (and no RAILWAY_PUBLIC_DOMAIN) the Host check is off.
+// Comma-separated hosts; with none (and no RAILWAY_PUBLIC_DOMAIN) only loopback names pass, or with a
+// bind other than loopback the Host check is off.
 export const MCP_ALLOWED_HOSTS = process.env.MCP_ALLOWED_HOSTS;
+// Listen address; unset: all interfaces on Railway, else 127.0.0.1. Not HOST, which shells set.
+export const MCP_BIND_HOST = process.env.MCP_BIND_HOST;
 export const RAILWAY_PUBLIC_DOMAIN = process.env.RAILWAY_PUBLIC_DOMAIN;
 // Glama's connector claim token, served at /.well-known/glama.json as the domain ownership proof.
 export const GLAMA_CLAIM = process.env.SGBR_GLAMA_CLAIM?.trim() || undefined;

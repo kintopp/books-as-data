@@ -6,13 +6,13 @@
 // Both lists are parsed at startup, and an entry that is no hostname throws: a bad entry would
 // otherwise refuse every request while /health stays green.
 
-// The Mistral entries are provisional: Le Chat's real Origin is unknown, and it may send none.
 const DEFAULT_WEB_HOSTS = [
   'claude.ai', '*.claude.ai', 'claude.com', '*.claude.com', 'chatgpt.com', '*.chatgpt.com',
-  'chat.mistral.ai', 'console.mistral.ai',
+  'openai.com', '*.openai.com', 'mistral.ai', '*.mistral.ai',
 ];
 
 const LOOPBACK_HOSTS = ['localhost', '127.0.0.1', '[::1]'];
+const LOOPBACK_BINDS = ['localhost', '127.0.0.1', '::1'];
 
 const LABEL = '[a-z0-9](?:[a-z0-9-]*[a-z0-9])?';
 const HOSTNAME = new RegExp(`^${LABEL}(?:\\.${LABEL})*$`);
@@ -50,13 +50,21 @@ export function isAllowedOrigin(origin, allowlist) {
   return allowlist.some((entry) => matches(u.hostname, entry));
 }
 
-/** The hosts the Host header may name; empty when none is configured, which turns the check off. */
-export function allowedHosts(configured, railwayDomain) {
+/** Where to listen: MCP_BIND_HOST, else all interfaces on Railway (its edge connects from outside
+ *  the container), else loopback. */
+export function bindHost(override, railwayDomain) {
+  return override?.trim() || (railwayDomain?.trim() ? '0.0.0.0' : '127.0.0.1');
+}
+
+/** The hosts the Host header may name. Empty turns the check off: nothing configured and a bind
+ *  other than loopback, where the server cannot know its own name. */
+export function allowedHosts(configured, railwayDomain, bind) {
   const hosts = [
     ...splitList(configured).map((e) => parseEntry(e, 'MCP_ALLOWED_HOSTS', { glob: false }).host),
     ...splitList(railwayDomain).map((e) => parseEntry(e, 'RAILWAY_PUBLIC_DOMAIN', { glob: false }).host),
   ];
-  return hosts.length ? [...hosts, ...LOOPBACK_HOSTS] : [];
+  if (hosts.length) return [...hosts, ...LOOPBACK_HOSTS];
+  return LOOPBACK_BINDS.includes(bind) ? [...LOOPBACK_HOSTS] : [];
 }
 
 export function isAllowedHost(hostHeader, hosts) {

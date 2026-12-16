@@ -9,7 +9,7 @@ The HTTP entry serves anonymous access only. It refuses to start with `SGBR_ACCE
 ## Run locally
 
 ```sh
-npm run serve             # listens on 0.0.0.0:3000
+npm run serve             # listens on 127.0.0.1:3000
 PORT=8080 npm run serve
 ```
 
@@ -20,8 +20,9 @@ Point the inspector at `http://localhost:3000/mcp` with `npx @modelcontextprotoc
 | Variable | Default | Meaning |
 |---|---|---|
 | `PORT` | `3000` | Listen port (Railway sets it). `0` picks a free port. |
-| `MCP_ALLOWED_ORIGINS` | claude.ai, claude.com, chatgpt.com and their subdomains, chat.mistral.ai, console.mistral.ai | Comma-separated hostnames or `*.host` globs. **Replaces** the defaults, so list them again to add one. `*` alone turns the check off. A mismatch is 403. An entry that is no hostname stops the server at startup. |
-| `MCP_ALLOWED_HOSTS` | unset | Comma-separated hostnames the `Host` header must match. `RAILWAY_PUBLIC_DOMAIN` and localhost are added. With neither set, the Host check is off. An entry that is no hostname, a glob included, stops the server at startup. |
+| `MCP_ALLOWED_ORIGINS` | claude.ai, claude.com, chatgpt.com, openai.com, mistral.ai and their subdomains | Comma-separated hostnames or `*.host` globs. **Replaces** the defaults, so list them again to add one. `*` alone turns the check off (logged at startup); the hosted server runs this way. A mismatch is 403. An entry that is no hostname stops the server at startup. |
+| `MCP_ALLOWED_HOSTS` | unset | Comma-separated hostnames the `Host` header must match. `RAILWAY_PUBLIC_DOMAIN` and localhost are added. With neither set, only localhost passes, or, with a `MCP_BIND_HOST` other than loopback, the Host check is off (logged at startup). `/health` is never checked. An entry that is no hostname, a glob included, stops the server at startup. |
+| `MCP_BIND_HOST` | `127.0.0.1`; `0.0.0.0` when `RAILWAY_PUBLIC_DOMAIN` is set | Listen address. `railway run` sets `RAILWAY_PUBLIC_DOMAIN` locally too. |
 | `SGBR_HTTP_RESPONSE_TIMEOUT_MS` | `235000` | Wall-clock limit per request to the endpoint, then 504, or the stream is cut if it has started. Kept under claude.ai's 240 s per tool call. |
 | `SGBR_HTTP_MAX_INFLIGHT` | `16` | Concurrent requests to the endpoint. More get 503 with `Retry-After: 5`. |
 | `SGBR_GLAMA_CLAIM` | unset | Glama's connector claim token. When set, `GET /.well-known/glama.json` serves it as the domain ownership proof; otherwise that path is 404. A value with characters other than letters, digits, `_` and `-` stops the server at startup. Keep it set after the claim: Glama re-checks daily. |
