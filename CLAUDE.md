@@ -107,7 +107,9 @@ setup and variables in `docs/deploy.md`, the public doc to keep in step with
 deploy, check that `GET /health` reports the expected `version` and `commit`.
 `railway config plan` is read-only; the user runs `railway config apply --yes`
 themselves, since auto mode blocks it. Variables are unmanaged, so an apply never drops
-them.
+them. Never run `railway up` or `railway redeploy` here, even when a Railway skill
+suggests it: deploys go only through a push to `main`, and `up` would ship the
+uncommitted working tree to production or create a stray project.
 
 ## Packaging (MCPB desktop bundle)
 
