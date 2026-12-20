@@ -38,8 +38,9 @@ function unescapeHtml(s) {
 
 // Regex token walk over hOCR's ocr_page / ocrx_block / ocr_line / ocrx_word
 // elements, in document order. Single-quoted attributes, `class` before `title`
-// (probe-confirmed layout).
-const TOKEN = /class=['"](ocr_page|ocrx_block|ocr_line|ocrx_word)['"][^>]*?title=['"]([^'"]+)['"]\s*>([^<]*)/g;
+// (probe-confirmed layout); a word set in another typeface carries a `style`
+// attribute after its `title`.
+const TOKEN = /class=['"](ocr_page|ocrx_block|ocr_line|ocrx_word)['"][^>]*?title=['"]([^'"]+)['"][^>]*>([^<]*)/g;
 
 /**
  * Parse a hOCR document into page dimensions + block/line/word regions.

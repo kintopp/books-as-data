@@ -75,6 +75,14 @@ test('parseHocr joins line/block text from their words', () => {
   assert.equal(parsed.regions.line[1].text, 'Menschen');
 });
 
+test('parseHocr reads a word that carries a style attribute after its title', () => {
+  const parsed = parseHocr(`<div class='ocr_page' title='bbox 0 0 1000 2000'>
+<span class='ocr_line' title='bbox 243 1132 1325 1175;x_wconf 98'><span class='ocrx_word' title='bbox 243 1132 410 1175;x_wconf 99' style='font-size:11pt;font-family:"Times";font-style:normal'>wendung</span> <span class='ocrx_word' title='bbox 434 1132 551 1175;x_wconf 100'>kamen</span></span></div>`);
+  assert.deepEqual(parsed.regions.word.map((w) => w.text), ['wendung', 'kamen']);
+  assert.equal(parsed.regions.line[0].text, 'wendung kamen');
+  assert.equal(parsed.regions.word[0].confidence, 99);
+});
+
 test('parseHocr on empty input returns zero dims and empty regions', () => {
   const parsed = parseHocr('');
   assert.equal(parsed.pageWidth, 0);
