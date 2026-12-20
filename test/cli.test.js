@@ -265,6 +265,15 @@ test('a non-numeric value for a number flag is a usage error (exit 2), not a sil
   assert.match(r.stderr, /--page_size expects a number/);
 });
 
+test('a number flag that overflows to Infinity is a usage error, not a filter silently dropped', async () => {
+  const one = await runCli(['--show-call', 'search', 'Basel', '--year_from', '1e309']);
+  assert.equal(one.code, 2, one.stdout);
+  assert.match(one.stderr, /--year_from expects a number, got "1e309"/);
+  const list = await runCli(['--show-call', 'inspect', '--scan_id', KNOWN_SCAN, '--region_pct', '0,0,Infinity,50']);
+  assert.equal(list.code, 2, list.stdout);
+  assert.match(list.stderr, /--region_pct expects numbers, got "Infinity"/);
+});
+
 test('a value-taking flag followed by a short flag is rejected, not silently swallowed', async () => {
   const r = await runCli(['--show-call', 'search', 'Basel', '--fields', '-n']);
   assert.equal(r.code, 2);
@@ -316,6 +325,17 @@ test('--stdin with --out is a usage error: every line would overwrite the same f
   const r = await runCli(['inspect', '--stdin', '--out', 'x.jpg'], { stdin: 'a\nb\n' });
   assert.equal(r.code, 2);
   assert.match(r.stderr, /--out/);
+});
+
+test('--stdin with a fixed --scan_id is a usage error where each line is a record id', async () => {
+  const r = await runCli(['fulltext', '--stdin', '--scan_id', KNOWN_SCAN, '--show-call'], { stdin: 'idA\nidB\n' });
+  assert.equal(r.code, 2);
+  assert.match(r.stderr, /--scan_id cannot be combined with --stdin/);
+  assert.equal(r.stdout, '', 'no call is printed');
+  // locate's lines are phrases, so one scan for all of them is the point.
+  const ok = await runCli(['locate', '--stdin', '--scan_id', KNOWN_SCAN, '--show-call'], { stdin: 'Basel\nRhein\n' });
+  assert.equal(ok.code, 0, ok.stderr);
+  assert.equal(jsonlRows(ok.stdout).length, 2);
 });
 
 // ── Offline-safe: per-command help reads the tool's live description + schema ────

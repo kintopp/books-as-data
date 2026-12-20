@@ -259,11 +259,11 @@ function propType(prop) {
 
 function coerce(value, type, name) {
   if (type === 'number') {
-    // Reject non-numeric input here (exit 2, actionable) instead of letting
-    // Number() coin a NaN that JSON.stringify would silently turn into null.
+    // Reject anything but a finite number here (exit 2, actionable): JSON.stringify
+    // turns NaN and Infinity into null, which the server reads as the flag left out.
     const arr = [].concat(value).map((v) => {
       const n = v === '' ? NaN : Number(v);
-      if (Number.isNaN(n)) throw new UsageError(`--${name} expects a number, got "${v}"`);
+      if (!Number.isFinite(n)) throw new UsageError(`--${name} expects a number, got "${v}"`);
       return n;
     });
     return arr.length === 1 ? arr[0] : arr;
@@ -297,7 +297,7 @@ function coerce(value, type, name) {
       return raw.split(',');
     }).map((v) => {
       const n = v === '' ? NaN : Number(v);
-      if (Number.isNaN(n)) throw new UsageError(`--${name} expects numbers, got "${v}"`);
+      if (!Number.isFinite(n)) throw new UsageError(`--${name} expects numbers, got "${v}"`);
       return n;
     });
   }
@@ -910,6 +910,14 @@ async function main() {
         throw new UsageError(
           `unexpected extra argument(s): ${shown} — in --stdin mode the <${cfg.pos}> is read from ` +
           `stdin, one per line; remove the command-line value(s) (see \`bbad ${verb} --help\`)`,
+        );
+      }
+      // A scan id outranks the record id it comes with, so every line would return
+      // that one scan's content, each row tagged with a different record.
+      if (cfg.pos === 'id' && flags.scan_id !== undefined) {
+        throw new UsageError(
+          `--scan_id cannot be combined with --stdin for "${verb}": each line names a record, but the ` +
+          'fixed scan would be read for every one. Drop --scan_id, or run that scan once without --stdin.',
         );
       }
       if (process.stdin.isTTY) throw new UsageError("--stdin set but stdin is a TTY — pipe input (e.g. `printf 'Basel\\n' | bbad search --stdin`)");
