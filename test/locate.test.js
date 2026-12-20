@@ -609,7 +609,7 @@ const csResource = (scan, page, xywh, chars) => ({
 
 test('parseContentSearch reads each hit line\'s scan, page, box and text', () => {
   const lines = parseContentSearch({ resources: [csResource('ubbs-00173645', 47, '324,925,968,81', '<em>JOHANNITERBRÜCKE</em>')] });
-  assert.deepEqual(lines, [{ scanId: 'UBBS-00173645', page: 47, box: [324, 925, 968, 81], text: 'JOHANNITERBRÜCKE', matches: 1 }]);
+  assert.deepEqual(lines, [{ scanId: 'UBBS-00173645', page: 47, box: [324, 925, 968, 81], text: 'JOHANNITERBRÜCKE', matches: 1, mark: [0, 16] }]);
 });
 
 test('parseContentSearch treats the service\'s null body as no hits and skips unparseable targets', () => {
@@ -627,13 +627,73 @@ test('match_count counts the service\'s marks, not substrings of the page text',
   assert.equal(out.match_count, 1);
 });
 
-test('match_count sums several marks inside one Content Search resource', () => {
-  const csLines = parseContentSearch({ resources: [csResource('ubbs-1', 1, '1,1,1,1', '<em>Rat</em> und <em>Rat</em>')] });
-  const out = shapeLocateHit(
-    { page: 1, text: 'Rat und Rat', parsed: null, csLines },
-    { phraseNorm: normalizeForMatch('Rat'), level: 'line', viewerRecordId: null },
+// The service sends one resource per match box, each carrying its whole text
+// block with every match in the block marked.
+test('match_count counts a block\'s marks once, however many boxes repeat them', () => {
+  const count = (...resources) => shapeLocateHit(
+    { page: 1, parsed: null, csLines: parseContentSearch({ resources }) },
+    { phraseNorm: 'x', level: 'line', viewerRecordId: null },
+  ).match_count;
+  const twice = 'Als <em>aber</em> <em>aber</em> gegen';
+  const boxes = [csResource('ubbs-1', 1, '602,383,74,43', twice), csResource('ubbs-1', 1, '695,383,74,43', twice)];
+  assert.equal(count(...boxes), 2, 'two matches in one block: two boxes, each with both marks');
+  const broken = 'doch wieder <em>im\nSinne</em> des Antrags';
+  assert.equal(
+    count(csResource('ubbs-1', 1, '1453,754,44,34', broken), csResource('ubbs-1', 1, '419,813,97,43', broken)), 1,
+    'one match broken across two lines: a box on each',
   );
-  assert.equal(out.match_count, 2);
+  assert.equal(count(...boxes, csResource('ubbs-1', 1, '1098,1795,76,43', 'ist <em>aber</em> dem')), 3, 'blocks add up');
+});
+
+// A page as parseHocr returns it: a line per entry, 50 px apart, its words 100 px apart.
+function hocrPage(lines) {
+  const regions = { line: [], word: [] };
+  lines.forEach((words, i) => {
+    const y = 100 + i * 50;
+    regions.line.push({ type: 'line', text: words.join(' '), bbox_px: [100, y, 100 + words.length * 100, y + 40], confidence: 90 });
+    words.forEach((w, j) => regions.word.push({ type: 'word', text: w, bbox_px: [100 + j * 100, y, 190 + j * 100, y + 40], confidence: 90 }));
+  });
+  return { pageWidth: 2000, pageHeight: 3000, regions };
+}
+const csHit = (parsed, resources, level = 'line') => shapeLocateHit(
+  { page: 1, parsed, csLines: parseContentSearch({ resources }) },
+  { phraseNorm: 'unused', level, viewerRecordId: null },
+);
+
+test('a Content Search hit anchors on the service\'s match box, not on substrings of the page', () => {
+  // 22 earlier lines hold "rat" inside a longer word (one only once its accent is
+  // folded): more than the region cap, so a text match would never reach the hit.
+  const before = Array.from({ length: 22 }, (_, i) => (i === 3 ? ['Er', 'beräth', 'sich'] : ['Das', 'Rathaus', `Nr${i}`]));
+  const parsed = hocrPage([...before, ['Der', 'Rat', 'der', 'Stadt']]);
+  const block = `${before.map((words) => words.join(' ')).join('\n')}\nDer <em>Rat</em> der Stadt`;
+  const resources = [csResource('ubbs-1', 1, `200,${100 + 22 * 50},90,40`, block)];
+  const line = csHit(parsed, resources);
+  assert.deepEqual(line.regions.map((r) => r.text), ['Der Rat der Stadt']);
+  assert.deepEqual(line.regions[0].region_pct.length, 4);
+  assert.deepEqual(csHit(parsed, resources, 'word').regions.map((r) => r.text), ['Rat']);
+  assert.ok(line.snippet.startsWith('…') && line.snippet.endsWith('nr21 der rat der stadt'), line.snippet);
+  assert.equal(line.match_count, 1);
+});
+
+test('a match box over two words anchors both, and a match broken across lines anchors each part', () => {
+  const parsed = hocrPage([['doch', 'wieder', 'im'], ['Sinne', 'des', 'Antrags']]);
+  const phrase = [csResource('ubbs-1', 1, '200,150,190,40', 'im\nSinne <em>des Antrags</em>')];
+  assert.deepEqual(csHit(parsed, phrase, 'word').regions.map((r) => r.text), ['des', 'Antrags']);
+  assert.deepEqual(csHit(parsed, phrase).regions.map((r) => r.text), ['Sinne des Antrags']);
+  const chars = 'doch wieder <em>im\nSinne</em> des Antrags';
+  const broken = [csResource('ubbs-1', 1, '300,100,90,40', chars), csResource('ubbs-1', 1, '100,150,90,40', chars)];
+  assert.deepEqual(csHit(parsed, broken, 'word').regions.map((r) => r.text), ['im', 'Sinne']);
+  assert.deepEqual(csHit(parsed, broken).regions.map((r) => r.text), ['doch wieder im', 'Sinne des Antrags']);
+  assert.equal(csHit(parsed, broken).snippet, 'doch wieder im sinne des antrags');
+});
+
+test('a Content Search snippet shows the topmost match, whatever order the service ranks them in', () => {
+  const hit = csHit(null, [
+    csResource('ubbs-1', 1, '100,900,60,40', 'unten der <em>Rat</em>'),
+    csResource('ubbs-1', 1, '100,200,60,40', 'oben der <em>Rat</em>'),
+  ]);
+  assert.equal(hit.snippet, 'oben der rat');
+  assert.deepEqual(hit.regions, [], 'no hOCR, no regions');
 });
 
 test('contentSearchPages keeps one scan and puts its pages in page order', () => {
@@ -647,7 +707,7 @@ test('contentSearchPages keeps one scan and puts its pages in page order', () =>
   assert.deepEqual(pages.map((p) => [p.page, p.lines.map((l) => l.text)]), [[47, ['a']], [72, ['b', 'c']]]);
 });
 
-test('a hit whose hOCR anchors nothing falls back to the Content Search lines', () => {
+test('a hit whose hOCR has nothing under the match box falls back to the box itself', () => {
   const csLines = parseContentSearch({ resources: [csResource('ubbs-1', 1, '100,200,300,50', 'x <em>y</em>')] });
   const hit = (parsed, level = 'line') => shapeLocateHit(
     { page: 1, text: '', parsed, csLines },
@@ -656,9 +716,8 @@ test('a hit whose hOCR anchors nothing falls back to the Content Search lines', 
   const page = { pageWidth: 1000, pageHeight: 2000, regions: {} };
   const out = hit(page);
   assert.deepEqual(out.regions, [{
-    type: 'line', text: 'x y', bbox_px: [100, 200, 400, 250], confidence: null, region_pct: [10, 10, 30, 2.5],
-  }]);
-  // With no text match, the count and snippet come from the service too.
+    type: 'line', text: 'y', bbox_px: [100, 200, 400, 250], confidence: null, region_pct: [10, 10, 30, 2.5],
+  }], 'the box carries the marked words, not the block around them');
   assert.equal(out.match_count, 1);
   assert.equal(out.snippet, 'x y');
 

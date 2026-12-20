@@ -1,8 +1,8 @@
 // Offline handler tests for sgbr_locate_text's engine choice: content search
 // first, the page scan when it finds nothing, cannot run, or would return too
-// much; and how a content-search hit is built (page text for the snippet, hOCR
-// or the service's own line boxes for the regions). The page-scan path itself
-// is covered by ocr_tools.test.js and collection.test.js.
+// much; and how a content-search hit is built (the service's marked text for the
+// snippet, the hOCR under its match boxes for the regions). The page-scan path
+// itself is covered by ocr_tools.test.js and collection.test.js.
 //
 // Handlers are driven directly, which bypasses zod, so every call spells out
 // the schema defaults. Each test uses a fresh scan id: the OCR and content-
@@ -50,13 +50,20 @@ ${words.map((w, i) => `<span class='ocrx_word' title='bbox ${10 + i * 100} 10 ${
 // manifest, so the handler's sibling lookup finds nothing).
 const getVolume = (scan) => ({ id }) => ({ get: record(id, { sgbrScannedDigIds: [scan] }) });
 
-const txtCalls = (calls) => calls.filter((c) => /\.txt\/item$/.test(c.url)).map((c) => Number(/_(\d{8})\.txt/.exec(c.url)[1]));
+// hOCR page (1000×2000) with one line per entry, 100 px apart, laid out like hocr().
+const hocrLines = (lines) => `<div class='ocr_page' title='bbox 0 0 1000 2000'>
+${lines.map((words, i) => `<span class='ocr_line' title='bbox 10 ${10 + i * 100} 990 ${90 + i * 100}'>
+${words.map((w, j) => `<span class='ocrx_word' title='bbox ${10 + j * 100} ${10 + i * 100} ${100 + j * 100} ${90 + i * 100};x_wconf 90'>${w}</span>`).join('\n')}
+</span>`).join('\n')}</div>`;
+
+const pagesRead = (calls, ext) => calls.filter((c) => c.url.endsWith(`.${ext}/item`))
+  .map((c) => Number(/_(\d{8})\./.exec(c.url)[1])).sort((a, b) => a - b);
 
 test('auto on a volume id answers from content search: hit pages in page order, only they are read', async () => {
   const { scan, volumeId } = fresh();
   const calls = serve({
-    search: { [volumeId]: csBody(scan, [[72, '1,1,1,1', 'die <em>Brücke</em>'], [47, '1,1,1,1', 'die <em>Brücke</em>']]) },
-    ocr: { 'text:47': 'Über die Brücke.', 'text:72': 'Und die Brücke.', 'hocr:47': hocr(['die', 'Brücke']), 'hocr:72': hocr(['die', 'Brücke']) },
+    search: { [volumeId]: csBody(scan, [[72, '110,10,90,90', 'Und die <em>Brücke</em>.'], [47, '110,10,90,90', 'Über die <em>Brücke</em>.']]) },
+    ocr: { 'hocr:47': hocr(['die', 'Brücke']), 'hocr:72': hocr(['die', 'Brücke']) },
     graphql: { Get: getVolume(scan) },
   });
   const res = await locate({ ...ARGS, id: volumeId, phrase: 'Brücke' }, { mcpReq: {} });
@@ -65,10 +72,11 @@ test('auto on a volume id answers from content search: hit pages in page order, 
   assert.equal(out.engine, 'content_search');
   assert.deepEqual(out.hits.map((h) => h.page), [47, 72]);
   assert.equal(out.pages_scanned, null);
-  assert.ok(out.hits[0].snippet.includes('die brucke'), 'snippets carry the normalized page text');
-  assert.ok(out.hits[0].regions.length >= 1);
+  assert.equal(out.hits[0].snippet, 'uber die brucke.', 'the service\'s block, normalized like a page-scan snippet');
+  assert.deepEqual(out.hits[0].regions.map((r) => r.text), ['die Brücke'], 'the hOCR line under the match box');
   assert.match(out.hits[0].viewer_url, new RegExp(`${volumeId}\\?page=47$`));
-  assert.deepEqual(txtCalls(calls).sort((a, b) => a - b), [47, 72], 'no page scan ran');
+  assert.deepEqual(pagesRead(calls, 'html'), [47, 72], 'hOCR is read for the hit pages only');
+  assert.deepEqual(pagesRead(calls, 'txt'), [], 'no page scan ran: the page text is not read at all');
   assert.match(res.content[0].text, /by content search: 2 page\(s\)/);
 });
 
@@ -124,11 +132,26 @@ test('content search respects start_page and caps at max_hits', async () => {
   assert.equal(out.truncation_reason, 'max_hits');
 });
 
-test('a content-search hit the page text cannot anchor keeps the service\'s snippet and line box', async () => {
+test('a content-search hit shows the match the service marked, not an earlier word containing it', async () => {
+  const { scan, volumeId } = fresh();
+  serve({
+    // "art" also sits in "erklärt" (accent folded) and "Baudepartements"; the service matched line 2.
+    search: { [volumeId]: csBody(scan, [[69, '110,110,90,80', 'Der Regierungsrath erklärt es.\nGegen <em>Art</em> . I stellte\ndes Baudepartements']]) },
+    ocr: { 'hocr:69': hocrLines([['Regierungsrath', 'erklärt'], ['Gegen', 'Art', '.', 'I'], ['des', 'Baudepartements']]) },
+    graphql: { Get: getVolume(scan) },
+  });
+  const [hit] = (await locate({ ...ARGS, id: volumeId, phrase: 'Art' }, { mcpReq: {} })).structuredContent.hits;
+  assert.deepEqual(hit.regions.map((r) => r.text), ['Gegen Art . I']);
+  assert.equal(hit.match_count, 1);
+  const { regions: words } = (await locate({ ...ARGS, id: volumeId, phrase: 'Art', level: 'word' }, { mcpReq: {} })).structuredContent.hits[0];
+  assert.deepEqual(words.map((r) => r.text), ['Art']);
+});
+
+test('a content-search hit with no hOCR line under its match box keeps the service\'s box', async () => {
   const { scan, volumeId } = fresh();
   serve({
     search: { [volumeId]: csBody(scan, [[5, '100,200,300,50', 'die <em>Rhein-brücke</em> bei Basel']]) },
-    ocr: { 'text:5': 'die Rhein brücke bei Basel', 'hocr:5': hocr(['die', 'Rhein', 'brücke']) },
+    ocr: { 'hocr:5': hocr(['die', 'Rhein', 'brücke']) },
     graphql: { Get: getVolume(scan) },
   });
   const out = (await locate({ ...ARGS, id: volumeId, phrase: 'Rhein-brücke' }, { mcpReq: {} })).structuredContent;

@@ -10,7 +10,7 @@
 // can re-call with the next volume's scan_id.
 
 import { z } from 'zod';
-import { fetchOcrAsset, fetchOcrPageText, scanOcrPages, findLastOcrPage, OcrError } from '../ocr/client.js';
+import { fetchOcrAsset, scanOcrPages, findLastOcrPage, OcrError } from '../ocr/client.js';
 import { fetchContentSearch, ContentSearchError } from '../contentsearch/client.js';
 import { resolveScanTarget, findScanRecordId } from '../lib/resolve.js';
 import { ocrAssetUrl, parseHocr } from '../lib/ocr.js';
@@ -250,14 +250,13 @@ async function confirmVolumePageCount(scanId, outcomes, boundary, signal) {
   return findLastOcrPage(scanId, boundary, { signal }).then((n) => n || null, degrade(signal, null));
 }
 
-// One hit page: its text (the page scan already holds it) and its hOCR. Either
-// fetch failing degrades the hit, never drops it — the page still stands.
+// One hit page: its text (a page-scan hit holds it, a content-search hit brings
+// the service's own lines) and its hOCR. A failed hOCR fetch degrades the hit,
+// never drops it — the page still stands.
 async function buildHit({ cand, scanId, phraseNorm, level, viewerRecordId, signal }) {
-  const [text, parsed] = await Promise.all([
-    cand.rawTxt ?? fetchOcrPageText(scanId, cand.page, { signal }).then((r) => r.text, degrade(signal, '')),
-    fetchOcrAsset(ocrAssetUrl(scanId, cand.page, 'hocr'), { signal }).then(parseHocr).catch(degrade(signal, null)),
-  ]);
-  return shapeLocateHit({ page: cand.page, text, parsed, csLines: cand.csLines }, { phraseNorm, level, viewerRecordId });
+  const parsed = await fetchOcrAsset(ocrAssetUrl(scanId, cand.page, 'hocr'), { signal })
+    .then(parseHocr).catch(degrade(signal, null));
+  return shapeLocateHit({ page: cand.page, text: cand.rawTxt, parsed, csLines: cand.csLines }, { phraseNorm, level, viewerRecordId });
 }
 
 // A multivolume work's ordered sibling scan ids, from its parent IIIF
@@ -354,14 +353,12 @@ export function registerLocateTextTool(server) {
       found ??= await findWithPageScan({ scanId, phraseNorm, args, signal, report: progressReporter(ctx) });
       warnings.push(...found.warnings);
 
-      // A content-search hit reads its page text as well as its hOCR.
-      const limit = found.engine === 'content_search' ? Math.ceil(OCR_PAGE_CONCURRENCY / 2) : OCR_PAGE_CONCURRENCY;
       // A work id's viewer pages run across every scan it lists, so `?page=N`
       // lands on this scan only under the record for exactly this scan — with
       // none, the hits carry no link rather than one to another scan's page.
       const viewerRecordId = !multiScan ? csRecordId || recordId
         : found.candidates.length ? await scanRecord.catch(degrade(signal, null)) : null;
-      const hits = await mapPool(found.candidates, limit, (cand) => buildHit({
+      const hits = await mapPool(found.candidates, OCR_PAGE_CONCURRENCY, (cand) => buildHit({
         cand, scanId, phraseNorm, level: args.level, viewerRecordId, signal,
       }));
 
