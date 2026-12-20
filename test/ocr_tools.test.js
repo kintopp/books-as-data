@@ -410,6 +410,36 @@ test('locate_text handler: a scan that read no page at all is an error, not "no 
   assert.match(res.content[0].text, /OCR service returned HTTP 400/);
 });
 
+test('locate_text handler: a scan whose first pages all fail tries no further page', async () => {
+  const scanId = freshScanId();
+  const asked = new Set();
+  // Retry-After 0 takes the retry path without the real backoff.
+  globalThis.fetch = async (url) => {
+    asked.add(Number(/_(\d{8})\.txt\/item$/.exec(String(url))[1]));
+    return { ok: false, status: 503, headers: { get: (h) => (h === 'retry-after' ? '0' : null) } };
+  };
+  const res = await locateHandler({ ...LOCATE_ARGS, scan_id: scanId, max_pages: 500 }, { mcpReq: {} });
+  assert.equal(res.isError, true, JSON.stringify(res.structuredContent));
+  assert.match(res.content[0].text, /OCR service returned HTTP 503/);
+  assert.deepEqual([...asked].sort((a, b) => a - b), Array.from({ length: OCR_PAGE_CONCURRENCY }, (_, i) => i + 1));
+});
+
+test('locate_text handler: one answer among the first pages keeps the scan going', async () => {
+  const scanId = freshScanId();
+  const last = OCR_PAGE_CONCURRENCY + 4;
+  const routes = {};
+  for (let p = 1; p < OCR_PAGE_CONCURRENCY; p++) routes[`text:${p}`] = 400;
+  for (let p = OCR_PAGE_CONCURRENCY; p <= last; p++) routes[`text:${p}`] = 'nichts';
+  routes[`text:${last}`] = 'Der Mann war in Basel geboren';
+  routes[`hocr:${last}`] = hocrPage(['Der', 'Mann', 'war', 'in', 'Basel', 'geboren']);
+  stubOcrFetch(routes);
+  const res = await locateHandler({ ...LOCATE_ARGS, scan_id: scanId }, { mcpReq: {} });
+  assert.notEqual(res.isError, true, res.content?.[0]?.text);
+  const out = assertWireValid(locateOutput, res.structuredContent);
+  assert.deepEqual(out.hits.map((h) => h.page), [last]);
+  assert.equal(out.pages_failed, OCR_PAGE_CONCURRENCY - 1);
+});
+
 test('locate_text handler: a failed hOCR fetch degrades to an empty region list, the hit stands', async () => {
   const scanId = freshScanId();
   stubOcrFetch({

@@ -88,7 +88,9 @@ const REFUSED_STATUS = new Set([401, 403, 429]);
  * settled page sorted, as { page, exists, text } or { page, error } for a fetch
  * that failed after retries, and whether `stop` cut the read short. A page the
  * service refuses (REFUSED_STATUS) ends the read with that error instead, and
- * no further page is launched.
+ * no further page is launched. Nor is one while no page has answered yet: a
+ * service that is down fails every page alike, each only after all its retries,
+ * so when the first pages in flight have all failed the read ends with them.
  * `onSettled(count)` is called with the number of pages settled so far.
  */
 export async function scanOcrPages(scanId, from, to, { signal, stop, onSettled } = {}) {
@@ -96,6 +98,9 @@ export async function scanOcrPages(scanId, from, to, { signal, stop, onSettled }
   let next = from;
   let end = to;
   let stopped = false;
+  // True once a page has answered, false when the read is over without one.
+  const answering = Promise.withResolvers();
+  const firstWave = Math.min(OCR_PAGE_CONCURRENCY, to - from + 1);
   const worker = async () => {
     while (next <= end) {
       const page = next++;
@@ -105,17 +110,22 @@ export async function scanOcrPages(scanId, from, to, { signal, stop, onSettled }
       } catch (error) {
         if (isAbort(error, signal) || REFUSED_STATUS.has(error?.status)) {
           end = 0;
+          answering.resolve(false);
           throw error;
         }
         result = { page, error };
       }
       pages.push(result);
+      if (!result.error) answering.resolve(true);
+      // Failed workers wait below, so with no answer only the first wave was launched.
+      else if (pages.length === firstWave) answering.resolve(false);
       if (result.exists === false) end = Math.min(end, page - 1);
       if (stop?.(result) && next <= end) {
         stopped = true;
         end = next - 1;
       }
       onSettled?.(pages.length);
+      if (result.error && !(await answering.promise)) return;
     }
   };
   await Promise.all(Array.from({ length: OCR_PAGE_CONCURRENCY }, worker));
