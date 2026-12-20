@@ -17,6 +17,7 @@ import { registerGetPageOcrTool, outputSchema as pageOcrOutput } from '../src/to
 import { registerLocateTextTool, outputSchema as locateOutput } from '../src/tools/locate_text.js';
 import { clearGraphqlCache } from '../src/graphql/client.js';
 import { fetchOcrPageTexts, OcrError } from '../src/ocr/client.js';
+import { OCR_PAGE_CONCURRENCY, MAX_RETRIES } from '../src/config.js';
 import { captureHandler, assertWireValid } from './helpers.js';
 
 const pageOcrHandler = captureHandler(registerGetPageOcrTool);
@@ -356,6 +357,57 @@ test('locate_text handler: a non-404 page failure is reported as unsearched cove
     (out.warnings || []).some((w) => /NOT searched/.test(w)),
     `expected an incomplete-coverage warning, got: ${JSON.stringify(out.warnings)}`,
   );
+});
+
+test('locate_text handler: a rate-limited scan stops asking and fails with the service\'s answer', async () => {
+  const scanId = freshScanId();
+  let requests = 0;
+  globalThis.fetch = async (url) => {
+    requests += 1;
+    const page = Number(/_(\d{8})\.txt\/item$/.exec(String(url))[1]);
+    if (page <= 2) return okBody('in Basel');
+    return { ok: false, status: 429, headers: { get: (h) => (h === 'retry-after' ? '90' : null) } };
+  };
+  const res = await locateHandler({ ...LOCATE_ARGS, scan_id: scanId, max_pages: 500 }, { mcpReq: {} });
+  assert.equal(res.isError, true, 'hits beside pages the service refused are not a result');
+  assert.match(res.content[0].text, /rate-limited \(HTTP 429\)/);
+  assert.ok(requests <= OCR_PAGE_CONCURRENCY, `only the pages in flight are asked for (made ${requests} requests)`);
+});
+
+test('locate_text handler: a rate limit that outlasts the retries ends the scan at the pages in flight', async () => {
+  const scanId = freshScanId();
+  let requests = 0;
+  // The library's own 429 names no wait; Retry-After 0 takes the same retry path without the real backoff.
+  globalThis.fetch = async () => {
+    requests += 1;
+    return { ok: false, status: 429, headers: { get: (h) => (h === 'retry-after' ? '0' : null) } };
+  };
+  const res = await locateHandler({ ...LOCATE_ARGS, scan_id: scanId, max_pages: 500 }, { mcpReq: {} });
+  assert.equal(res.isError, true);
+  assert.match(res.content[0].text, /OCR service returned HTTP 429/);
+  const bound = OCR_PAGE_CONCURRENCY * (MAX_RETRIES + 1);
+  assert.ok(requests <= bound, `each page in flight has its retries, no further page starts (made ${requests}, bound ${bound})`);
+});
+
+test('locate_text handler: a scan the service refuses outright stops at once', async () => {
+  const scanId = freshScanId();
+  const routes = {};
+  for (let p = 1; p <= 40; p++) routes[`text:${p}`] = 403;
+  const fetched = stubOcrFetch(routes);
+  const res = await locateHandler({ ...LOCATE_ARGS, scan_id: scanId, max_pages: 40 }, { mcpReq: {} });
+  assert.equal(res.isError, true);
+  assert.match(res.content[0].text, /HTTP 403/);
+  assert.ok(fetched.length <= OCR_PAGE_CONCURRENCY, `no page past those in flight (fetched ${fetched.length})`);
+});
+
+test('locate_text handler: a scan that read no page at all is an error, not "no matches"', async () => {
+  const scanId = freshScanId();
+  const routes = {};
+  for (let p = 1; p <= 20; p++) routes[`text:${p}`] = 400;
+  stubOcrFetch(routes);
+  const res = await locateHandler({ ...LOCATE_ARGS, scan_id: scanId }, { mcpReq: {} });
+  assert.equal(res.isError, true, JSON.stringify(res.structuredContent));
+  assert.match(res.content[0].text, /OCR service returned HTTP 400/);
 });
 
 test('locate_text handler: a failed hOCR fetch degrades to an empty region list, the hit stands', async () => {

@@ -180,7 +180,10 @@ async function findWithPageScan({ scanId, phraseNorm, args, signal, report }) {
       return candidates.length >= args.max_hits;
     },
   });
-  // A failed page is recorded, not fatal: failedPages() turns it into
+  // With no page read there is no result: "no matches, resume after the window"
+  // would send the caller past pages nobody searched.
+  if (pages.length && pages.every((r) => r.error)) throw pages[0].error;
+  // Otherwise a failed page is recorded, not fatal: failedPages() turns it into
   // pages_failed + a warning, so it never reads as a page without the phrase.
   const outcomes = pages.map((r) => ({
     page: r.page,

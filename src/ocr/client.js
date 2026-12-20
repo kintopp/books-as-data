@@ -75,6 +75,10 @@ export async function fetchOcrPageText(scanId, page, opts = {}) {
   );
 }
 
+// The service turning the caller away (rate limit, authorisation) will turn the
+// next page away too, and every further request counts against the caller.
+const REFUSED_STATUS = new Set([401, 403, 429]);
+
 /**
  * Read scan pages from..to (inclusive) through a rolling pool of
  * OCR_PAGE_CONCURRENCY requests, launched in page order. Pages run 1..N, so no
@@ -82,7 +86,9 @@ export async function fetchOcrPageText(scanId, page, opts = {}) {
  * further launches too; pages already in flight still settle, so the result
  * covers from..(its last page) without gaps. Returns { pages, stopped }: every
  * settled page sorted, as { page, exists, text } or { page, error } for a fetch
- * that failed after retries, and whether `stop` cut the read short.
+ * that failed after retries, and whether `stop` cut the read short. A page the
+ * service refuses (REFUSED_STATUS) ends the read with that error instead, and
+ * no further page is launched.
  * `onSettled(count)` is called with the number of pages settled so far.
  */
 export async function scanOcrPages(scanId, from, to, { signal, stop, onSettled } = {}) {
@@ -97,7 +103,7 @@ export async function scanOcrPages(scanId, from, to, { signal, stop, onSettled }
       try {
         result = { page, ...(await fetchOcrPageText(scanId, page, { signal })) };
       } catch (error) {
-        if (isAbort(error, signal)) {
+        if (isAbort(error, signal) || REFUSED_STATUS.has(error?.status)) {
           end = 0;
           throw error;
         }
