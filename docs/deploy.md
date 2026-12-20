@@ -35,7 +35,7 @@ The library allowlists the server's Railway egress IPs and counts its limits per
 
 The header goes only to the origins of the four configured library endpoints, never to another host, including one a record names, and no log line records it. A response served from the server's cache sends no request, and a fetch that two concurrent callers share carries the first caller's IP. Requests over Railway's private network (`*.railway.internal`) bypass the edge, so another service in the same project could set its own `X-Real-IP`.
 
-Every tool call writes one JSON line to stderr with a level, the tool, the latency and whether it succeeded. It never holds the input or an error message, which can quote the input: a failure is named only by its error class and HTTP status. The Origin check lets through a missing Origin, `null`, schemes other than http(s), and loopback. Requests over 1 MiB get 413, and compressed request bodies 415. Railpack installs the Node version in `.nvmrc`.
+The Origin check lets through a missing Origin, `null`, schemes other than http(s), and loopback. Requests over 1 MiB get 413, and compressed request bodies 415. Railpack installs the Node version in `.nvmrc`.
 
 ## Logs
 
