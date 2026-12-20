@@ -28,14 +28,14 @@ import { isAbort, mapPool } from '../lib/async.js';
 import { ToolError } from '../lib/errors.js';
 import { withWarnings } from '../lib/warnings.js';
 import {
-  DEFAULT_LOCATE_MAX_PAGES, MAX_LOCATE_MAX_PAGES, DEFAULT_LOCATE_MAX_HITS, MAX_LOCATE_MAX_HITS,
+  DEFAULT_LOCATE_MAX_PAGES, MAX_LOCATE_MAX_PAGES, MAX_LOCATE_START_PAGE, DEFAULT_LOCATE_MAX_HITS, MAX_LOCATE_MAX_HITS,
   OCR_PAGE_CONCURRENCY, READ_ONLY_ANNOTATIONS,
 } from '../config.js';
 import { idString } from './id-schema.js';
 
 export const LOCATE_TEXT_TOOL_NAME = 'sgbr_locate_text';
 
-const inputSchema = z.object({
+export const inputSchema = z.object({
   id: idString.optional().describe(
     'Record id from an sgbr_search result. Resolves its scan id automatically and enables sibling-' +
     'volume enumeration for multivolume works. Provide this OR scan_id.'
@@ -55,7 +55,7 @@ const inputSchema = z.object({
     '"page_scan" also finds the phrase inside longer words, in other accent forms, and split across ' +
     'a line break. "content_search" never falls back.'
   ),
-  start_page: z.number().int().min(1).default(1).describe(
+  start_page: z.number().int().min(1).max(MAX_LOCATE_START_PAGE).default(1).describe(
     '1-based page to begin at (resume within a large volume, or past the last hit).'
   ),
   max_pages: z.number().int().min(1).max(MAX_LOCATE_MAX_PAGES).default(DEFAULT_LOCATE_MAX_PAGES).describe(

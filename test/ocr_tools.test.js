@@ -14,10 +14,10 @@
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { registerGetPageOcrTool, outputSchema as pageOcrOutput } from '../src/tools/get_page_ocr.js';
-import { registerLocateTextTool, outputSchema as locateOutput } from '../src/tools/locate_text.js';
+import { registerLocateTextTool, inputSchema as locateInput, outputSchema as locateOutput } from '../src/tools/locate_text.js';
 import { clearGraphqlCache } from '../src/graphql/client.js';
 import { fetchOcrPageTexts, OcrError } from '../src/ocr/client.js';
-import { OCR_PAGE_CONCURRENCY, MAX_RETRIES } from '../src/config.js';
+import { OCR_PAGE_CONCURRENCY, MAX_RETRIES, MAX_LOCATE_START_PAGE, MAX_LOCATE_MAX_PAGES } from '../src/config.js';
 import { captureHandler, assertWireValid } from './helpers.js';
 
 const pageOcrHandler = captureHandler(registerGetPageOcrTool);
@@ -438,6 +438,15 @@ test('locate_text handler: one answer among the first pages keeps the scan going
   const out = assertWireValid(locateOutput, res.structuredContent);
   assert.deepEqual(out.hits.map((h) => h.page), [last]);
   assert.equal(out.pages_failed, OCR_PAGE_CONCURRENCY - 1);
+});
+
+test('locate_text input: every accepted window ends on a page the scan can count to', () => {
+  const at = (start_page) => locateInput.safeParse({ ...LOCATE_ARGS, scan_id: 'X', start_page, max_pages: MAX_LOCATE_MAX_PAGES });
+  assert.equal(at(MAX_LOCATE_START_PAGE).success, true);
+  assert.equal(at(MAX_LOCATE_START_PAGE + 1).success, false);
+  assert.equal(at(Number.MAX_SAFE_INTEGER).success, false, 'past 2^53 the page counter stops advancing');
+  // The page after the window too: it is the resume point.
+  assert.ok(Number.isSafeInteger(MAX_LOCATE_START_PAGE + MAX_LOCATE_MAX_PAGES));
 });
 
 test('locate_text handler: a failed hOCR fetch degrades to an empty region list, the hit stands', async () => {

@@ -284,7 +284,7 @@ Locate a phrase in a scanned book's OCR and return the page(s) it is on, in **on
 | `scan_id` | string (≤ 200) | — | Scan id directly (e.g. "ZBZ-00123359"), from sgbr_get_record's digital.scan_id. Skips the id→scan lookup but yields no sibling volume list (no record to derive it from). Provide this OR id. |
 | `phrase` | string (≤ 200) | **required** | Text to locate, as a phrase. Content search matches it as whole words, case-insensitively but with exact accents; the page scan matches it as a case/diacritic-insensitive substring of normalized OCR (Fraktur long-ſ folded, hyphen-at-linebreak joined). |
 | `engine` | enum: `auto` · `content_search` · `page_scan` | `auto` | "auto" (default) asks the platform's content search — the website viewer's search, the whole volume in one call — and falls back to the page scan when it finds nothing or cannot run. "page_scan" also finds the phrase inside longer words, in other accent forms, and split across a line break. "content_search" never falls back. |
-| `start_page` | int (≥ 1) | `1` | 1-based page to begin at (resume within a large volume, or past the last hit). |
+| `start_page` | int (1–100000) | `1` | 1-based page to begin at (resume within a large volume, or past the last hit). |
 | `max_pages` | int (1–2000) | `500` | Cost cap on pages the page scan reads from start_page (default 500, max 2000); the scan also stops early at the 404 page boundary. Content search always covers the whole volume. |
 | `max_hits` | int (1–50) | `10` | Cap on matching pages returned (default 10, max 50); hOCR is fetched only for these. |
 | `level` | enum: `line` · `word` | `line` | Region granularity for each hit. |

@@ -186,6 +186,9 @@ export const MAX_OCR_MAX_REGIONS = 2000;
 // page boundary); scan runs in bounded-concurrency batches.
 export const DEFAULT_LOCATE_MAX_PAGES = 500;
 export const MAX_LOCATE_MAX_PAGES = 2000;
+// Far past any volume, and low enough that start_page + max_pages stays a safe
+// integer: past 2^53 the page counter stops advancing and the scan never ends.
+export const MAX_LOCATE_START_PAGE = 100_000;
 export const DEFAULT_LOCATE_MAX_HITS = 10;
 export const MAX_LOCATE_MAX_HITS = 50;
 export const LOCATE_SNIPPET_CONTEXT_CHARS = 120;
