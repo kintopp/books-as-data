@@ -588,6 +588,33 @@ test('crosstab: a filtered author axis prices cells with the same clause the fil
   for (const cell of statsVars[0].queryFilters) assert.deepEqual(cell.inFilter[0], expected);
 });
 
+test('crosstab: narrowing too heavy to repeat in every cell is refused before any request', async () => {
+  const values = (tag) => Array.from({ length: 50 }, (_, i) => `${tag}-${i}-`.padEnd(200, 'x'));
+  const stub = installFetchStub(makeRouter({}));
+  try {
+    const res = await crosstab({
+      ...CROSSTAB_ARGS, size: 10, breakdown_size: 10,
+      filters: { library: values('a'), publication_place: values('b') }, exclude: { subject_heading: values('c') },
+    });
+    assert.equal(res.isError, true);
+    assert.match(res.content[0].text, /Each of the 100 cells repeats .* MB limit/);
+    assert.match(res.content[0].text, /fewer `filters`/);
+    assert.equal(stub.calls.length, 0, 'refused before the grid is compiled or anything is sent');
+  } finally { stub.restore(); clearGraphqlCache(); }
+});
+
+test('crosstab: an ordinarily narrowed grid of the largest size is under the request limit', async () => {
+  const axis = (p) => Array.from({ length: 14 }, (_, i) => [`${p}${i}`, 100 - i]);
+  const grid = Object.fromEntries(Array.from({ length: 196 }, (_, k) => [`${Math.floor(k / 14)}:${k % 14}`, k]));
+  const { res } = await runCrosstab({
+    ...CROSSTAB_ARGS, size: 14, breakdown_size: 14, year_from: 1800, year_to: 1850, pages_min: 50,
+    filters: { library: ['Universitätsbibliothek Basel', 'Zentralbibliothek Zürich', 'Zentral- und Hochschulbibliothek Luzern'], availability: ['Digitalisat (Volltext)'] },
+    exclude: { resource_type: ['Zeitschrift', 'Karte'] },
+  }, [grid], { rows: axis('r'), cols: axis('c') });
+  assert.notEqual(res.isError, true, res.content?.[0]?.text);
+  assert.equal(res.structuredContent.rows[13].cells[13].count, 195);
+});
+
 test('crosstab: the cell limit counts a filtered axis by its filter values, not its size', async () => {
   const filters = { language: ['Rumänisch'] };
   const { res } = await runCrosstab({ ...CROSSTAB_ARGS, size: 25, breakdown_size: 25, filters }, [GOOD]);

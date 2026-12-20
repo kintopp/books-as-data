@@ -163,7 +163,7 @@ Notes:
 
 - The `facet`/`breakdown` enums accept every `sgbr_facet_values` dimension, but `year` and `object_type` are **rejected at call time** with an actionable error rather than excluded from the schema, as is `facet === breakdown`.
 - Filtering a dimension that is also an **axis** hits the exclude-own-filter behaviour above, so that axis lists **your filter's own values** instead of discovered ones. It is never `truncated`, carries `same_dimension_filter: true`, and its per-row `total` is omitted rather than shipped un-narrowed beside exact cells. The **cells stay exact** (each ANDs its own axis clauses on top of the filter).
-- `size` and `breakdown_size` cap lower than `sgbr_facet_values`' `size`, since a full grid ships as one payload, and `size × breakdown_size` is capped at 200 cells; lower either size if the tool reports the grid is over the limit.
+- `size` and `breakdown_size` cap lower than `sgbr_facet_values`' `size`, since a full grid ships as one payload, and `size × breakdown_size` is capped at 200 cells; lower either size if the tool reports the grid is over the limit. Every cell repeats the `filters`, `exclude` and range clauses, so the tool also refuses a grid whose request would pass 2 MB; ordinary narrowing stays far below that.
 
 ## `sgbr_get_fulltext`
 

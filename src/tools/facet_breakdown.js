@@ -8,7 +8,7 @@
 import { z } from 'zod';
 import { STATS_QUERY, FACET_FILTERED_QUERY } from '../graphql/operations.js';
 import { graphqlRequest } from '../graphql/client.js';
-import { buildFacetVariables, buildStatsCrosstabVariables } from '../search/compiler.js';
+import { buildFacetVariables, buildStatsCrosstabVariables, buildDimensionFilters } from '../search/compiler.js';
 import { buildFacetResponse, hasValue } from '../lib/facet.js';
 import { buildFacetBreakdownResponse, buildAxisMeta } from '../lib/facet_breakdown.js';
 import { buildApplied, narrowsDimension } from '../lib/applied.js';
@@ -23,7 +23,7 @@ import {
 } from './filter-schema.js';
 import {
   FACET_NAMES, FACET_DIMENSIONS, SCOPE_NAMES, MAX_QUERY_LEN,
-  DEFAULT_CROSSTAB_AXIS_SIZE, MAX_CROSSTAB_AXIS_SIZE, MAX_CROSSTAB_CELLS,
+  DEFAULT_CROSSTAB_AXIS_SIZE, MAX_CROSSTAB_AXIS_SIZE, MAX_CROSSTAB_CELLS, MAX_CROSSTAB_REQUEST_BYTES,
   READ_ONLY_ANNOTATIONS,
 } from '../config.js';
 
@@ -248,6 +248,17 @@ export function registerFacetBreakdownTool(server) {
       }
 
       const narrowing = narrowingFrom(args);
+      // Measured on the clauses one cell repeats, never on the compiled grid:
+      // building that is the allocation this guards against.
+      const narrowingBytes = JSON.stringify(buildDimensionFilters(narrowing)).length;
+      if (narrowingBytes * cellCount > MAX_CROSSTAB_REQUEST_BYTES) {
+        throw new ToolError(
+          `Each of the ${cellCount} cells repeats the filters, exclude and range clauses (${Math.ceil(narrowingBytes / 1000)} kB), ` +
+          `which makes the grid's request about ${(narrowingBytes * cellCount / 1e6).toFixed(1)} MB, ` +
+          `over the ${MAX_CROSSTAB_REQUEST_BYTES / 1e6} MB limit.`,
+          'Narrow by fewer `filters`/`exclude` values, or lower `size` and/or `breakdown_size`.',
+        );
+      }
       // `applied` rides along purely so each axis shaper can flag a
       // same-dimension clash the same way sgbr_facet_values does — one detection
       // site, so the two tools cannot disagree about what counts as one.

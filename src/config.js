@@ -522,6 +522,11 @@ export const MAX_FILTER_VALUES_PER_DIMENSION = 50;
 export const DEFAULT_CROSSTAB_AXIS_SIZE = 10;
 export const MAX_CROSSTAB_AXIS_SIZE = 25;
 export const MAX_CROSSTAB_CELLS = 200;
+// Every cell of a narrowed grid repeats the filter, exclude and range clauses, so
+// a `stats` body weighs cells × narrowing, and a caller filling every dimension
+// with the longest values allowed would have it built at tens of MB, twice at
+// once for the verification. An ordinary narrowed 200-cell grid is about 0.1 MB.
+export const MAX_CROSSTAB_REQUEST_BYTES = 2_000_000;
 
 // Autocomplete suggestion groups. Each is sent as a SearchNamedField whose
 // `searchFields` (verified: honored) drives what's suggested; the `name` is just
