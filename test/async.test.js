@@ -61,7 +61,7 @@ test('mapPool stops launching after a rejection', async () => {
 });
 
 test('createLimiter runs at most `limit` tasks at once and serves waiters first in, first out', async () => {
-  const run = createLimiter(2);
+  const { run } = createLimiter(2);
   let active = 0;
   let peak = 0;
   const started = [];
@@ -86,7 +86,7 @@ test('createLimiter runs at most `limit` tasks at once and serves waiters first 
 });
 
 test('a queued waiter whose signal aborts rejects without running its task', async () => {
-  const run = createLimiter(1);
+  const { run } = createLimiter(1);
   let release;
   const first = run(() => new Promise((r) => { release = r; }));
   const ac = new AbortController();
@@ -102,7 +102,7 @@ test('a queued waiter whose signal aborts rejects without running its task', asy
 });
 
 test('a rejecting task frees its slot', async () => {
-  const run = createLimiter(1);
+  const { run } = createLimiter(1);
   await assert.rejects(run(async () => { throw new Error('boom'); }), /boom/);
   assert.equal(await run(async () => 'ok'), 'ok');
 });

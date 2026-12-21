@@ -1,0 +1,308 @@
+// The spelling-variants pipeline against the stub backend. Counts are keyed by
+// the exact query string, so a wrong exclusion query shows up as a zero.
+//
+// The pipeline's count cache lives for a day and is shared by every test in this
+// process, so each test uses its own year_from.
+
+import { test, afterEach } from 'node:test';
+import assert from 'node:assert/strict';
+import { runSpellingVariants } from '../src/lib/spelling.js';
+import { spellingOutputSchema } from '../src/tools/spelling-schema.js';
+import { clearGraphqlCache, graphqlRequest } from '../src/graphql/client.js';
+import { SPELLING_DEADLINE_MS } from '../src/config.js';
+import { SEARCH_QUERY } from '../src/graphql/operations.js';
+import { buildSearchVariables } from '../src/search/compiler.js';
+import { installFetchStub, makeRouter, record, searchPayload, facetPayload } from './stub-backend.js';
+import { setEnv } from './helpers.js';
+
+let stub;
+afterEach(() => { stub?.restore(); stub = undefined; clearGraphqlCache(); });
+
+const rec = (id, title, date, snippets) => ({
+  ...record(id, { titleInfoMainTitle: [title], originInfoPublicationDate: [date] }),
+  ...(snippets && { highlights: { 'mapping.fulltext': snippets } }),
+});
+
+/**
+ * @param {Record<string, number>} totals   query -> totalCount (default 0)
+ * @param {Record<string, Array>} langs     query -> [[language, count]] (default all German)
+ * @param {(vars) => object|undefined} [hits]  answers a size > 0 search
+ */
+function install({ totals = {}, langs = {}, hits = () => undefined }) {
+  const router = makeRouter({
+    graphql: {
+      Search: (vars) => {
+        const total = totals[vars.query] ?? 0;
+        if (vars.size === 0) return { search: searchPayload([], { totalCount: total }) };
+        const answer = hits(vars);
+        if (answer?.errors) return answer;
+        return { search: answer ?? searchPayload([], { totalCount: total }) };
+      },
+      FacetFilter: (vars) => ({
+        facetFiltered: facetPayload('language', langs[vars.query] ?? [['Deutsch', totals[vars.query] ?? 0]]),
+      }),
+    },
+  });
+  stub = installFetchStub(router);
+  return stub.calls;
+}
+
+const queriesOf = (calls) => calls.map((c) => c.variables?.query);
+const byForm = (structured) => Object.fromEntries(structured.forms.map((f) => [f.form, f]));
+const walkIds = (v, out = []) => {
+  if (Array.isArray(v)) v.forEach((x) => walkIds(x, out));
+  else if (v && typeof v === 'object') {
+    for (const [k, x] of Object.entries(v)) {
+      if (k === 'id' && typeof x === 'string') out.push(x); else walkIds(x, out);
+    }
+  }
+  return out;
+};
+
+async function run(args, year, opts) {
+  const result = await runSpellingVariants(
+    { candidates: [], scope: 'all', max_forms: 15, year_to: 1900, ...args, year_from: year }, opts,
+  );
+  spellingOutputSchema.parse(result.structured);
+  for (const id of walkIds(result.structured)) assert.ok(result.text.includes(id), `text carries ${id}`);
+  return result;
+}
+
+const HEIRAT = {
+  totals: {
+    Heirat: 7874,
+    'Heirath -Heirat': 31760,
+    'Heurath -Heirat': 5015,
+    'Ehe -Heirat': 179706,
+    'Tuer -Heirat': 400,
+    'Hüroot -Heirat': 2,
+    'Heirat|Heirath': 39634,
+  },
+  langs: {
+    Heirat: [['Deutsch', 7600]],
+    'Heirath -Heirat': [['Deutsch', 31123], ['Latein', 600]],
+    'Heurath -Heirat': [['Deutsch', 4714]],
+    'Ehe -Heirat': [['Deutsch', 170000]],
+    'Tuer -Heirat': [['Französisch', 384], ['Deutsch', 16]],
+  },
+  hits: (vars) => {
+    if (vars.query === 'Heurath') {
+      return searchPayload([
+        rec('id-heu-1', 'Heurath der Alten', '1810', ['der <em>Heurath</em> der Alten']),
+        rec('id-heu-2', 'Zweiter Titel', '1811', ['noch eine <em>Heurath</em>']),
+      ], { totalCount: 5015 });
+    }
+    if (vars.query === 'Hüroot -Heirat') {
+      return searchPayload([rec('id-hue-1', 'Urseli', '[1883?]'), rec('id-hue-2', 'Ohne Treffer', '1890')], { totalCount: 2 });
+    }
+    if (vars.query === 'Hüroot') {
+      return searchPayload([rec('id-hue-1', 'Urseli', '[1883?]', ['ne ungfehlige <em>Hüroot</em>'])], { totalCount: 5 });
+    }
+    return undefined;
+  },
+};
+
+test('forms are counted against the exact term, never a stem', async () => {
+  const calls = install(HEIRAT);
+  await run({ term: 'Heirat' }, 1701);
+  const queries = queriesOf(calls);
+  assert.ok(queries.includes('Heirath -Heirat'));
+  assert.ok(!queries.some((q) => q?.includes('*')), 'no request carries a wildcard');
+});
+
+test('a hyphenated candidate and a hyphenated term go out as phrases', async () => {
+  let calls = install({ totals: { Wehmutter: 100, '"Weh Mutter" -Wehmutter': 12 } });
+  const r = await run({ term: 'Wehmutter', candidates: ['Weh-Mutter'] }, 1702);
+  assert.ok(queriesOf(calls).includes('"Weh Mutter" -Wehmutter'));
+  assert.equal(byForm(r.structured)['Weh-Mutter'].records_added, 12);
+  stub.restore();
+
+  calls = install({ totals: { '"Weh Mutter"': 50, 'Wehmutter -"Weh Mutter"': 7 } });
+  await run({ term: 'Weh-Mutter', candidates: ['Wehmutter'] }, 1703);
+  assert.ok(queriesOf(calls).includes('Wehmutter -"Weh Mutter"'));
+});
+
+test('each form gets its outcome, flags and passages', async () => {
+  install(HEIRAT);
+  const { structured } = await run(
+    { term: 'Heirat', candidates: ['Ehe', 'Tuer', 'Hüroot', 'Heyraht'] }, 1704,
+  );
+  const f = byForm(structured);
+
+  assert.equal(f.Heirath.outcome, 'keep');
+  assert.deepEqual(f.Heirath.flags, []);
+  assert.deepEqual(f.Heirath.samples, []);
+  assert.equal(f.Heirath.records_added, 31760);
+  assert.equal(f.Heirath.german_share, 0.98);
+
+  assert.equal(f.Heurath.outcome, 'check');
+  assert.deepEqual(f.Heurath.flags, ['rule_can_change_word']);
+  assert.deepEqual(f.Heurath.samples.map((s) => [s.id, s.rank, s.source]), [['id-heu-1', 1253, 'snippet'], ['id-heu-2', 1254, 'snippet']]);
+  assert.equal(f.Heurath.samples[0].year, '1810');
+
+  assert.deepEqual(f.Ehe.flags, ['not_rule_derived']);
+  assert.equal(f.Ehe.records_added, 179706);
+
+  assert.deepEqual(f.Tuer.flags, ['not_rule_derived', 'foreign_language']);
+  assert.equal(f.Tuer.german_share, 0.04);
+
+  assert.deepEqual(f['Hüroot'].flags, ['rare']);
+  assert.deepEqual(f['Hüroot'].samples.map((s) => [s.id, s.rank, s.source, s.snippet]), [
+    ['id-hue-1', 1, 'snippet', 'ne ungfehlige Hüroot'],
+    ['id-hue-2', 2, 'title', 'Ohne Treffer'],
+  ]);
+
+  assert.deepEqual(structured.no_records, ['Heyraht']);
+  assert.ok(!Object.hasOwn(f, 'Heyrat'), 'a rule form with no added record is dropped silently');
+  assert.deepEqual(structured.baseline, { query: 'Heirat', records: 7874, german_share: 0.97 });
+});
+
+test('the suggested query holds the term and the keep forms only, and is counted as written', async () => {
+  const calls = install(HEIRAT);
+  const { structured } = await run({ term: 'Heirat', candidates: ['Ehe', 'Hüroot'] }, 1705);
+  assert.equal(structured.suggested_query, 'Heirat|Heirath');
+  assert.ok(queriesOf(calls).includes('Heirat|Heirath'));
+  assert.deepEqual(structured.combined, { records: 39634, gain_pct: 403 });
+});
+
+test('with no keep form the baseline stands and no combined count is made', async () => {
+  const calls = install({ totals: { Heirat: 100 } });
+  const { structured, text } = await run({ term: 'Heirat' }, 1706);
+  assert.equal(structured.suggested_query, 'Heirat');
+  assert.deepEqual(structured.combined, { records: 100, gain_pct: 0 });
+  assert.ok(!queriesOf(calls).includes('Heirat|'));
+  assert.match(text, /Suggested query: Heirat \(the term alone; no form qualified as keep\)\./);
+  assert.match(text, /Added \(keep\): none\./);
+});
+
+test('limits move forms to omitted_forms, with rule forms ahead of model forms', async () => {
+  const names = Array.from({ length: 9 }, (_, i) => `Rarform${'abcdefghi'[i]}`);
+  const rare = Object.fromEntries(names.map((n, i) => [`${n} -Heirat`, 9 - i]));
+  install({ totals: { ...HEIRAT.totals, ...rare }, langs: HEIRAT.langs, hits: HEIRAT.hits });
+  const { structured } = await run({
+    term: 'Heirat', max_forms: 1, candidates: ['Ehe', ...names],
+  }, 1707);
+  const common = structured.forms.filter((x) => x.records_added >= 10);
+  assert.deepEqual(common.map((x) => x.form), ['Heirath'], 'the rule form outranks the larger model form');
+  const omitted = Object.fromEntries(structured.omitted_forms.map((o) => [o.form, o.records_added]));
+  assert.equal(omitted.Ehe, 179706);
+  assert.equal(omitted.Heurath, 5015);
+  assert.equal(omitted.Rarformi, 1, 'the ninth rare form is left out');
+  assert.equal(structured.forms.filter((x) => x.flags.includes('rare')).length, 8);
+});
+
+test('rule forms past the cap are listed uncounted and never requested', async () => {
+  const calls = install({ totals: {} });
+  const { structured } = await run({ term: 'Kreisarzneiteilmasse' }, 1708);
+  const left = structured.omitted_forms.filter((o) => o.records_added === null);
+  assert.equal(left.length, 6);
+  assert.ok(left.every((o) => JSON.stringify(o.origin) === '["rule"]'));
+  assert.ok(!queriesOf(calls).some((q) => q?.startsWith('Kreisartzneiteilmaße')));
+});
+
+test('a language filter narrows the counts and never the language measure or its denominator', async () => {
+  const calls = install(HEIRAT);
+  await run({ term: 'Heirat', language: ['Deutsch', 'Schweizerdeutsch'] }, 1709);
+  const withFilter = (c) => JSON.stringify(c.variables.filters).includes('Schweizerdeutsch');
+  const search = calls.filter((c) => c.variables?.size === 0);
+  assert.ok(search.some((c) => c.variables.query === 'Heirath -Heirat' && withFilter(c)), 'the count is narrowed');
+  assert.ok(search.some((c) => c.variables.query === 'Heirath -Heirat' && !withFilter(c)), 'the denominator is not');
+  const facets = calls.filter((c) => c.variables?.facet);
+  assert.ok(facets.length > 0);
+  assert.ok(facets.every((c) => !withFilter(c)));
+});
+
+test('the German share is capped at 1 when a record carries two German values', async () => {
+  install({
+    totals: { Heirat: 100, 'Heirath -Heirat': 100 },
+    langs: { 'Heirath -Heirat': [['Deutsch', 90], ['Schweizerdeutsch', 90]] },
+  });
+  const { structured } = await run({ term: 'Heirat' }, 1710);
+  assert.equal(byForm(structured).Heirath.german_share, 1);
+});
+
+// A fetch wrapper that never answers one query but still honours an abort.
+function hangOn(query) {
+  const inner = globalThis.fetch;
+  globalThis.fetch = (url, init = {}) => {
+    const body = init.body ? JSON.parse(init.body) : null;
+    if (body?.variables?.query !== query || body.variables.size !== 0) return inner(url, init);
+    return new Promise((_resolve, reject) => {
+      init.signal.addEventListener('abort', () => {
+        const e = new Error('This operation was aborted'); e.name = 'AbortError'; reject(e);
+      }, { once: true });
+    });
+  };
+}
+
+test('a count that never answers fails its form at the deadline and leaves the rest measured', async (t) => {
+  install(HEIRAT);
+  const realFetch = stub.restore;
+  hangOn('Heyrat -Heirat');
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const pending = run({ term: 'Heirat' }, 1711);
+  for (let i = 0; i < 6; i++) {
+    await new Promise((r) => setImmediate(r));
+    t.mock.timers.tick(SPELLING_DEADLINE_MS);
+  }
+  const { structured } = await pending;
+  realFetch();
+  const f = byForm(structured);
+  assert.equal(f.Heyrat.records_added, null);
+  assert.equal(f.Heyrat.samples, null);
+  assert.deepEqual(f.Heyrat.flags, ['count_failed']);
+  assert.equal(structured.incomplete, true);
+  assert.equal(f.Heirath.records_added, 31760);
+});
+
+test('a caller cancel rejects the whole call', async () => {
+  install(HEIRAT);
+  hangOn('Heyrat -Heirat');
+  const ac = new AbortController();
+  const pending = runSpellingVariants(
+    { term: 'Heirat', candidates: [], scope: 'all', max_forms: 15, year_from: 1712, year_to: 1900 }, { signal: ac.signal },
+  );
+  await new Promise((r) => setImmediate(r));
+  ac.abort();
+  await assert.rejects(pending, { name: 'AbortError' });
+});
+
+test('a repeat call reuses counts and language measures but fetches passages again; a new token does not share them', async () => {
+  const calls = install(HEIRAT);
+  const isPassage = (c) => c.variables?.size > 0;
+  await run({ term: 'Heirat' }, 1713);
+  const first = { counts: calls.filter((c) => !isPassage(c)).length, passages: calls.filter(isPassage).length };
+  assert.ok(first.counts > 0 && first.passages > 0);
+
+  calls.length = 0;
+  await run({ term: 'Heirat' }, 1713);
+  assert.equal(calls.filter((c) => !isPassage(c)).length, 0, 'counts and languages come from the cache');
+  assert.equal(calls.filter(isPassage).length, first.passages, 'passages are fetched again');
+
+  calls.length = 0;
+  const restore = setEnv('SGBR_ACCESS_TOKEN', 'token-a');
+  try { await run({ term: 'Heirat' }, 1713); } finally { restore(); }
+  assert.equal(calls.filter((c) => !isPassage(c)).length, first.counts, 'another identity counts afresh');
+});
+
+test('a passage search that fails leaves samples null and the result incomplete', async () => {
+  install({
+    ...HEIRAT,
+    hits: (vars) => {
+      if (vars.query === 'Heurath') return { errors: [{ message: 'boom' }] };
+      return HEIRAT.hits(vars);
+    },
+  });
+  const { structured } = await run({ term: 'Heirat' }, 1714);
+  assert.equal(byForm(structured).Heurath.samples, null);
+  assert.equal(structured.incomplete, true);
+});
+
+test('its requests stay out of the shared response cache', async () => {
+  const calls = install(HEIRAT);
+  await run({ term: 'Heirat' }, 1715);
+  const before = calls.length;
+  const vars = buildSearchVariables({ query: 'Heirat', scope: 'all', year_from: 1715, year_to: 1900, page: 1, pageSize: 0 });
+  await graphqlRequest(SEARCH_QUERY, vars);
+  assert.equal(calls.length, before + 1, 'the same request from another tool still reaches the backend');
+});

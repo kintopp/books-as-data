@@ -42,7 +42,7 @@ export async function mapPool(items, limit, fn) {
   return out;
 }
 
-// A FIFO concurrency limiter. `run(fn, signal)` waits for a free slot, then
+// A FIFO concurrency limiter. `limiter.run(fn, signal)` waits for a free slot, then
 // settles with `fn()`'s result and frees the slot. A waiter aborted while still
 // queued leaves the queue and rejects without ever calling `fn`.
 export function createLimiter(limit) {
@@ -53,7 +53,7 @@ export function createLimiter(limit) {
     const next = queue.shift();
     if (next) { active++; next.start(); }
   };
-  return function run(fn, signal) {
+  const run = (fn, signal) => {
     return new Promise((resolve, reject) => {
       const go = () => {
         Promise.resolve().then(fn).then(resolve, reject).finally(release);
@@ -71,6 +71,7 @@ export function createLimiter(limit) {
       queue.push(waiter);
     });
   };
+  return { run };
 }
 
 // Sleep that settles early (rejecting with an AbortError) if `signal` fires, so
