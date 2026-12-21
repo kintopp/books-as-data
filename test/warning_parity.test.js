@@ -114,6 +114,12 @@ const SCENARIOS = [
     expect: /occasionally renames these/,
   },
   {
+    name: 'search: a zero for a single word may be a spelling gap',
+    tool: 'sgbr_search', handler: search, fixtures: NO_HITS,
+    args: { ...SEARCH_ARGS, query: 'Heirat' },
+    expect: /not proof of absence/,
+  },
+  {
     name: 'search: a page past the last one',
     tool: 'sgbr_search', handler: search,
     fixtures: { graphql: { Search: { search: searchPayload([], { totalCount: 10 }) } } },

@@ -6,7 +6,7 @@ import { graphqlRequest } from '../graphql/client.js';
 import { buildSearchVariables } from '../search/compiler.js';
 import { buildSearchResponse, pastEndWarnings, pastResultWindow, shortPageWarnings } from '../lib/record.js';
 import { buildApplied } from '../lib/applied.js';
-import { assertQuery, detectQueryWarnings, detectVocabularyWarnings, withWarnings } from '../lib/warnings.js';
+import { assertQuery, detectQueryWarnings, detectSpellingWarnings, detectVocabularyWarnings, withWarnings } from '../lib/warnings.js';
 import { withTool } from '../lib/tool.js';
 import { ToolError } from '../lib/errors.js';
 import {
@@ -172,6 +172,7 @@ export function registerSearchTool(server) {
       const warnings = [
         ...detectQueryWarnings(args.query),
         ...detectVocabularyWarnings(args, shaped.structured.total),
+        ...detectSpellingWarnings(args, shaped.structured.total),
         ...shortPageWarnings(shaped.structured),
         ...pastEndWarnings(shaped.structured),
       ];

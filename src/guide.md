@@ -15,8 +15,8 @@ The server appends `⚠` warnings. Query-shape and vocabulary warnings (boolean
 words, `field:value`, a stale vocabulary value), an `sgbr_facet_values` facet
 clashing with its own filter, and a search page past the last one mean the
 numbers answer a different question: fix the call and re-issue it. Every other `⚠` note (image sizing, a short page, locate
-coverage, facet integrity, an `sgbr_facet_breakdown` axis you also filter)
-qualifies a result that is still valid; follow the remedy the warning itself
+coverage, facet integrity, an `sgbr_facet_breakdown` axis you also filter, a zero for
+a single word) qualifies a result that is still valid; follow the remedy the warning itself
 states.
 
 | Tool | Reach for it when |

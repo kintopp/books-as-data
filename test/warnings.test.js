@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   assertQuery, detectQueryError, detectQueryWarnings, detectSameDimensionFacetWarnings,
-  detectVocabularyWarnings, mirrorWarnings, withWarnings,
+  detectSpellingWarnings, detectVocabularyWarnings, mirrorWarnings, withWarnings,
 } from '../src/lib/warnings.js';
 import { ToolError } from '../src/lib/errors.js';
 import { outputSchema as searchOutput } from '../src/tools/search.js';
@@ -369,4 +369,38 @@ test('each query tool output schema accepts a warnings array', () => {
     query: 'x', scope: 'all', full_text_only: false, exact_term_records: null,
     suggestions: {}, warnings: ['w'],
   }));
+});
+
+// --- detectSpellingWarnings ----------------------------------------------------
+
+const SPELLING_WARNING = 'No records for this single word, which is not proof of absence: the index does no spelling normalisation, and pre-1900 German often spells a word differently (Thal for Tal, Arzney for Arznei, Gefängniß for Gefängnis). OR the period spellings (sgbr_guide topic historic_spelling) before concluding the collection lacks it.';
+
+test('a zero for one bare word warns in every spelling-relevant scope', () => {
+  for (const scope of ['all', 'fulltext', 'title', 'subject']) {
+    assert.deepEqual(detectSpellingWarnings({ query: 'Heirat', scope }, 0), [SPELLING_WARNING], scope);
+  }
+  assert.deepEqual(detectSpellingWarnings({ query: '  Gefängnis ', scope: 'all' }, 0), [SPELLING_WARNING]);
+});
+
+test('a narrowed zero for one bare word still warns', () => {
+  const args = { query: 'Heirat', scope: 'all', full_text_only: true, year_from: 1750, filters: { language: ['Deutsch'] } };
+  assert.deepEqual(detectSpellingWarnings(args, 0), [SPELLING_WARNING]);
+});
+
+test('no spelling warning outside a zero for a single bare word', () => {
+  const none = [
+    [{ query: 'Heirat', scope: 'all' }, 3],
+    [{ query: 'Heirat Basel', scope: 'all' }, 0],
+    [{ query: 'Heirat|Heirath', scope: 'all' }, 0],
+    [{ query: '"Heirat"', scope: 'all' }, 0],
+    [{ query: 'Heirat*', scope: 'all' }, 0],
+    [{ query: '-Heirat', scope: 'all' }, 0],
+    [{ query: 'Heirat', scope: 'identifier' }, 0],
+    [{ query: 'Heirat', scope: 'author' }, 0],
+    [{ query: '', scope: 'all' }, 0],
+    [{ query: 'H', scope: 'all' }, 0],
+  ];
+  for (const [args, total] of none) {
+    assert.deepEqual(detectSpellingWarnings(args, total), [], JSON.stringify(args));
+  }
 });

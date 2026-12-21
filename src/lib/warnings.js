@@ -210,6 +210,23 @@ export function detectVocabularyWarnings(args, total) {
   ];
 }
 
+const SPELLING_SCOPES = new Set(['all', 'fulltext', 'title', 'subject']);
+
+/**
+ * Warn that a zero for a single bare word may be a spelling gap, not an absence.
+ * It does not try to detect German: the model judges the language.
+ */
+export function detectSpellingWarnings(args, total) {
+  if (total !== 0) return [];
+  if (!/^\p{L}{2,}$/u.test(String(args?.query ?? '').trim())) return [];
+  if (!SPELLING_SCOPES.has(args?.scope)) return [];
+  return [
+    'No records for this single word, which is not proof of absence: the index does no spelling normalisation, ' +
+    'and pre-1900 German often spells a word differently (Thal for Tal, Arzney for Arznei, Gefängniß for Gefängnis). ' +
+    'OR the period spellings (sgbr_guide topic historic_spelling) before concluding the collection lacks it.',
+  ];
+}
+
 // What a same-dimension clash ruins, and what survives it, per aggregating tool.
 // Both live here because this module is the single owner of warning text. The
 // `trusted` half is not padding: the two tools have different trustworthy
