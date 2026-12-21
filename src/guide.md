@@ -45,8 +45,10 @@ is cheaper and more informative than paging through search results.
   `"phrase"~N`, `term~1`, trailing `*`, `-term` to exclude. No `AND`/`OR`/`NOT`
   words, no `field:value`, no parentheses, no mid-word wildcards; restrict
   fields with the `scope` argument.
-- OR period spellings (or add `~1`) wherever recall matters, and accent variants
-  too — only title/author/subject scope folds them, and never for fold-out plates.
+- OR period spellings wherever recall matters (topic `historic_spelling` lists
+  the shifts), and accent variants too — only title/author/subject scope folds
+  them, and never for fold-out plates. A fuzzy `~1` helps only on words of seven
+  letters or more.
 - Harvest full-text passages one phrase or single term per call — multi-term
   queries rank fine but snippet almost nothing.
 - Read `availability` values and author name forms live from
@@ -172,7 +174,7 @@ The free-text `query` accepts **symbolic Lucene operators only**:
 | exact phrase | `"Stadtplan Basel"` | — |
 | phrase, words between | `"Stadtplan Basel"~6` (finds "Stadtplan von Basel") | `Stadtplan Basel ~6` (unquoted: 0) |
 | word stem | `Karte*` (Karte, Karten, Kartenwerk) — trailing `*` only | `Bur*hardt`, `Ni?laus` |
-| spelling variants | `Arzney~1` (fuzzy), or OR the spellings | bare `Arzney~` (edit distance 2 — looser still) |
+| spelling variants | OR the spellings (`Thal\|Tal`); `Gefängnis~1` only for words of 7+ letters | `Brot~1` on a short word (other words, misses *Brod*); bare `Arzney~` (edit distance 2 — looser still) |
 | grouping | not possible — one clause group per call | `(Cholera \| Karte)` |
 | one field only | the `scope` argument | `title:Basel` (0 — or a wrong handful) |
 
@@ -207,15 +209,15 @@ The free-text `query` accepts **symbolic Lucene operators only**:
   hundreds), and in full text return an unrelated set — the term is split at
   the wildcard and both fragments searched as words (`Ni?laus` finds four times
   as many records as `Niklaus`, `Bur*hardt` fewer than `Burckhardt`). Only a
-  trailing `*` works; for internal variation use `~1` or OR the spellings.
+  trailing `*` works; for internal variation OR the spellings (or use `~1`
+  on a word of seven letters or more).
 
 ## Historic spelling
 
 Pre-1900 orthography differs from modern German, and the index does **no**
-spelling normalisation. One modern spelling systematically undercounts:
-searching a term like *Arznei* (medicine) with its period spellings OR-ed in
-(`Arzney|Arznei|Arzeney`) returns **over 60% more** records than the modern
-form alone — and that ratio worsens the further back you go.
+spelling normalisation. One modern spelling systematically undercounts, and the
+gap widens the further back you go: before 1800, `Heirat|Heirath|Heyrath` finds
+far more records than `Heirat` alone.
 
 - **Case is folded everywhere; diacritics only in the catalogue scopes.** Never
   spend a query on case (`messager boiteux` finds *Messager Boiteux*). Accents
@@ -225,11 +227,36 @@ form alone — and that ratio worsens the further back you go.
   records in any scope. So in the default scope, and wherever full text or
   foldouts matter, **OR the accent variants** (`Cholera|choléra`). `ü`→`ue` is a
   spelling variant everywhere, so OR that too.
-- Typical shifts: *th*→*t* (Thal/Tal), *ey*→*ei* (Arzney/Arznei), *C*→*K*
-  (Carte/Karte), *ck*→*k*, Latinised names (Jacobus/Jakob).
-- For any term where recall matters, OR the era spellings (`Thal|Tal`) or add
-  a fuzzy `~1`; a mid-word wildcard (`Bur*hardt`) finds nothing in the
-  catalogue scopes.
+- Typical shifts: *th*→*t* (Thal/Tal, Heirath/Heirat), *ey*→*ei* (Arzney/Arznei),
+  *C*→*K* (Carte/Karte), *ck*→*k*, *-niß*/*-nuß*→*-nis* (Gefängniß/Gefängnis),
+  *eu*→*ei* (Heurath/Heirat), an inserted *e* (Arzeney/Arznei), *ß*→*ss*
+  (Maße/Masse), Latinised names (Jacobus/Jakob).
+- Spellings of the same word can be OR-ed freely. A different word of the period
+  (*Blattern* for *Pocken*, *Ehe* for *Heirat*) or a shift that can make another
+  word (*eu*, *ä*→*e*, *s*→*ss*: Feier/Feuer) needs a look at its hits first.
+- To check what a form adds, count `Form -Term` with the exact term, never
+  `Term*`: a stem exclusion removes every form that begins with the term
+  (`Heirath -Heirat*` finds nothing). Then run `sgbr_facet_values` with
+  `facet: "language"` over the same query: a form whose added records are mostly
+  not German is a foreign word (`tuer` is French).
+- A form with only a handful of records is not necessarily a typo. Dialect and
+  early forms are rare (*Hüroot*, Swiss German for Heirat), and their few hits
+  are quick to read.
+- Quote a hyphenated or two-word form as a phrase (`"Weh Mutter"`): the search
+  splits words at hyphens, so a bare `Weh-Mutter` matches *Weh* and *Mutter*
+  anywhere.
+- A `language` filter on `Deutsch` alone drops records catalogued
+  `Schweizerdeutsch`. For German material, filter on both.
+- For any term where recall matters, OR the era spellings (`Thal|Tal`). A fuzzy
+  `~1` helps only for words of seven letters or more (`Gefängnis~1` finds
+  *Gefängniß* and *Gefängniss*). There it catches forms one letter away,
+  inflections included. It never reaches forms two letters away (*Gefängnuß*,
+  *Creutz*), so OR those as well. On shorter words `~1` brings in many records
+  that hold no form of the word at all (`Tier~1`, and even `Weizen~1`), and it
+  can miss the main period spelling (`Brot~1` misses most *Brod*), so OR the
+  spellings instead. A fuzzy search returns no snippets, and its count includes
+  inflections, so it does not compare with an exact count. A mid-word wildcard
+  (`Bur*hardt`) finds nothing in the catalogue scopes.
 - The same goes for **French and Latin** material (two-fifths of the
   collection is not German): try the Latin title of a work when the vernacular
   one comes up empty.

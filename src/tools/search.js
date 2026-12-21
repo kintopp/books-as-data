@@ -29,7 +29,7 @@ const inputSchema = z.object({
     'errors on misuse. This server refuses a query wrapped in parentheses (read as empty → whole ' +
     'corpus); everything else is forwarded as written, including forms that silently mis-search: ' +
     'parentheses elsewhere are stripped, mid-word ?/* wildcards return 0 in title/author/subject ' +
-    'scope and an unrelated set in full text (use term~1 or OR the spellings), ' +
+    'scope and an unrelated set in full text (OR the spellings; term~1 only on words of 7+ letters), ' +
     'and the words AND/OR/NOT and field:value are literal text (warned). Empty query matches everything.'
   ),
   scope: z.enum(SCOPE_NAMES).default('all')
