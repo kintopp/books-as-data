@@ -533,6 +533,70 @@ test('exhausted local timeouts surface a service-specific timeout error, not a b
   assert.equal(fetches, MAX_RETRIES + 1, 'timeouts are still transient: all attempts run before the terminal mapping');
 });
 
+// ── Per-call timeout and retry options.
+function silentFetch(counter) {
+  globalThis.fetch = (_url, { signal }) => {
+    counter.n++;
+    return new Promise((_resolve, reject) => {
+      signal.addEventListener('abort', () => {
+        const e = new Error('This operation was aborted'); e.name = 'AbortError'; reject(e);
+      }, { once: true });
+    });
+  };
+}
+async function settleTimeouts(t, rounds) {
+  for (let i = 0; i < rounds; i++) {
+    await drainMicrotasks();
+    t.mock.timers.runAll();
+  }
+  await drainMicrotasks();
+}
+
+test('fetchWithRetry honours a per-call timeoutMs and maxRetries', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const calls = { n: 0 };
+  silentFetch(calls);
+  const rejection = assert.rejects(
+    fetchWithRetry(GRAPHQL_ENDPOINT, {
+      service: 'Test', makeError: makeTestError, onOk: async () => 'body', timeoutMs: 50, maxRetries: 1,
+    }),
+    (e) => e.name === 'TestError' && /timed out after 0\.05s/.test(e.message) && /2 of 2 attempts/.test(e.message),
+  );
+  await settleTimeouts(t, 8);
+  await rejection;
+  assert.equal(calls.n, 2, 'maxRetries: 1 means exactly two attempts');
+});
+
+test('the timeout message points at SGBR_TIMEOUT_MS only when the caller did not set timeoutMs', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const run = async (extra) => {
+    silentFetch({ n: 0 });
+    const p = fetchWithRetry(GRAPHQL_ENDPOINT, {
+      service: 'Test', makeError: makeTestError, onOk: async () => 'body', maxRetries: 0, ...extra,
+    }).then(() => '', (e) => e.message);
+    await settleTimeouts(t, 4);
+    return p;
+  };
+  assert.match(await run({}), /SGBR_TIMEOUT_MS/);
+  assert.doesNotMatch(await run({ timeoutMs: 50 }), /SGBR_TIMEOUT_MS/);
+});
+
+test('graphqlRequest passes timeoutMs and maxRetries through, cached or not', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  for (const cache of [false, true]) {
+    clearGraphqlCache();
+    const calls = { n: 0 };
+    silentFetch(calls);
+    const rejection = assert.rejects(
+      graphqlRequest('q', { cache }, { cache, timeoutMs: 50, maxRetries: 0 }),
+      (e) => /timed out after 0\.05s/.test(e.message),
+    );
+    await settleTimeouts(t, 4);
+    await rejection;
+    assert.equal(calls.n, 1, `cache: ${cache}: maxRetries 0 means one attempt`);
+  }
+});
+
 // ── fetchImage (image client) ────────────────────────────────────────────────────
 // The image client shares the retry loop + cache but was untested. Unique URLs per
 // test sidestep the module-level cache (no exported clear), mirroring the full-text

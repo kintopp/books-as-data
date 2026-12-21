@@ -7,7 +7,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { getEventListeners } from 'node:events';
-import { abortableSleep, mapPool } from '../src/lib/async.js';
+import { abortableSleep, mapPool, createLimiter } from '../src/lib/async.js';
 
 test('a completed sleep leaves no abort listener on the signal', async () => {
   const ac = new AbortController();
@@ -58,4 +58,51 @@ test('mapPool stops launching after a rejection', async () => {
     if (n === 2) throw new Error('boom');
   }), /boom/);
   assert.deepEqual(seen, [1, 2]);
+});
+
+test('createLimiter runs at most `limit` tasks at once and serves waiters first in, first out', async () => {
+  const run = createLimiter(2);
+  let active = 0;
+  let peak = 0;
+  const started = [];
+  const gates = [];
+  const task = (i) => run(async () => {
+    started.push(i);
+    active++; peak = Math.max(peak, active);
+    await new Promise((r) => gates.push(r));
+    active--;
+  });
+  const all = [0, 1, 2, 3, 4, 5].map(task);
+  await new Promise((r) => setImmediate(r));
+  assert.deepEqual(started, [0, 1]);
+  for (let done = 0; done < 6; done++) {
+    while (!gates[done]) await new Promise((r) => setImmediate(r));
+    gates[done]();
+    await new Promise((r) => setImmediate(r));
+  }
+  await Promise.all(all);
+  assert.deepEqual(started, [0, 1, 2, 3, 4, 5]);
+  assert.equal(peak, 2);
+});
+
+test('a queued waiter whose signal aborts rejects without running its task', async () => {
+  const run = createLimiter(1);
+  let release;
+  const first = run(() => new Promise((r) => { release = r; }));
+  const ac = new AbortController();
+  let ran = false;
+  const queued = run(() => { ran = true; }, ac.signal);
+  ac.abort();
+  await assert.rejects(queued, { name: 'AbortError' });
+  release();
+  await first;
+  await run(() => {});
+  assert.equal(ran, false);
+  assert.equal(getEventListeners(ac.signal, 'abort').length, 0);
+});
+
+test('a rejecting task frees its slot', async () => {
+  const run = createLimiter(1);
+  await assert.rejects(run(async () => { throw new Error('boom'); }), /boom/);
+  assert.equal(await run(async () => 'ok'), 'ok');
 });
