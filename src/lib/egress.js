@@ -23,14 +23,14 @@ const isOutsideOrigin = (origin) => OUTSIDE_ORIGINS.some((e) => e.origin === ori
 
 // The reason a request to `url` is refused, or null when it is allowed. `from` is the
 // URL that redirected to it: an outside service may redirect only within its own origin.
-export function egressRefusal(url, from, { isLibrary = isLibraryOrigin, isOutside = isOutsideOrigin } = {}) {
+export function egressRefusal(url, from, { isOutside = isOutsideOrigin } = {}) {
   const origin = originOf(url);
   if (!origin || origin === 'null') return `a request to ${String(url).slice(0, 80)} is not an allowed URL`;
   if (from) {
     const fromOrigin = originOf(from);
     if (isOutside(fromOrigin) && origin !== fromOrigin) return `${fromOrigin} redirected to another host, ${origin}`;
   }
-  if (isLibrary(origin) || isOutside(origin)) return null;
+  if (isLibraryOrigin(origin) || isOutside(origin)) return null;
   return `${origin} is not a host this server may contact`;
 }
 

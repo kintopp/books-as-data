@@ -64,7 +64,6 @@ async function fetchFollowingRedirects(url, init) {
     // No error code in the cause, so the loop does not retry it: every retry would repeat it.
     if (hops === MAX_REDIRECTS) throw new TypeError('fetch failed', { cause: new Error('redirect count exceeded') });
     const next = new URL(location, url);
-    if (!/^https?:$/.test(next.protocol)) throw new TypeError('fetch failed', { cause: new Error(`redirect to ${next.protocol}`) });
     assertEgress(next.href, url);
     const toGet = (res.status === 303 && method !== 'HEAD') || ([301, 302].includes(res.status) && method === 'POST');
     if (toGet) { method = 'GET'; body = undefined; }
