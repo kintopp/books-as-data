@@ -8,11 +8,13 @@
 import { REQUEST_TIMEOUT_MS, MAX_RETRIES, RETRY_MAX_DELAY_MS, userAgent } from '../config.js';
 import { abortableSleep, throwIfAborted } from './async.js';
 import { forwardedFor } from './caller.js';
+import { assertEgress } from './egress.js';
 
 const RETRYABLE_STATUS = new Set([429, 500, 502, 503, 504]);
 const REDIRECT_STATUS = new Set([301, 302, 303, 307, 308]);
 const MAX_REDIRECTS = 20; // fetch's own limit
 const BODY_HEADERS = /^content-(type|encoding|language|location)$/i;
+const CREDENTIAL_HEADERS = /^(authorization|proxy-authorization|cookie)$/i;
 const backoffMs = (attempt) => Math.min(1000 * 2 ** attempt, RETRY_MAX_DELAY_MS); // 1s, 2s, 4s, … capped
 
 // fetch reports a network failure — refused, DNS, a body cut mid-stream — as a
@@ -49,11 +51,10 @@ export function parseRetryAfter(res) {
   return undefined;
 }
 
-// fetch drops only Authorization on a cross-origin redirect, so a hop off the library's hosts
-// would carry the caller's IP with it. A request that sends the IP follows its redirects here
-// instead, as fetch would, but with each hop's X-Forwarded-For decided by that hop's URL.
-// Authorization is not handled: a caller IP exists only in the HTTP entry, which refuses a token.
-async function fetchSendingCallerIp(url, init) {
+// Every request follows its redirects here rather than in fetch, so that each hop is
+// checked against the egress list and gets its own X-Forwarded-For. Otherwise it does
+// what fetch does: method and body per status, and no credentials on a cross-origin hop.
+async function fetchFollowingRedirects(url, init) {
   let { method = 'GET', body, headers } = init;
   for (let hops = 0; ; hops++) {
     const res = await fetch(url, { ...init, method, body, headers, redirect: 'manual' });
@@ -64,11 +65,13 @@ async function fetchSendingCallerIp(url, init) {
     if (hops === MAX_REDIRECTS) throw new TypeError('fetch failed', { cause: new Error('redirect count exceeded') });
     const next = new URL(location, url);
     if (!/^https?:$/.test(next.protocol)) throw new TypeError('fetch failed', { cause: new Error(`redirect to ${next.protocol}`) });
+    assertEgress(next.href, url);
     const toGet = (res.status === 303 && method !== 'HEAD') || ([301, 302].includes(res.status) && method === 'POST');
     if (toGet) { method = 'GET'; body = undefined; }
+    const crossOrigin = next.origin !== new URL(url).origin;
     const ip = forwardedFor(next.href);
-    headers = Object.fromEntries(Object.entries(headers)
-      .filter(([k]) => !/^x-forwarded-for$/i.test(k) && !(toGet && BODY_HEADERS.test(k))));
+    headers = Object.fromEntries(Object.entries(headers).filter(([k]) => !/^x-forwarded-for$/i.test(k)
+      && !(toGet && BODY_HEADERS.test(k)) && !(crossOrigin && CREDENTIAL_HEADERS.test(k))));
     if (ip) headers['X-Forwarded-For'] = ip;
     url = next.href;
   }
@@ -85,6 +88,7 @@ async function fetchSendingCallerIp(url, init) {
  * @param {(res: Response) => Promise<any>}  cfg.onOk  success-body extractor
  */
 export async function fetchWithRetry(url, { signal, fetchOptions = {}, service, makeError, onOk }) {
+  assertEgress(url);
   // Set here, not per client, so no client can go out unidentified — including
   // the collection client, whose no-auth policy doesn't extend to this header.
   const ip = forwardedFor(url);
@@ -105,7 +109,7 @@ export async function fetchWithRetry(url, { signal, fetchOptions = {}, service, 
     if (signal) signal.addEventListener('abort', onAbort, { once: true });
     let res;
     try {
-      res = await (ip ? fetchSendingCallerIp : fetch)(url, { ...fetchOptions, signal: controller.signal });
+      res = await fetchFollowingRedirects(url, { ...fetchOptions, signal: controller.signal });
       if (!res.ok) {
         discardBody(res); // every non-ok path below leaves the body unread
         const retryable = RETRYABLE_STATUS.has(res.status);

@@ -250,7 +250,8 @@ src/
                       notifications), guide.js (splits guide.md into
                       topics), origin.js (the HTTP entry's Origin/Host
                       checks), caller.js (the hosted caller's IP, sent as
-                      X-Forwarded-For), async.js, prune.js, applied.js
+                      X-Forwarded-For), egress.js (the hosts the server
+                      may contact), async.js, prune.js, applied.js
   tools/              search.js, get_record.js, facet_values.js,
                       facet_breakdown.js, get_fulltext.js, autocomplete.js,
                       inspect_image.js, get_page_ocr.js, locate_text.js,

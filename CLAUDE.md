@@ -568,8 +568,13 @@ Every outbound request carries `User-Agent: ub-sgbr-mcp/<version> (<entry>)`
 
 A hosted request also sends the caller's IP as `X-Forwarded-For`, at the library's request
 (`src/lib/caller.js`; details in `docs/deploy.md`). The caller is Railway's `X-Real-IP`,
-never a client's own `X-Forwarded-For`, and no log records it. Such a request follows its redirects
-itself (`fetchWithRetry`), since fetch would carry the header to another host.
+never a client's own `X-Forwarded-For`, and no log records it.
+
+**Every request and every redirect hop is checked against `src/lib/egress.js`**: the
+origins of the four configured endpoints, plus a frozen in-code list of outside services
+(empty today; no env var can add to it). `fetchWithRetry` follows redirects itself for
+this, and drops credentials on a cross-origin hop as fetch would. A hop to any other host
+is refused, not followed. Adding an outside service: see `docs/deploy.md`, "Network egress".
 
 **A wrong `SGBR_GRAPHQL_ENDPOINT` returns HTTP 200 and plausible counts over the
 wrong corpus.** The defaults are the public production proxies on

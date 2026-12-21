@@ -8,7 +8,7 @@ import { graphqlRequest, GraphQLError, clearGraphqlCache } from '../src/graphql/
 import { fetchFullText } from '../src/fulltext/client.js';
 import { fetchImage, ImageError } from '../src/image/client.js';
 import { parseRetryAfter, fetchWithRetry } from '../src/lib/http.js';
-import { MAX_RETRIES, GRAPHQL_ENDPOINT, CONTENT_SEARCH_MAX_BYTES } from '../src/config.js';
+import { MAX_RETRIES, GRAPHQL_ENDPOINT, IMAGE_ENDPOINT_BASE, CONTENT_SEARCH_MAX_BYTES } from '../src/config.js';
 import { fetchContentSearch, contentSearchUrl, ContentSearchError } from '../src/contentsearch/client.js';
 import { createServer } from 'node:http';
 import { setEnv } from './helpers.js';
@@ -272,7 +272,7 @@ async function runWithFetchErrors(t, fetchErrors, onOk = async () => 'body') {
     if (fetches++ < fetchErrors.length) throw fetchErrors[fetches - 1];
     return { ok: true };
   };
-  const p = fetchWithRetry('u', { service: 'Test', makeError: makeTestError, onOk })
+  const p = fetchWithRetry(GRAPHQL_ENDPOINT, { service: 'Test', makeError: makeTestError, onOk })
     .then((result) => ({ result }), (error) => ({ error }));
   await settleRetries(t);
   return { ...(await p), fetches };
@@ -342,7 +342,7 @@ test('fetchWithRetry retries a transient 2xx body-parse failure', async (t) => {
     if (parses === 1) { const e = new Error('bad body'); e.transient = true; throw e; } // opt-in retry
     return 'parsed';
   };
-  const p = fetchWithRetry('u', { service: 'Test', makeError: makeTestError, onOk });
+  const p = fetchWithRetry(GRAPHQL_ENDPOINT, { service: 'Test', makeError: makeTestError, onOk });
   await settleRetries(t);
   assert.equal(await p, 'parsed');
   assert.equal(fetches, 2, 'an err.transient=true from onOk re-fetches once');
@@ -352,7 +352,7 @@ test('fetchWithRetry rethrows the original error after exhausting transient retr
   t.mock.timers.enable({ apis: ['setTimeout'] });
   let fetches = 0;
   globalThis.fetch = async () => { fetches++; throw networkError('persistent network fail'); };
-  const p = fetchWithRetry('u', { service: 'Test', makeError: makeTestError, onOk: async () => 'body' });
+  const p = fetchWithRetry(GRAPHQL_ENDPOINT, { service: 'Test', makeError: makeTestError, onOk: async () => 'body' });
   // Attach the rejection handler BEFORE settling: p rejects mid-settle, and an
   // un-consumed rejection would trip the runner's unhandledRejection guard.
   const rejection = assert.rejects(p, (e) => e instanceof TypeError && /persistent network fail/.test(e.message));
@@ -369,7 +369,7 @@ test('fetchWithRetry surfaces a service error after exhausting a retryable statu
     return { ok: false, status: 503, headers: { get: (h) => (h === 'retry-after' ? '0' : null) } };
   };
   await assert.rejects(
-    () => fetchWithRetry('u', { service: 'Widget service', makeError: makeTestError, onOk: async () => 'body' }),
+    () => fetchWithRetry(GRAPHQL_ENDPOINT, { service: 'Widget service', makeError: makeTestError, onOk: async () => 'body' }),
     (e) => e.name === 'TestError' && e.status === 503 && /Widget service returned HTTP 503/.test(e.message),
   );
   assert.equal(fetches, MAX_RETRIES + 1, 'all four attempts made before giving up');
@@ -382,7 +382,7 @@ test('fetchWithRetry stops retrying when the caller aborts during backoff', asyn
   const ac = new AbortController();
   const timer = setTimeout(() => ac.abort(), 20);
   await assert.rejects(
-    () => fetchWithRetry('u', { signal: ac.signal, service: 'Test', makeError: makeTestError, onOk: async () => 'body' }),
+    () => fetchWithRetry(GRAPHQL_ENDPOINT, { signal: ac.signal, service: 'Test', makeError: makeTestError, onOk: async () => 'body' }),
     (e) => e.name === 'AbortError',
   );
   clearTimeout(timer);
@@ -403,7 +403,7 @@ test('fetchWithRetry never retries a caller abort that lands mid-fetch', async (
     });
   };
   await assert.rejects(
-    () => fetchWithRetry('u', { signal: ac.signal, service: 'Test', makeError: makeTestError, onOk: async () => 'body' }),
+    () => fetchWithRetry(GRAPHQL_ENDPOINT, { signal: ac.signal, service: 'Test', makeError: makeTestError, onOk: async () => 'body' }),
     (e) => e.name === 'AbortError',
   );
   assert.equal(fetches, 1, 'caller cancellation propagates immediately, never retried');
@@ -420,7 +420,7 @@ test('fetchWithRetry disposes every non-ok body, including the terminal one', as
     return res;
   };
   await assert.rejects(
-    () => fetchWithRetry('u', { service: 'Test', makeError: makeTestError, onOk: async () => 'body' }),
+    () => fetchWithRetry(GRAPHQL_ENDPOINT, { service: 'Test', makeError: makeTestError, onOk: async () => 'body' }),
     (e) => e.name === 'TestError' && e.status === 503,
   );
   assert.equal(responses.length, MAX_RETRIES + 1);
@@ -444,7 +444,7 @@ test('fetchWithRetry cancels the abandoned 2xx body when onOk throws, transient 
   // Attempt 1's extractor throws transient (the unparseable-2xx shape) without
   // touching the body; attempt 2 succeeds. The loop must dispose body 1 — the
   // extractor need not.
-  const p = fetchWithRetry('u', {
+  const p = fetchWithRetry(GRAPHQL_ENDPOINT, {
     service: 'Test',
     makeError: makeTestError,
     onOk: async () => {
@@ -462,7 +462,7 @@ test('fetchWithRetry cancels the abandoned 2xx body when onOk throws, transient 
   cancelled.length = 0;
   fetches = 0;
   await assert.rejects(
-    () => fetchWithRetry('u', {
+    () => fetchWithRetry(GRAPHQL_ENDPOINT, {
       service: 'Test',
       makeError: makeTestError,
       onOk: async () => { throw makeTestError('not an image'); },
@@ -492,7 +492,7 @@ test('a body-disposal failure never masks the service error', async () => {
     };
   };
   await assert.rejects(
-    () => fetchWithRetry('u', { service: 'Widget service', makeError: makeTestError, onOk: async () => 'body' }),
+    () => fetchWithRetry(GRAPHQL_ENDPOINT, { service: 'Widget service', makeError: makeTestError, onOk: async () => 'body' }),
     (e) => e.name === 'TestError' && e.status === 503 && /Widget service returned HTTP 503/.test(e.message),
   );
   assert.equal(fetches, MAX_RETRIES + 1, 'disposal failures neither abort the retry loop nor mask the outcome');
@@ -516,7 +516,7 @@ test('exhausted local timeouts surface a service-specific timeout error, not a b
       }, { once: true });
     });
   };
-  const p = fetchWithRetry('u', { service: 'Test', makeError: makeTestError, onOk: async () => 'body' });
+  const p = fetchWithRetry(GRAPHQL_ENDPOINT, { service: 'Test', makeError: makeTestError, onOk: async () => 'body' });
   const rejection = assert.rejects(
     p,
     (e) => e.name === 'TestError' && /timed out/i.test(e.message),
@@ -541,7 +541,7 @@ test('fetchImage returns the buffer and content-type on success', async () => {
   globalThis.fetch = async () => ({
     ok: true, headers: { get: () => 'image/png' }, arrayBuffer: async () => Uint8Array.from([1, 2, 3, 4]).buffer,
   });
-  const { buffer, mimeType } = await fetchImage('https://img.test/IMG-success-1');
+  const { buffer, mimeType } = await fetchImage(`${IMAGE_ENDPOINT_BASE}/IMG-success-1`);
   assert.ok(Buffer.isBuffer(buffer));
   assert.deepEqual([...buffer], [1, 2, 3, 4]);
   assert.equal(mimeType, 'image/png');
@@ -549,7 +549,7 @@ test('fetchImage returns the buffer and content-type on success', async () => {
 
 test('fetchImage falls back to image/jpeg when content-type is missing', async () => {
   globalThis.fetch = async () => ({ ok: true, headers: { get: () => null }, arrayBuffer: async () => new ArrayBuffer(2) });
-  const { mimeType } = await fetchImage('https://img.test/IMG-nomime-1');
+  const { mimeType } = await fetchImage(`${IMAGE_ENDPOINT_BASE}/IMG-nomime-1`);
   assert.equal(mimeType, 'image/jpeg');
 });
 
@@ -557,7 +557,7 @@ test('fetchImage maps a non-retryable status to an ImageError', async () => {
   let fetches = 0;
   globalThis.fetch = async () => { fetches++; return { ok: false, status: 404, headers: { get: () => null } }; };
   await assert.rejects(
-    () => fetchImage('https://img.test/IMG-404-1'),
+    () => fetchImage(`${IMAGE_ENDPOINT_BASE}/IMG-404-1`),
     (e) => e instanceof ImageError && e.status === 404 && /Image service returned HTTP 404/.test(e.message),
   );
   assert.equal(fetches, 1, 'a 404 is not retried');
@@ -569,7 +569,7 @@ test('fetchImage de-duplicates concurrent misses for one url', async () => {
     fetches++;
     return { ok: true, headers: { get: () => 'image/jpeg' }, arrayBuffer: async () => new ArrayBuffer(3) };
   };
-  const url = 'https://img.test/IMG-dedup-1';
+  const url = `${IMAGE_ENDPOINT_BASE}/IMG-dedup-1`;
   const [a, b] = await Promise.all([fetchImage(url), fetchImage(url)]);
   assert.equal(a.buffer.length, 3);
   assert.equal(b.buffer.length, 3);
@@ -586,7 +586,7 @@ test('fetchImage rejects a 200 non-image body and does not cache the failure', a
       arrayBuffer: async () => { throw new Error('body must not be read'); },
     };
   };
-  const url = 'https://img.test/IMG-html-1';
+  const url = `${IMAGE_ENDPOINT_BASE}/IMG-html-1`;
   await assert.rejects(
     () => fetchImage(url),
     (e) => e instanceof ImageError && /text\/html instead of an image/.test(e.message),
@@ -599,7 +599,7 @@ test('fetchImage strips content-type parameters from the reported mime type', as
   globalThis.fetch = async () => ({
     ok: true, headers: { get: () => 'image/png; charset=binary' }, arrayBuffer: async () => new ArrayBuffer(1),
   });
-  const { mimeType } = await fetchImage('https://img.test/IMG-params-1');
+  const { mimeType } = await fetchImage(`${IMAGE_ENDPOINT_BASE}/IMG-params-1`);
   assert.equal(mimeType, 'image/png');
 });
 
@@ -607,7 +607,7 @@ test('fetchImage hands each caller an independent buffer copy', async () => {
   globalThis.fetch = async () => ({
     ok: true, headers: { get: () => 'image/jpeg' }, arrayBuffer: async () => Uint8Array.from([9, 9, 9]).buffer,
   });
-  const url = 'https://img.test/IMG-copy-1';
+  const url = `${IMAGE_ENDPOINT_BASE}/IMG-copy-1`;
   const first = await fetchImage(url);
   first.buffer[0] = 0; // mutate this caller's copy
   const second = await fetchImage(url); // served from cache
@@ -698,7 +698,7 @@ test('the terminal timeout message counts the attempts that timed out, not all a
     });
   };
   const rejection = assert.rejects(
-    fetchWithRetry('u', { service: 'Test', makeError: makeTestError, onOk: async () => 'body' }),
+    fetchWithRetry(GRAPHQL_ENDPOINT, { service: 'Test', makeError: makeTestError, onOk: async () => 'body' }),
     (e) => {
       assert.doesNotMatch(e.message, /\(4 attempts\)/);
       assert.match(e.message, /1 of 4/);

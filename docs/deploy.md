@@ -31,11 +31,26 @@ The other variables in the [technical guide's configuration table](technical-gui
 
 ## Caller IP
 
-The library allowlists the server's Railway egress IPs and counts its limits per caller instead, by the `X-Forwarded-For` header the server sends. The server takes the caller from the `X-Real-IP` header that Railway's edge sets on every public request, overwriting any value the client sent. It never passes on a client's own `X-Forwarded-For`, and sends no header when `X-Real-IP` is missing or is not a single IP address. It sends the header only to the library's configured endpoints, and a redirect to any other host drops it. For claude.ai, ChatGPT and Le Chat, the caller is the platform's server, not the person using it.
+The library allowlists the server's Railway egress IPs and counts its limits per caller instead, by the `X-Forwarded-For` header the server sends. The server takes the caller from the `X-Real-IP` header that Railway's edge sets on every public request, overwriting any value the client sent. It never passes on a client's own `X-Forwarded-For`, and sends no header when `X-Real-IP` is missing or is not a single IP address. It sends the header only to the library's configured endpoints. For claude.ai, ChatGPT and Le Chat, the caller is the platform's server, not the person using it.
 
 The header goes only to the origins of the four configured library endpoints, never to another host, including one a record names, and no log line records it. A response served from the server's cache sends no request, and a fetch that two concurrent callers share carries the first caller's IP. Requests over Railway's private network (`*.railway.internal`) bypass the edge, so another service in the same project could set its own `X-Real-IP`.
 
 The Origin check lets through a missing Origin, `null`, schemes other than http(s), and loopback. Requests over 1 MiB get 413, and compressed request bodies 415. Railpack installs the Node version in `.nvmrc`.
+
+## Network egress
+
+Railway has no egress rules, so the server enforces its own list of hosts in code (`src/lib/egress.js`). It checks every request before it is sent, and every redirect hop again. Two kinds of host are allowed:
+
+- **The library's hosts:** the origins of the four configured endpoints (`SGBR_GRAPHQL_ENDPOINT`, `SGBR_FULLTEXT_ENDPOINT`, `SGBR_IMAGE_ENDPOINT`, `SGBR_OCR_ENDPOINT`). With the defaults that is only `https://books-as-data.ch`. These are the only hosts that receive the caller's IP.
+- **Outside services:** a fixed list in the code, which no environment variable can change. It is empty today.
+
+A request or redirect to any other host fails, as does a redirect from an outside service to a different origin. A redirect between two library origins drops the `Authorization` header, as fetch does.
+
+To add an outside service:
+
+1. Add an entry with its name and origin to `OUTSIDE_ORIGINS` in `src/lib/egress.js`.
+2. Add a line to the README's privacy statement that names the service and says what it receives.
+3. Add a test that calls the service through its client against the stub, and checks that it receives no `X-Forwarded-For`.
 
 ## Logs
 

@@ -2,16 +2,16 @@
 //
 // How it could fail:
 // - a request outside a hosted call (stdio, CLI) carries X-Forwarded-For
-// - the IP goes to a host other than the library's endpoints (a record-supplied URL)
+// - the IP goes to a host other than the library's endpoints
 // - a library request inside a hosted call lacks it, or a retry drops it
-// - a redirect off the library's hosts carries it (or the bearer token) along, or one within them drops it
+// - a redirect within the library's hosts drops it (a redirect off them is refused: egress.test.js)
 // - a redirect it follows breaks what fetch would do: method and body on 307 and 303, a relative
 //   Location, a redirect loop that never ends, a redirect to a scheme other than http(s)
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { fetchWithRetry } from '../src/lib/http.js';
-import { callerIpFrom, runAsCaller } from '../src/lib/caller.js';
+import { callerIpFrom, runAsCaller, forwardedFor } from '../src/lib/caller.js';
 import { GRAPHQL_ENDPOINT, OCR_ENDPOINT_BASE } from '../src/config.js';
 import { installFetchStub } from './stub-backend.js';
 
@@ -27,9 +27,9 @@ test('only library requests inside a hosted call carry the caller\'s IP', async 
     await runAsCaller('203.0.113.7', async () => {
       await get(GRAPHQL_ENDPOINT);
       await get(`${OCR_ENDPOINT_BASE}/gbooks/X_00000001.txt/item`);
-      await get('https://example.org/manifest.json');
     });
-    assert.deepEqual(stub.calls.map(forwarded), [undefined, '203.0.113.7', '203.0.113.7', undefined]);
+    assert.deepEqual(stub.calls.map(forwarded), [undefined, '203.0.113.7', '203.0.113.7']);
+    await runAsCaller('203.0.113.7', () => assert.equal(forwardedFor('https://example.org/manifest.json'), undefined));
   } finally {
     stub.restore();
   }
@@ -70,15 +70,15 @@ const post = (url, headers = {}) => fetchWithRetry(url, {
 });
 const lib = (path) => new URL(path, GRAPHQL_ENDPOINT).href;
 
-test('a redirect keeps the caller\'s IP on the library\'s hosts and drops it off them', async () => {
+test('a redirect keeps the caller\'s IP on the library\'s hosts', async () => {
   const stub = redirecting({
     [lib('/r/1')]: [302, '/r/2'],
-    [lib('/r/2')]: [307, 'https://example.org/elsewhere'],
+    [lib('/r/2')]: [307, lib('/r/3')],
   });
   try {
     await runAsCaller('203.0.113.7', () => post(lib('/r/1')));
-    assert.deepEqual(stub.calls.map((c) => c.url), [lib('/r/1'), lib('/r/2'), 'https://example.org/elsewhere']);
-    assert.deepEqual(stub.calls.map(forwarded), ['203.0.113.7', '203.0.113.7', undefined]);
+    assert.deepEqual(stub.calls.map((c) => c.url), [lib('/r/1'), lib('/r/2'), lib('/r/3')]);
+    assert.deepEqual(stub.calls.map(forwarded), ['203.0.113.7', '203.0.113.7', '203.0.113.7']);
   } finally {
     stub.restore();
   }

@@ -4,7 +4,7 @@
 
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { isIP } from 'node:net';
-import { GRAPHQL_ENDPOINT, FULLTEXT_ENDPOINT_BASE, IMAGE_ENDPOINT_BASE, OCR_ENDPOINT_BASE } from '../config.js';
+import { isLibraryOrigin } from './egress.js';
 
 const store = new AsyncLocalStorage();
 
@@ -18,15 +18,9 @@ export function callerIpFrom(headers) {
 
 export const runAsCaller = (ip, fn) => store.run(ip, fn);
 
-// A direct caller's IP is personal data: it goes only to the origins of the configured
-// endpoints, never to any other host, including one a record names.
-const LIBRARY_ORIGINS = new Set(
-  [GRAPHQL_ENDPOINT, FULLTEXT_ENDPOINT_BASE, IMAGE_ENDPOINT_BASE, OCR_ENDPOINT_BASE]
-    .map((u) => URL.parse(u)?.origin)
-    .filter(Boolean),
-);
-
+// A direct caller's IP is personal data: it goes only to the library's own origins,
+// never to an outside service or any other host.
 export function forwardedFor(url) {
   const ip = store.getStore();
-  return ip && LIBRARY_ORIGINS.has(URL.parse(url)?.origin) ? ip : undefined;
+  return ip && isLibraryOrigin(URL.parse(url)?.origin) ? ip : undefined;
 }
