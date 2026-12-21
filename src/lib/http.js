@@ -85,8 +85,14 @@ async function fetchFollowingRedirects(url, init) {
  * @param {string}       cfg.service         human label for error messages
  * @param {(msg: string, meta: {status?: number}) => Error} cfg.makeError
  * @param {(res: Response) => Promise<any>}  cfg.onOk  success-body extractor
+ * @param {number}      [cfg.timeoutMs]      per-attempt limit (default REQUEST_TIMEOUT_MS)
+ * @param {number}      [cfg.maxRetries]     retries after the first attempt (default MAX_RETRIES)
  */
-export async function fetchWithRetry(url, { signal, fetchOptions = {}, service, makeError, onOk }) {
+export async function fetchWithRetry(url, {
+  signal, fetchOptions = {}, service, makeError, onOk,
+  timeoutMs: timeoutOpt, maxRetries = MAX_RETRIES,
+}) {
+  const timeoutMs = timeoutOpt ?? REQUEST_TIMEOUT_MS;
   assertEgress(url);
   // Set here, not per client, so no client can go out unidentified — including
   // the collection client, whose no-auth policy doesn't extend to this header.
@@ -97,13 +103,13 @@ export async function fetchWithRetry(url, { signal, fetchOptions = {}, service, 
   };
   let lastError;
   let timeouts = 0;
-  for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
     throwIfAborted(signal); // caller cancelled during a prior backoff
     const controller = new AbortController();
     // Track whether OUR timer fired: a local timeout and a caller cancel both
     // surface as AbortError, but only the former should ever be relabelled.
     let timedOut = false;
-    const timer = setTimeout(() => { timedOut = true; controller.abort(); }, REQUEST_TIMEOUT_MS);
+    const timer = setTimeout(() => { timedOut = true; controller.abort(); }, timeoutMs);
     const onAbort = () => controller.abort();
     if (signal) signal.addEventListener('abort', onAbort, { once: true });
     let res;
@@ -122,7 +128,7 @@ export async function fetchWithRetry(url, { signal, fetchOptions = {}, service, 
             { status: res.status },
           );
         }
-        if (retryable && attempt < MAX_RETRIES) {
+        if (retryable && attempt < maxRetries) {
           lastError = makeError(`HTTP ${res.status}`, { status: res.status });
           // Honor a Retry-After under the ceiling; otherwise exponential backoff.
           await abortableSleep(retryAfter ?? backoffMs(attempt), signal);
@@ -143,7 +149,7 @@ export async function fetchWithRetry(url, { signal, fetchOptions = {}, service, 
       // opted in by setting `err.transient = true` (e.g. a 2xx whose body failed
       // to parse: likely a proxy flake).
       const transient = err.transient === true || err.name === 'AbortError' || isNetworkFailure(err);
-      if (transient && attempt < MAX_RETRIES) {
+      if (transient && attempt < maxRetries) {
         lastError = err;
         await abortableSleep(backoffMs(attempt), signal);
         continue;
@@ -154,9 +160,9 @@ export async function fetchWithRetry(url, { signal, fetchOptions = {}, service, 
       // the service nor the limit — relabel it as a typed timeout error.
       if (timedOut && err.name === 'AbortError') {
         throw makeError(
-          `${service} timed out after ${REQUEST_TIMEOUT_MS / 1000}s on its last attempt ` +
-          `(${timeouts} of ${MAX_RETRIES + 1} attempts timed out). The backend may be slow or unreachable; ` +
-          'SGBR_TIMEOUT_MS raises the per-attempt limit.',
+          `${service} timed out after ${timeoutMs / 1000}s on its last attempt ` +
+          `(${timeouts} of ${maxRetries + 1} attempts timed out). The backend may be slow or unreachable` +
+          (timeoutOpt === undefined ? '; SGBR_TIMEOUT_MS raises the per-attempt limit.' : '.'),
         );
       }
       throw err;
@@ -166,7 +172,7 @@ export async function fetchWithRetry(url, { signal, fetchOptions = {}, service, 
     }
   }
   // Unreachable by construction — the final attempt always returns or throws
-  // above (`continue` is gated on attempt < MAX_RETRIES). Kept as a guard so a
+  // above (`continue` is gated on attempt < maxRetries). Kept as a guard so a
   // future edit to the retry conditions fails loudly instead of resolving to
   // `undefined`.
   throw lastError || makeError(`${service} request failed after retries`);

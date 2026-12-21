@@ -49,6 +49,8 @@ function cacheKey(query, variables) {
 function execute(query, variables, opts) {
   return fetchWithRetry(GRAPHQL_ENDPOINT, {
     signal: opts.signal,
+    timeoutMs: opts.timeoutMs,
+    maxRetries: opts.maxRetries,
     service: 'GraphQL endpoint',
     makeError: (message, meta) => new GraphQLError(message, meta),
     fetchOptions: {
@@ -96,19 +98,21 @@ function execute(query, variables, opts) {
  * thrown error is never cached, so a transient failure won't poison later calls.
  * @param {string} query   GraphQL document
  * @param {object} variables
- * @param {{signal?: AbortSignal, cache?: boolean}} [opts]  optional external cancellation;
- *   `cache: false` bypasses the response cache, for a caller that must observe a fresh
- *   backend answer (e.g. to cross-check two reads).
+ * @param {{signal?: AbortSignal, cache?: boolean, timeoutMs?: number, maxRetries?: number}} [opts]
+ *   optional external cancellation; `cache: false` bypasses the response cache, for a
+ *   caller that must observe a fresh backend answer (e.g. to cross-check two reads);
+ *   `timeoutMs`/`maxRetries` override the per-attempt limit and retry count for this call.
  */
 export async function graphqlRequest(query, variables, opts = {}) {
   throwIfAborted(opts.signal); // cancelled callers never reach cache or network
-  if (opts.cache === false) return execute(query, variables, { signal: opts.signal });
+  const limits = { timeoutMs: opts.timeoutMs, maxRetries: opts.maxRetries };
+  if (opts.cache === false) return execute(query, variables, { signal: opts.signal, ...limits });
   const data = await cache.fetchCached(
     cacheKey(query, variables),
     // The loader runs on the cache's shared internal signal (aborted only when
     // every de-duplicated caller has aborted) — never on one caller's signal,
     // which would let one cancelled tool call fail an unrelated concurrent one.
-    (loaderSignal) => execute(query, variables, { signal: loaderSignal }),
+    (loaderSignal) => execute(query, variables, { signal: loaderSignal, ...limits }),
     { signal: opts.signal },
   );
   // Hand each caller an independent copy. The cache holds one shared object and

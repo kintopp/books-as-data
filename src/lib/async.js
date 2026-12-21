@@ -42,6 +42,37 @@ export async function mapPool(items, limit, fn) {
   return out;
 }
 
+// A FIFO concurrency limiter. `run(fn, signal)` waits for a free slot, then
+// settles with `fn()`'s result and frees the slot. A waiter aborted while still
+// queued leaves the queue and rejects without ever calling `fn`.
+export function createLimiter(limit) {
+  let active = 0;
+  const queue = [];
+  const release = () => {
+    active--;
+    const next = queue.shift();
+    if (next) { active++; next.start(); }
+  };
+  return function run(fn, signal) {
+    return new Promise((resolve, reject) => {
+      const go = () => {
+        Promise.resolve().then(fn).then(resolve, reject).finally(release);
+      };
+      if (signal?.aborted) { reject(abortError(signal)); return; }
+      if (active < limit) { active++; go(); return; }
+      const waiter = {
+        start: () => { signal?.removeEventListener('abort', waiter.onAbort); go(); },
+        onAbort: () => {
+          queue.splice(queue.indexOf(waiter), 1);
+          reject(abortError(signal));
+        },
+      };
+      signal?.addEventListener('abort', waiter.onAbort, { once: true });
+      queue.push(waiter);
+    });
+  };
+}
+
 // Sleep that settles early (rejecting with an AbortError) if `signal` fires, so
 // a cancelled request doesn't sit through the full retry backoff before giving
 // up. Resolves normally after `ms` when there is no signal or it never aborts.
