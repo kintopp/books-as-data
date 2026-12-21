@@ -204,6 +204,37 @@ export const LOCATE_UNSEARCHED_SCANS_LIST_CAP = 20;
 export const COLLECTION_CACHE_MAX = 16;
 export const COLLECTION_CACHE_TTL_MS = 5 * 60 * 1000;
 
+// sgbr_spelling_variants: thresholds are starting values that the evaluation tunes.
+export const SPELLING_COMMON_MIN_ADDED = 10;
+export const SPELLING_GERMAN_SHARE_MIN = 0.5;
+export const SPELLING_MAX_RULE_FORMS = 14;
+export const SPELLING_MAX_CANDIDATES = 30;
+export const SPELLING_DEFAULT_MAX_FORMS = 15;
+export const SPELLING_MAX_MAX_FORMS = 25;
+export const SPELLING_MAX_RARE_FORMS = 8;
+export const SPELLING_COMMON_SAMPLES = 2;
+export const SPELLING_RARE_SAMPLES = 3;
+export const SPELLING_SAMPLE_MAX_CHARS = 120;
+export const SPELLING_SAMPLE_MAX_RANK = 2500;
+export const SPELLING_RARE_PAGE_SIZE = 10;
+export const SPELLING_LANGUAGE_FACET_SIZE = 50;
+export const SPELLING_DEADLINE_MS = 10_000;
+// A batched call makes ~100 requests: fail fast per request instead of waiting out the defaults.
+export const SPELLING_REQUEST_TIMEOUT_MS = 5_000;
+export const SPELLING_MAX_RETRIES = 1;
+export const SPELLING_CALL_CONCURRENCY = 8;
+export const SPELLING_SHARED_CONCURRENCY = 16;
+// Counts are cached for a day: the index has no release signal, so a time limit stands in.
+export const SPELLING_COUNT_CACHE_MAX = 5000;
+export const SPELLING_COUNT_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+export const SPELLING_TERM_MIN_LEN = 2;
+export const SPELLING_TERM_MAX_LEN = 40;
+export const SPELLING_MAX_LANGUAGES = 5;
+export const SPELLING_DEFAULT_YEAR_FROM = 1700;
+export const SPELLING_DEFAULT_YEAR_TO = 1900;
+export const SPELLING_SCOPES = Object.freeze(['all', 'fulltext', 'title', 'subject']);
+export const SPELLING_GERMAN_RE = /deutsch/i;
+
 // Public front-end (SvelteKit) base URL, used to build shareable viewer
 // deep-links: `${base}/en/detail/{id}` (append `?page={n}` to open a scanned
 // page). The front end sits behind basic auth, so a generated link opens for an

@@ -1,0 +1,59 @@
+// The golden table is the spec for the spelling rules: never regenerate it from the code.
+
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { ruleForms } from '../src/lib/spelling_rules.js';
+
+// [term, [form, rule ids joined by "+"]…]
+const GOLDEN = [
+  ['Heirat', [['Heirath', 't_th'], ['Heyrat', 'ei_ey'], ['Heurat', 'ei_eu'], ['Heyrath', 't_th+ei_ey'], ['Heurath', 't_th+ei_eu']]],
+  ['Gefängnis', [['Gefängniß', 'nis_nisz'], ['Gefängnuß', 'nis_nusz'], ['Gefengnis', 'ae_e'], ['Gefängniss', 's_ss'],
+    ['Gefengniß', 'nis_nisz+ae_e'], ['Gefengnuß', 'nis_nusz+ae_e'], ['Gefengniss', 'ae_e+s_ss']]],
+  ['Pocken', []],
+  ['Lawine', []],
+  ['Kartoffel', [['Cartoffel', 'k_c']]],
+  ['Mais', [['Mays', 'ai_ay'], ['Maiss', 's_ss'], ['Mayss', 'ai_ay+s_ss']]],
+  ['Steuer', []],
+  ['Hebamme', []],
+  ['Dampfmaschine', []],
+  ['Arznei', [['Arzney', 'ei_ey'], ['Artznei', 'z_tz'], ['Arzenei', 'insert_e'], ['Arzneu', 'ei_eu'], ['Artzney', 'ei_ey+z_tz'],
+    ['Arzeney', 'ei_ey+insert_e'], ['Artzenei', 'z_tz+insert_e'], ['Artzneu', 'z_tz+ei_eu'], ['Arzeneu', 'insert_e+ei_eu']]],
+  ['Feier', [['Feyer', 'ei_ey'], ['Feuer', 'ei_eu']]],
+  ['Ähre', [['Ehre', 'ae_e']]],
+  ['Tür', [['Thür', 't_th'], ['Tuer', 'uuml_ue'], ['Thuer', 't_th+uuml_ue']]],
+  ['Masse', [['Maße', 'ss_sz']]],
+  ['Haken', [['Hacken', 'k_ck']]],
+  ['Tor', [['Thor', 't_th']]],
+  ['Wehmutter', []],
+];
+
+for (const [term, expected] of GOLDEN) {
+  test(`ruleForms(${term}) gives the golden forms in order`, () => {
+    const { forms, overflow } = ruleForms(term);
+    assert.deepEqual(forms.map((f) => [f.form, f.rules.join('+')]), expected);
+    assert.deepEqual(overflow, []);
+  });
+}
+
+test('ruleForms caps at 14 forms and reports the rest as overflow, in order', () => {
+  const { forms, overflow } = ruleForms('Kreisarzneiteilmasse');
+  assert.equal(forms.length, 14);
+  assert.deepEqual([forms[0].form, forms[0].rules], ['Kreysarzneyteylmasse', ['ei_ey']]);
+  assert.deepEqual([forms[13].form, forms[13].rules], ['Creissarzneiteilmasse', ['k_c', 's_ss']]);
+  assert.deepEqual(overflow.map((f) => f.form), [
+    'Kreisartzneiteilmaße', 'Kreusartzneuteulmasse', 'Kreissartzneiteilmasse',
+    'Kreusarzneuteulmaße', 'Kreissarzneiteilmaße', 'Kreussarzneuteulmasse',
+  ]);
+});
+
+test('a lower-case term gives lower-case forms', () => {
+  assert.deepEqual(ruleForms('heirat').forms.map((f) => f.form), ['heirath', 'heyrat', 'heurat', 'heyrath', 'heurath']);
+});
+
+test('a form is "change" when any rule behind it can change the word', () => {
+  const group = (term, form) => ruleForms(term).forms.find((f) => f.form === form).group;
+  assert.equal(group('Heirat', 'Heurath'), 'change');
+  assert.equal(group('Heirat', 'Heyrath'), 'respell');
+  assert.equal(group('Mais', 'Mays'), 'respell');
+  assert.equal(group('Mais', 'Maiss'), 'change');
+});
