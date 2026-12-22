@@ -88,3 +88,10 @@ test('a form listed by several dictionaries keeps the first link; a verb beside 
   });
   assert.deepEqual(forms, [{ form: 'Heyrath', sources: ['adelung', 'idiotikon'], url: 'https://woerterbuchnetz.de/?a' }]);
 });
+
+test('a term typed in lowercase keeps the capitalised headwords', () => {
+  const { forms } = selectDictionaryForms('heirat', {
+    adelung: [], campe: [], idiotikon: [{ lemma: 'Hürat', url: null }, { lemma: 'hiraten', url: null }],
+  });
+  assert.deepEqual(forms.map((f) => f.form), ['Hürat', 'hiraten']);
+});

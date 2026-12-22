@@ -82,8 +82,9 @@ export function selectDictionaryForms(term, { idiotikon, adelung, campe }) {
   const forms = new Map([...near].sort(([, a], [, b]) => a.distance - b.distance));
   for (const { lemma, url } of idiotikon) {
     const w = headword(lemma);
-    // A different case is another part of speech: a verb beside the noun.
-    if (!w || w.toLowerCase() === termLower || startsUpper(w) !== startsUpper(term)) continue;
+    // Beside a capitalised noun, a lowercase headword is a verb. A lowercase term
+    // proves nothing: it can be a noun typed that way.
+    if (!w || w.toLowerCase() === termLower || (startsUpper(term) && !startsUpper(w))) continue;
     add(forms, w, 'idiotikon', url);
   }
   return {
