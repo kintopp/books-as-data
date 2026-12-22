@@ -36,6 +36,7 @@ import { StdioClientTransport } from '@modelcontextprotocol/client/stdio';
 import { fileURLToPath } from 'node:url';
 import { writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { SPELLING_COMMON_MIN_ADDED, SPELLING_MAX_CANDIDATES, SPELLING_MAX_MAX_FORMS } from '../src/config.js';
 
 const SERVER_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SERVER_ENTRY = path.join(SERVER_ROOT, 'src', 'index.js');
@@ -564,12 +565,19 @@ function resultNotes(verbCfg, data) {
     notes.push(`${forms} new form(s) add ${count(added)} record(s) beyond the base search`);
     notes.push(`suggested query: ${data.suggested_query} (${count(data.combined.records)} records)`);
     if (data.dictionary_words.length) notes.push(`other dictionary words, not counted: ${data.dictionary_words.join(', ')}`);
-    if (data.omitted_forms.length) {
-      notes.push(`${data.omitted_forms.length} form(s) left out by limits: ${data.omitted_forms.map((f) => f.form).join(', ')} `
-        + '— pass them back as --candidates, or raise --max');
-    }
+    const omitted = (kind, test, advice) => {
+      const names = data.omitted_forms.filter((f) => test(f.records_added)).map((f) => f.form);
+      if (names.length) notes.push(`${names.length} ${kind}form(s) left out by limits: ${names.join(', ')}${advice}`);
+    };
+    omitted('', (n) => n >= SPELLING_COMMON_MIN_ADDED, ` — raise --max, up to ${SPELLING_MAX_MAX_FORMS}`);
+    // No flag lifts the limit on rare forms.
+    omitted('rare ', (n) => n !== null && n < SPELLING_COMMON_MIN_ADDED, '');
+    omitted('', (n) => n === null, ` — not counted; pass them back as --candidates, up to ${SPELLING_MAX_CANDIDATES} per call`);
     const missed = data.sources.filter((s) => s.status === 'failed').map((s) => s.name);
     if (missed.length) notes.push(`dictionary not reached: ${missed.join(', ')}`);
+    if (data.sources.some((s) => s.status === 'skipped')) {
+      notes.push('dictionaries not consulted: they take a single word only');
+    }
     if (data.incomplete) {
       notes.push('incomplete — some counts or passages failed or ran out of time (count_failed forms are unmeasured)');
     }
