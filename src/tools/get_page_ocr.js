@@ -5,7 +5,7 @@
 // feeds directly into sgbr_inspect_image.
 
 import { z } from 'zod';
-import { fetchOcrAsset, fetchOcrPageText } from '../ocr/client.js';
+import { fetchOcrAsset, fetchOcrPageText, OcrError } from '../ocr/client.js';
 import { resolveScanTarget, attributedRecordId } from '../lib/resolve.js';
 import { ocrAssetUrl, parseHocr, buildPageOcrResponse } from '../lib/ocr.js';
 import { withTool } from '../lib/tool.js';
@@ -123,13 +123,17 @@ export function registerGetPageOcrTool(server) {
       const attributedId = attributedRecordId({ recordId, page: platePage }, page);
 
       const hocrUrl = ocrAssetUrl(scanId, page, 'hocr');
-      const html = await fetchOcrAsset(hocrUrl, { signal });
+      // A 404 is a page with no hOCR, most often one past the scan's end.
+      const html = await fetchOcrAsset(hocrUrl, { signal }).catch((err) => {
+        if (err instanceof OcrError && err.status === 404) return '';
+        throw err;
+      });
       const parsed = parseHocr(html);
 
       if (!parsed.pageWidth || !parsed.counts.words) {
         throw new ToolError(
           `No OCR layout found for scan "${scanId}" page ${page}.`,
-          'This page may be image-only (no OCR), out of range, or not yet processed. Try sgbr_inspect_image ' +
+          'This page may be image-only (no OCR), past the end of the scan, or not yet processed. Try sgbr_inspect_image ' +
           'to view the page, or sgbr_get_fulltext for flat OCR text.',
         );
       }

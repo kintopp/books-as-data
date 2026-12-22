@@ -166,6 +166,20 @@ test('get_page_ocr handler: a page without OCR layout is an isError result with 
   assert.match(res.content?.[0]?.text || '', /No OCR layout/i);
 });
 
+test('get_page_ocr handler: a page the service has no hOCR for names the scan\'s end as a cause', async () => {
+  stubOcrFetch({ 'hocr:1': hocrPage(['egal']) });
+  const res = await pageOcrHandler({ ...PAGE_OCR_ARGS, page: 9999, scan_id: freshScanId() }, { mcpReq: {} });
+  assert.equal(res.isError, true);
+  assert.match(res.content[0].text, /page 9999.*past the end of the scan/s);
+});
+
+test('get_page_ocr handler: a refused request is not reported as a missing page', async () => {
+  stubOcrFetch({ 'hocr:1': 403 });
+  const res = await pageOcrHandler({ ...PAGE_OCR_ARGS, scan_id: freshScanId() }, { mcpReq: {} });
+  assert.equal(res.isError, true);
+  assert.doesNotMatch(res.content[0].text, /No OCR layout/);
+});
+
 test('get_page_ocr handler: an aborted request surfaces as an error, never a fabricated result', async () => {
   const scanId = freshScanId();
   stubOcrFetch({ 'hocr:1': hocrPage(['egal']) });

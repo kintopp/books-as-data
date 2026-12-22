@@ -502,6 +502,13 @@ test('inspect_image: returns image bytes on the image channel plus a text captio
   assert.equal(res.structuredContent.page, 3);
 });
 
+test('inspect_image: a missing page names the scan\'s end as a cause', async () => {
+  serve({ image: { 'page:3': JPEG } });
+  const res = await inspectImage({ ...IMAGE_ARGS, scan_id: freshScanId(), page: 9999 }, { mcpReq: {} });
+  assert.equal(res.isError, true);
+  assert.match(res.content[0].text, /page 9999.*past the end of the scan/s);
+});
+
 function plateRecord(plateId) {
   return record(plateId, {
     sgbrObjectType: ['Falttafel'],
