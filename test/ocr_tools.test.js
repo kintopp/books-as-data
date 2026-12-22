@@ -133,6 +133,7 @@ test('get_page_ocr handler: a failed optional text fetch degrades to empty text 
   assert.equal(out.text, '');
   assert.equal(out.text_url, null, 'a failed text fetch must not claim a text URL');
   assert.ok(out.regions.length >= 1, 'the hOCR regions must survive the text miss');
+  assert.match(out.warnings?.[0] || '', /text is missing.*none for this page/);
 });
 
 test('get_page_ocr handler: a transient text failure also degrades, the regions still ship', async () => {
@@ -144,6 +145,23 @@ test('get_page_ocr handler: a transient text failure also degrades, the regions 
   assert.equal(out.text, '');
   assert.equal(out.text_url, null);
   assert.ok(out.regions.length >= 1);
+});
+
+test('get_page_ocr handler: a refused text request is named in both channels, not passed off as a page without text', async () => {
+  stubOcrFetch({ 'hocr:1': hocrPage(['Nur', 'Layout']), 'text:1': 403 });
+  const res = await pageOcrHandler({ ...PAGE_OCR_ARGS, scan_id: freshScanId() }, { mcpReq: {} });
+  const out = assertWireValid(pageOcrOutput, res.structuredContent);
+  assert.match(out.warnings?.[0] || '', /text is missing.*HTTP 403/);
+  assert.ok(res.content[0].text.includes(out.warnings[0]));
+});
+
+test('get_page_ocr handler: no warning when the text was fetched, is blank, or was not asked for', async () => {
+  for (const [text, args] of [['Nur Layout', {}], ['', {}], [403, { include_text: false }]]) {
+    stubOcrFetch({ 'hocr:1': hocrPage(['Nur', 'Layout']), 'text:1': text });
+    const res = await pageOcrHandler({ ...PAGE_OCR_ARGS, ...args, scan_id: freshScanId() }, { mcpReq: {} });
+    assert.notEqual(res.isError, true, res.content?.[0]?.text);
+    assert.equal(res.structuredContent.warnings, undefined);
+  }
 });
 
 test('get_page_ocr handler: a page locate_text already scanned is not downloaded again', async () => {

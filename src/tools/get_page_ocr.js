@@ -11,6 +11,7 @@ import { ocrAssetUrl, parseHocr, buildPageOcrResponse } from '../lib/ocr.js';
 import { withTool } from '../lib/tool.js';
 import { ToolError } from '../lib/errors.js';
 import { isAbort } from '../lib/async.js';
+import { withWarnings } from '../lib/warnings.js';
 import { DEFAULT_OCR_MAX_REGIONS, MAX_OCR_MAX_REGIONS, READ_ONLY_ANNOTATIONS } from '../config.js';
 import { idString } from './id-schema.js';
 
@@ -86,6 +87,7 @@ export const outputSchema = z.object({
   ocr_note: z.string(),
   text: z.string(),
   viewer_url: z.string().nullable(),
+  warnings: z.array(z.string()).optional(),
 });
 
 // The scan's last page when `page` lies past it, else null: the page exists without
@@ -157,20 +159,29 @@ export function registerGetPageOcrTool(server) {
 
       let plainText = '';
       let textUrl = null;
+      let textMiss = null;
       if (args.include_text) {
         try {
           const got = await fetchOcrPageText(scanId, page, { signal });
           if (got.exists) {
             plainText = got.text;
             textUrl = ocrAssetUrl(scanId, page, 'text');
+          } else {
+            textMiss = 'the OCR service has none for this page.';
           }
-        } catch { /* leave plainText/textUrl at their defaults on a text-fetch miss */ }
+        } catch (err) {
+          if (isAbort(err, signal)) throw err;
+          textMiss = err.message;
+        }
       }
 
-      const { structured, text } = buildPageOcrResponse({
+      const { structured, text } = withWarnings(buildPageOcrResponse({
         scanId, recordId: attributedId, page, parsed, plainText,
         level: args.level, maxRegions: args.max_regions, hocrUrl, textUrl,
-      });
+      }), textMiss && [
+        `The page's plain text is missing here, but the page is not blank: ${textMiss} ` +
+        'Read the wording from the regions (`level: "line"`).',
+      ]);
       return { content: [{ type: 'text', text }], structuredContent: structured };
     }),
   );

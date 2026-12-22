@@ -28,6 +28,7 @@ import { registerFacetBreakdownTool } from '../src/tools/facet_breakdown.js';
 import { registerLocateTextTool } from '../src/tools/locate_text.js';
 import { registerAutocompleteTool } from '../src/tools/autocomplete.js';
 import { registerInspectImageTool } from '../src/tools/inspect_image.js';
+import { registerGetPageOcrTool } from '../src/tools/get_page_ocr.js';
 import { clearGraphqlCache } from '../src/graphql/client.js';
 import { FACET_DIMENSIONS, MAX_IMAGE_LONG_EDGE } from '../src/config.js';
 import { makeRouter, installFetchStub, searchPayload, facetPayload } from './stub-backend.js';
@@ -55,6 +56,7 @@ const facetBreakdown = captureHandler(registerFacetBreakdownTool);
 const locateText = captureHandler(registerLocateTextTool);
 const autocomplete = captureHandler(registerAutocompleteTool);
 const inspectImage = captureHandler(registerInspectImageTool);
+const getPageOcr = captureHandler(registerGetPageOcrTool);
 
 // Direct invocation bypasses zod, so every scenario spells out the defaults.
 const SEARCH_ARGS = { query: '', scope: 'all', full_text_only: false, page: 1, page_size: 10 };
@@ -198,6 +200,16 @@ const SCENARIOS = [
     fixtures: { ocr: { 'text:1': 'Eine Seite ohne den gesuchten Ausdruck.' } },
     args: { ...LOCATE_ARGS, scan_id: 'UBBS-WARNPARITY', phrase: 'Gletscher' },
     expect: /not exhaustively proven/,
+  },
+  {
+    name: 'get_page_ocr: the page text is missing',
+    tool: 'sgbr_get_page_ocr', handler: getPageOcr,
+    fixtures: {
+      ocr: { 'hocr:1': '<div class="ocr_page" title="bbox 0 0 1000 1500"><span class="ocr_line" title="bbox 10 10 60 30">'
+        + '<span class="ocrx_word" title="bbox 10 10 60 30">Wort</span></span></div>' },
+    },
+    args: { scan_id: 'UBBS-WARNPAGEOCR', page: 1, level: 'word', include_text: true, max_regions: 10 },
+    expect: /plain text is missing/,
   },
 ];
 
