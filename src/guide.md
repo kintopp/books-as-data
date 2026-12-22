@@ -243,7 +243,10 @@ far more records than `Heirat` alone.
   dictionaries (the Idiotikon for Swiss German, Adelung and Campe), and counts
   only what they add. Never call it before that search, and list in `used_forms`
   only what the search held. Put a form you have not searched, or doubt, in
-  `candidates`.
+  `candidates`. A single word is sent to the two outside services that host these
+  dictionaries, the Idiotikon and the Wörterbuchnetz; the other forms are not.
+  Tell the user so before the call, without waiting for an answer, and name the
+  dictionaries when you report the result.
   Build the next search from `suggested_query`. Read the passages of each `check`
   form before adding it, and when they are unclear and the search matters, show
   them to the user and ask. Pick period words for the same thing out of

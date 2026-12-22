@@ -423,6 +423,10 @@ export function buildSpellingText(s) {
     lines.push(`Other dictionary words (not counted; pass a fitting one as a candidate): ${s.dictionary_words.join(', ')}`);
   }
   const sourcesWith = (status) => s.sources.filter((x) => x.status === status).map((x) => x.name);
+  const asked = s.sources.filter((x) => x.status !== 'skipped').map((x) => x.name);
+  if (asked.length) {
+    lines.push(`Outside dictionary services asked: ${asked.join(', ')}. Only the word "${s.term}" was sent to them.`);
+  }
   if (sourcesWith('failed').length) lines.push(`Dictionary not reached: ${sourcesWith('failed').join(', ')}.`);
   if (sourcesWith('skipped').length) lines.push('Dictionaries not consulted: they take a single word only.');
   if (s.incomplete) {
@@ -432,7 +436,8 @@ export function buildSpellingText(s) {
   lines.push(
     `For your report to the user: the search ${baseline.query} finds ${fmt(baseline.records)} records; `
     + `the suggested query finds ${fmt(combined.records)}. Added (keep): ${names(keep)}.`
-    + `${check.length ? ` To judge from their passages (check): ${names(check)}.` : ''}`,
+    + `${check.length ? ` To judge from their passages (check): ${names(check)}.` : ''}`
+    + `${asked.length ? ' Tell the user that the word was looked up in these outside dictionaries.' : ''}`,
   );
   return lines.join('\n');
 }

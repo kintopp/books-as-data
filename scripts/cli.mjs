@@ -573,6 +573,10 @@ function resultNotes(verbCfg, data) {
     // No flag lifts the limit on rare forms.
     omitted('rare ', (n) => n !== null && n < SPELLING_COMMON_MIN_ADDED, '');
     omitted('', (n) => n === null, ` — not counted; pass them back as --candidates, up to ${SPELLING_MAX_CANDIDATES} per call`);
+    const asked = data.sources.filter((s) => s.status !== 'skipped').map((s) => s.name);
+    if (asked.length) {
+      notes.push(`outside dictionary services asked: ${asked.join(', ')} (only the word "${data.term}" was sent)`);
+    }
     const missed = data.sources.filter((s) => s.status === 'failed').map((s) => s.name);
     if (missed.length) notes.push(`dictionary not reached: ${missed.join(', ')}`);
     if (data.sources.some((s) => s.status === 'skipped')) {

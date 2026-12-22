@@ -102,6 +102,7 @@ test('the CLI prints a row per form and says on stderr what the rows leave out',
     assert.match(r.stderr, /other dictionary words, not counted: Wurzel/);
     assert.match(r.stderr, /form\(s\) left out by limits: .*--candidates/);
     assert.match(r.stderr, /dictionary not reached: idiotikon/);
+    assert.match(r.stderr, /outside dictionary services asked: idiotikon, adelung, campe \(only the word "Kartoffel" was sent\)/);
   } finally { await backend.close(); }
 });
 
@@ -114,6 +115,7 @@ test('the CLI says that a two-word term skipped the dictionaries, and which limi
     ]);
     assert.equal(capped.code, 0, capped.stderr);
     assert.match(capped.stderr, /dictionaries not consulted: they take a single word only/);
+    assert.doesNotMatch(capped.stderr, /services asked/);
     assert.match(capped.stderr, /form\(s\) left out by limits: .* — not counted; pass them back as --candidates, up to 10 per call/);
     assert.match(capped.stderr, /form\(s\) left out by limits: .* — raise --max, up to 25/);
     assert.equal(uncapped.code, 0, uncapped.stderr);

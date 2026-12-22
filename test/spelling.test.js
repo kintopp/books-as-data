@@ -473,6 +473,8 @@ test('a dictionary that fails costs its forms only, and the text says so', async
   assert.equal(r.structured.incomplete, false);
   assert.equal(byForm(r.structured).Artzt.outcome, 'keep');
   assert.match(r.text, /Dictionary not reached: idiotikon\./);
+  assert.match(r.text, /Outside dictionary services asked: idiotikon, adelung, campe\. Only the word "Arzt" was sent to them\./);
+  assert.match(r.text, /Tell the user that the word was looked up in these outside dictionaries\.$/);
   stub.restore();
 
   calls = install({ totals: { 'Hertz -Herz': 80 }, dictionaries: { idiotikon: 503, adelung: 503, campe: 503 } });
@@ -497,6 +499,7 @@ test('a term that is not a single word skips the dictionaries', async () => {
   assert.equal(calls.filter(isDictionary).length, 0);
   assert.ok(structured.sources.every((s) => s.status === 'skipped'));
   assert.match(text, /Dictionaries not consulted/);
+  assert.doesNotMatch(text, /sent to them|outside dictionaries\.$/);
 });
 
 test('the eleventh form known only from a dictionary is listed uncounted', async () => {
