@@ -47,7 +47,7 @@ test('a redirect from a library host to an unlisted one is refused', async () =>
   }
 });
 
-// The outside list is empty, so these rules are tested on the pure check with a stand-in list.
+// Tested on the pure check with a stand-in list, so the rules hold for whatever is listed.
 test('an outside service may redirect only within its own origin, and never receives the caller\'s IP', async () => {
   const outside = 'https://outside.example';
   const opts = { isOutside: (o) => o === outside };

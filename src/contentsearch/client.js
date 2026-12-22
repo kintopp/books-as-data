@@ -9,7 +9,7 @@ import {
 } from '../config.js';
 import { createAsyncCache } from '../lib/cache.js';
 import { authHeaders, authFingerprint } from '../lib/auth.js';
-import { fetchWithRetry } from '../lib/http.js';
+import { fetchWithRetry, readCapped } from '../lib/http.js';
 import { parseContentSearch } from '../lib/locate.js';
 
 export class ContentSearchError extends Error {
@@ -33,25 +33,6 @@ export function contentSearchUrl(recordId, phrase) {
     GRAPHQL_ENDPOINT).href;
 }
 
-// The body as text, or null once it passes `maxBytes`.
-async function readCapped(res, maxBytes) {
-  if (!res.body) throw new ContentSearchError('Content search returned an empty body.', { status: res.status });
-  const reader = res.body.getReader();
-  const chunks = [];
-  let size = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    size += value.byteLength;
-    if (size > maxBytes) {
-      await reader.cancel();
-      return null;
-    }
-    chunks.push(value);
-  }
-  return Buffer.concat(chunks).toString('utf8');
-}
-
 /**
  * Search one record's scan(s) for a phrase (cached). Returns the hit lines as
  * [{ scanId, page, box: [x, y, w, h], text }], in the service's relevance order;
@@ -70,7 +51,8 @@ export async function fetchContentSearch(recordId, phrase, opts = {}) {
       fetchOptions: { headers: authHeaders() },
       onOk: async (res) => {
         const body = await readCapped(res, CONTENT_SEARCH_MAX_BYTES);
-        if (body == null) return null;
+        if (body === undefined) throw new ContentSearchError('Content search returned an empty body.', { status: res.status });
+        if (body === null) return null;
         try {
           return parseContentSearch(JSON.parse(body));
         } catch {

@@ -36,6 +36,26 @@ export function discardBody(res) {
   try { res.body?.cancel().catch(() => {}); } catch { /* best-effort */ }
 }
 
+// The body as text, read while streaming: null once it passes `maxBytes`, undefined
+// when the response has none.
+export async function readCapped(res, maxBytes) {
+  if (!res.body) return undefined;
+  const reader = res.body.getReader();
+  const chunks = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > maxBytes) {
+      await reader.cancel();
+      return null;
+    }
+    chunks.push(value);
+  }
+  return Buffer.concat(chunks).toString('utf8');
+}
+
 // Parse an HTTP `Retry-After` header (RFC 9110) into milliseconds, or undefined
 // when it is absent or unparseable. Accepts both wire forms: delta-seconds
 // ("120") and an HTTP-date ("Wed, 21 Oct 2025 07:28:00 GMT"); a date already in

@@ -16,7 +16,10 @@ const LIBRARY = new Set(
 // environment variable may add to it. Adding one also needs a line in the README's
 // privacy statement saying what the service receives, and a test
 // (docs/deploy.md, "Network egress").
-export const OUTSIDE_ORIGINS = Object.freeze([]);
+export const OUTSIDE_ORIGINS = Object.freeze([
+  Object.freeze({ name: 'Schweizerisches Idiotikon', origin: 'https://digital.idiotikon.ch' }),
+  Object.freeze({ name: 'Wörterbuchnetz', origin: 'https://api.woerterbuchnetz.de' }),
+]);
 
 export const isLibraryOrigin = (origin) => LIBRARY.has(origin);
 const isOutsideOrigin = (origin) => OUTSIDE_ORIGINS.some((e) => e.origin === origin);

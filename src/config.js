@@ -227,6 +227,11 @@ export const SPELLING_SHARED_CONCURRENCY = 16;
 // Counts are cached for a day: the index has no release signal, so a time limit stands in.
 export const SPELLING_COUNT_CACHE_MAX = 5000;
 export const SPELLING_COUNT_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+// The outside dictionaries: optional extras, so one short attempt each.
+export const SPELLING_SOURCE_TIMEOUT_MS = 2_000;
+export const SPELLING_SOURCE_MAX_BYTES = 2 * 1024 * 1024;
+export const SPELLING_SOURCE_CACHE_MAX = 300;
+export const SPELLING_SOURCE_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 export const SPELLING_TERM_MIN_LEN = 2;
 export const SPELLING_TERM_MAX_LEN = 40;
 export const SPELLING_MAX_LANGUAGES = 5;
