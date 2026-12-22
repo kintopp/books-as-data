@@ -225,6 +225,14 @@ test('rule forms past the cap are listed uncounted and never requested', async (
   assert.ok(!queriesOf(calls).some((q) => q?.startsWith('Kreisartzneiteilmaße')));
 });
 
+test('a rule form past the cap that a used stem covers is not listed as uncounted', async () => {
+  install({ totals: { 'Kaiserzeit|Caise*': 500 } });
+  const { structured } = await run({ term: 'Kaiserzeit', used_forms: ['Caise*'] }, 1732);
+  const left = structured.omitted_forms.map((o) => o.form);
+  assert.ok(left.includes('Kayserzeut'), 'the cap is reached');
+  assert.deepEqual(left.filter((f) => f.startsWith('Caise')), []);
+});
+
 test('a language filter narrows the counts and never the language measure or its denominator', async () => {
   const calls = install(HEIRAT);
   await run({ term: 'Heirat', language: ['Deutsch', 'Schweizerdeutsch'] }, 1709);

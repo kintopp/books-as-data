@@ -214,11 +214,9 @@ export async function runSpellingVariants(args, { signal, report = noop } = {}) 
     // A form that adds nothing is reported unless only the rules made it.
     const listedAtZero = (e) => e.origin.some((o) => o !== 'rule');
     const { forms: ruled, overflow } = ruleForms(term);
-    const uncountedRules = new Set();
     for (const rf of [...ruled, ...overflow]) {
       if (inBase(rf.form)) continue;
       const e = entryFor(rf.form);
-      if (!e.origin.length && overflow.includes(rf)) uncountedRules.add(e);
       e.origin.push('rule');
       Object.assign(e, { rules: rf.rules, group: rf.group });
     }
@@ -227,7 +225,6 @@ export async function runSpellingVariants(args, { signal, report = noop } = {}) 
       const e = entryFor(form);
       e.origin.push(...sources);
       if (url) e.links.push(url);
-      uncountedRules.delete(e);
     }
     const all = [...byLower.values()].filter((e) => !isCovered(e.form));
     const coveredForms = [...byLower.values()].filter((e) => isCovered(e.form) && listedAtZero(e)).map((e) => e.form);
@@ -236,6 +233,8 @@ export async function runSpellingVariants(args, { signal, report = noop } = {}) 
       name, status, forms: all.filter((e) => e.origin.includes(name)).length,
     }));
     const outsideOnly = all.filter((e) => !e.origin.includes('model') && !e.origin.includes('rule'));
+    const pastCap = new Set(overflow.map((rf) => rf.form.toLowerCase()));
+    const uncountedRules = all.filter((e) => !listedAtZero(e) && pastCap.has(e.form.toLowerCase()));
     const uncounted = new Set([...uncountedRules, ...outsideOnly.slice(SPELLING_MAX_OUTSIDE_FORMS)]);
     const entries = all.filter((e) => !uncounted.has(e));
     entries.forEach((e, i) => { e.idx = i; });
