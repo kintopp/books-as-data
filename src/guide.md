@@ -144,7 +144,10 @@ grid; `foldouts` before working with fold-out plates.
   libraries) shows them all as `digital.scan_ids`; the page tools refuse such a
   work's id and ask for one
   `scan_id`, while `sgbr_locate_text` accepts it but searches only the first scan
-  — pass `scan_id` to choose the volume.
+  — pass `scan_id` to choose the volume. `digital.scans` labels each one (library,
+  shelfmark, volume) and gives its own viewer link: add `?page=N` to that link, since
+  the work's own link can open another volume. `digital.external_copies` are hosted
+  elsewhere and out of reach of every tool here: name them when coverage matters.
 - **Records are not pages, and the public figures are a subset.** The tools count
   *records* (over a million: works, volumes, and single plates), never pages; the
   platform's published figures count titles, volumes and pages, and "how many

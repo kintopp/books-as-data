@@ -9,6 +9,7 @@
 import {
   LOCATE_MAX_REGIONS_PER_HIT, LOCATE_FAILED_PAGES_LIST_CAP, PER_CHANNEL_RESULT_BUDGET,
   FULLTEXT_INJECTION_BOUNDARY, OCR_SOURCE_NOTE, LOCATE_SNIPPET_NOTE, LOCATE_SNIPPET_CONTEXT_CHARS, LOCATE_UNSEARCHED_SCANS_LIST_CAP,
+  RECORD_COPIES_CAP,
 } from '../config.js';
 import { bboxToRegionPct, capRegionsByBudget, formatRegionLine, truncateText } from './ocr.js';
 import { parseGbooksImageUrl, viewerUrl } from './image.js';
@@ -331,10 +332,17 @@ export function computeVolumePageCount(outcomes, boundary) {
 export function buildLocateResponse({
   scanId, recordId, phrase, level, startPage, engine = 'page_scan', pagesScanned = null, volumePageCount = null, hits,
   truncated, truncationReason = null, siblings, failedPages: failed = [], scanIds = [],
+  copies = { scans: [], external: [] },
 }) {
   // The Collection read behind `siblings` is best-effort and need not list other
   // libraries' copies; only the record's own scan list names every scan left out.
   const unsearched = scanIds.filter((s) => s !== scanId && !siblings?.volumes.includes(s));
+  // The searched scan's label always survives the cap: it says which volume the hits are from.
+  const labelled = copies.scans.filter((s) => s.label);
+  const labels = Object.fromEntries([...labelled.filter((s) => s.scan_id === scanId), ...labelled]
+    .slice(0, RECORD_COPIES_CAP + 1).map((s) => [s.scan_id, s.label]));
+  const named = (scan) => (labels[scan] ? `${scan} (${labels[scan]})` : scan);
+  const external = copies.external.slice(0, RECORD_COPIES_CAP);
   const structured = {
     scan_id: scanId,
     id: recordId || null,
@@ -364,6 +372,8 @@ export function buildLocateResponse({
     siblings: siblings || null,
     scans_unsearched: unsearched.length,
     unsearched_scans: unsearched.slice(0, LOCATE_UNSEARCHED_SCANS_LIST_CAP),
+    scan_labels: labels,
+    external_copies: external,
   };
   // Budget the serialized structuredContent (mirrors buildPageOcrResponse):
   // fixed fields + snippets are measured first (regions emptied), then regions
@@ -394,7 +404,7 @@ export function buildLocateResponse({
   }
   const headerCount = hits.length ? `${hits.length} page(s)` : 'no pages';
   const header = [
-    `Located "${phrase}" in scan ${scanId}${recordId ? ` (record ${recordId})` : ''} by ` +
+    `Located "${phrase}" in scan ${named(scanId)}${recordId ? ` (record ${recordId})` : ''} by ` +
       `${engine === 'content_search' ? 'content search' : 'page scan'}: ${headerCount}${truncNote}.`,
     ...(structured.regions_truncated
       ? ['Some hits carry fewer/no regions (trimmed to fit the response budget) — the hits and snippets ' +
@@ -404,14 +414,20 @@ export function buildLocateResponse({
   ];
   const hitLines = hits.map((h) => `  p${h.page} (${h.match_count}×)${h.viewer_url ? ` ${h.viewer_url}` : ''}: ${h.snippet}`);
   const siblingLines = siblings
-    ? [`Multivolume work — searched volume ${siblings.searched_volume} of ${siblings.volumes.length}; ` +
-      `other volumes: ${siblings.volumes.filter((v) => v !== siblings.searched_volume).join(', ') || '(none other found)'}.`]
+    ? [`Searched only ${siblings.searched_volume}, one of ${siblings.volumes.length} scans (${MULTI_SCAN_KINDS}); ` +
+      `the others: ${siblings.volumes.filter((v) => v !== siblings.searched_volume).map(named).join(', ') || '(none other found)'}.`]
     : [];
   if (unsearched.length) {
     siblingLines.push(
       `This record lists ${scanIds.length} scans (${MULTI_SCAN_KINDS}); not searched` +
-      `${siblings ? ' and not among those volumes' : ''}: ${formatScanIds(unsearched, LOCATE_UNSEARCHED_SCANS_LIST_CAP)}. ` +
+      `${siblings ? ' and not among those scans' : ''}: ${formatScanIds(unsearched.map(named), LOCATE_UNSEARCHED_SCANS_LIST_CAP)}. ` +
       'Call again with one of them as `scan_id` to search it.',
+    );
+  }
+  if (external.length) {
+    siblingLines.push(
+      'Copies hosted elsewhere, which no tool here can search: ' +
+      `${external.map((c) => [c.label, c.url].filter(Boolean).join(' · ')).join('; ')}.`,
     );
   }
 

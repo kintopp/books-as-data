@@ -589,3 +589,65 @@ test('buildRecordResponse: the text channel lists the table of contents', () => 
   assert.match(text, /^Contents: Erster Theil · Zweyter Theil$/m);
   assert.doesNotMatch(buildRecordResponse(raw('id-none', { titleInfoMainTitle: ['Werke'] })).text, /^Contents:/m);
 });
+
+// A work with two local volumes the website lists in the other order, plus a copy elsewhere.
+const manifestEntry = (id, label) => ({ url: `https://books-as-data.ch/iiif/${id}/manifest`, metadata: { title: [{ text: label }] } });
+const multiCopyWork = () => raw('id991', {
+  titleInfoMainTitle: ['Reise'],
+  sgbrScannedDigIds: ['ZBZ-00000002', 'ZBZ-00000001'],
+  locationDigital: [
+    { link: 'https://urn.example/urn:ch:slsp:ZBZ-00000001:full:google' },
+    { link: 'https://urn.example/urn:ch:slsp:ZBZ-00000002:full:google' },
+  ],
+  mediaIiif: [{
+    extended: JSON.stringify({
+      content: [
+        manifestEntry('id991_ZBZ-00000001', 'NR 810 Theil 1'),
+        { url: 'https://www.e-rara.ch/i3f/v20/1/manifest', metadata: { title: [{ text: 'Bern MUE 1 ' }], source: [{ link: 'https://doi.org/1' }] } },
+        manifestEntry('id991_ZBZ-00000002', 'NR 811 Theil 2'),
+      ],
+    }),
+  }],
+});
+
+test('a work with several scans pairs each with its own label, link and URN', () => {
+  const { structured, text } = buildRecordResponse(multiCopyWork());
+  const { digital } = assertWireValid(recordOutput, structured);
+  assert.deepEqual(digital.scans, [
+    {
+      scan_id: 'ZBZ-00000002', label: 'NR 811 Theil 2', viewer_url: 'https://books-as-data.ch/en/detail/id991_ZBZ-00000002',
+      persistent_urn: 'https://urn.example/urn:ch:slsp:ZBZ-00000002:full:google',
+    },
+    {
+      scan_id: 'ZBZ-00000001', label: 'NR 810 Theil 1', viewer_url: 'https://books-as-data.ch/en/detail/id991_ZBZ-00000001',
+      persistent_urn: 'https://urn.example/urn:ch:slsp:ZBZ-00000001:full:google',
+    },
+  ]);
+  assert.equal('persistent_urn' in digital, false, 'one URN beside scan_id could name the other volume');
+  assert.match(text, /ZBZ-00000001 · NR 810 Theil 1 · \S+id991_ZBZ-00000001/);
+  assert.match(text, /append \?page=N to one scan's own link/);
+});
+
+test('a copy hosted elsewhere is listed as out of reach, in both channels', () => {
+  const { structured, text } = buildRecordResponse(multiCopyWork());
+  assert.deepEqual(structured.digital.external_copies, [{ label: 'Bern MUE 1', url: 'https://doi.org/1' }]);
+  assert.match(text, /cannot search or read:\n +Bern MUE 1 · https:\/\/doi\.org\/1/);
+});
+
+test('a plate does not list its parent volume as a copy elsewhere', () => {
+  const plate = raw('ZBZ-00000001_00000005', {
+    titleInfoMainTitle: ['Karte'], availableData: ['Falttafel'], sgbrScannedDigIds: ['ZBZ-00000001'],
+    mediaIiif: [{ extended: JSON.stringify({ content: [manifestEntry('id991_ZBZ-00000001', 'NR 810')] }) }],
+  });
+  assert.equal('external_copies' in buildRecordResponse(plate).structured.digital, false);
+});
+
+test('a single-scan record keeps its URN and the page hint on its own link', () => {
+  const { structured, text } = buildRecordResponse(raw('id992_ZBZ-00000009', {
+    titleInfoMainTitle: ['Band'], sgbrScannedDigIds: ['ZBZ-00000009'],
+    locationDigital: [{ link: 'https://urn.example/urn:ch:slsp:ZBZ-00000009:full:google' }],
+  }));
+  assert.ok(structured.digital.persistent_urn);
+  assert.equal('scans' in structured.digital, false);
+  assert.match(text, /\(append \?page=N to open a scanned page\)/);
+});

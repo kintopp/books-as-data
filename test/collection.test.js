@@ -20,10 +20,10 @@ import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { fetchCollectionChildren } from '../src/collection/client.js';
 import { fetchFullText } from '../src/fulltext/client.js';
-import { registerLocateTextTool } from '../src/tools/locate_text.js';
+import { registerLocateTextTool, outputSchema as locateOutput } from '../src/tools/locate_text.js';
 import { clearGraphqlCache } from '../src/graphql/client.js';
 import { GRAPHQL_ENDPOINT } from '../src/config.js';
-import { setEnv, captureHandler } from './helpers.js';
+import { setEnv, captureHandler, assertWireValid } from './helpers.js';
 import { makeRouter, installFetchStub, record } from './stub-backend.js';
 
 const realFetch = globalThis.fetch;
@@ -237,7 +237,7 @@ test('locate_text reports sibling volumes when the record\'s manifest is a Colle
   assert.notEqual(res.isError, true, res.content?.[0]?.text);
   const sib = res.structuredContent.siblings;
   assert.ok(sib, 'siblings must be populated for a Collection manifest');
-  assert.equal(sib.is_multivolume, true);
+  assert.equal('is_multivolume' in sib, false, 'the list can as well be copies of one book');
   assert.equal(sib.searched_volume, scanId, 'names which volume was actually searched');
   assert.deepEqual(sib.volumes, ['UBBS-000111', 'UBBS-000222', 'UBBS-000333']);
   // The caveat must be visible in the human channel too, per the two-channels rule.
@@ -293,7 +293,43 @@ test('locate_text names a listed copy the Collection leaves out', async () => {
   const [first, second, copy] = ['UBBS-000666', 'UBBS-000777', 'ZBZ-000888'];
   const res = await locateMultiScan('rec-multiscan-copy', [first, second, copy], [first, second]);
   assert.deepEqual(res.structuredContent.unsearched_scans, [copy]);
-  assert.match(res.content[0].text, new RegExp(`not searched and not among those volumes: ${copy}\\.`));
+  assert.match(res.content[0].text, new RegExp(`not searched and not among those scans: ${copy}\\.`));
+});
+
+test('locate_text labels the searched scan and the others, and names copies hosted elsewhere', async () => {
+  const [bern, basel] = ['UBBE-00099901', 'UBBS-00099902'];
+  const id = 'id991777';
+  const manifestUrl = freshManifestUrl();
+  const listed = (scan, label) => ({ url: `https://host/iiif/${id}_${scan}/manifest`, metadata: { title: [{ text: label }] } });
+  installFetchStub(makeRouter({
+    graphql: {
+      Get: {
+        get: record(id, {
+          sgbrScannedDigIds: [bern, basel],
+          iiifManifest: [{ link: manifestUrl }],
+          mediaIiif: [{
+            extended: JSON.stringify({
+              content: [
+                listed(basel, 'Basel UBH 2'), listed(bern, 'Bern MUE 1'),
+                { url: 'https://books.example/x', metadata: { title: [{ text: 'Externes Exemplar ' }] } },
+              ],
+            }),
+          }],
+        }),
+      },
+    },
+    manifest: { [manifestUrl]: collection(bern, basel) },
+    ocr: FOUND_ON_PAGE_1,
+  }));
+  clearGraphqlCache();
+  const res = await locateHandler({ ...LOCATE_ARGS, id }, { mcpReq: {} });
+  const out = assertWireValid(locateOutput, res.structuredContent);
+  assert.deepEqual(out.scan_labels, { [bern]: 'Bern MUE 1', [basel]: 'Basel UBH 2' });
+  assert.deepEqual(out.external_copies, [{ label: 'Externes Exemplar', url: 'https://books.example/x' }]);
+  const text = res.content[0].text;
+  assert.match(text, new RegExp(`in scan ${bern} \\(Bern MUE 1\\)[^]*the others: ${basel} \\(Basel UBH 2\\)`));
+  assert.match(text, /no tool here can search: Externes Exemplar · https:\/\/books\.example\/x/);
+  assert.doesNotMatch(text, /Multivolume work/);
 });
 
 test('locate_text omits siblings for a single-volume Manifest', async () => {
