@@ -573,7 +573,7 @@ never a client's own `X-Forwarded-For`, and no log records it.
 **Every request and every redirect hop is checked against `src/lib/egress.js`**: the
 origins of the four configured endpoints, plus a frozen in-code list of outside services
 that no env var can add to: the Schweizerisches Idiotikon and the Wörterbuchnetz, which
-receive one German word from `sgbr_spelling_variants`, and neither the caller's IP nor a token. `fetchWithRetry` follows redirects itself for
+receive one German word from `sgbr_spelling_variants`, and no token or `X-Forwarded-For`. `fetchWithRetry` follows redirects itself for
 this, and drops credentials on a cross-origin hop as fetch would. A hop to any other host
 is refused, not followed. Adding an outside service: see `docs/deploy.md`, "Network egress".
 
