@@ -4,23 +4,30 @@
 import { z } from 'zod';
 import { yearSchema } from './filter-schema.js';
 import {
-  SPELLING_TERM_MIN_LEN, SPELLING_TERM_MAX_LEN, SPELLING_MAX_CANDIDATES, SPELLING_DEFAULT_YEAR_FROM,
-  SPELLING_DEFAULT_YEAR_TO, SPELLING_MAX_LANGUAGES, SPELLING_SCOPES, SPELLING_MAX_MAX_FORMS,
+  SPELLING_TERM_MIN_LEN, SPELLING_TERM_MAX_LEN, SPELLING_MAX_CANDIDATES, SPELLING_MAX_USED_FORMS,
+  SPELLING_DEFAULT_YEAR_FROM, SPELLING_DEFAULT_YEAR_TO, SPELLING_MAX_LANGUAGES, SPELLING_SCOPES, SPELLING_MAX_MAX_FORMS,
   SPELLING_DEFAULT_MAX_FORMS, SPELLING_COMMON_MIN_ADDED,
 } from '../config.js';
 
 // The emitted JSON Schema drops the length and pattern checks under a transform,
 // so the term's description states the bounds.
-const word = z.string()
+const wordOf = (re, message) => z.string()
   .transform((s) => s.normalize('NFC').trim())
-  .pipe(z.string().min(SPELLING_TERM_MIN_LEN).max(SPELLING_TERM_MAX_LEN)
-    .regex(/^\p{L}+(?:[ '-]\p{L}+)*$/u, 'letters only; a space, hyphen or apostrophe only between two letters'));
+  .pipe(z.string().min(SPELLING_TERM_MIN_LEN).max(SPELLING_TERM_MAX_LEN).regex(re, message));
+const word = wordOf(/^\p{L}+(?:[ '-]\p{L}+)*$/u,
+  'letters only; a space, hyphen or apostrophe only between two letters');
+const usedWord = wordOf(/^(?:\p{L}+(?:[ '-]\p{L}+)*|\p{L}{2,}\*)$/u,
+  'letters only; a space, hyphen or apostrophe only between two letters, or one trailing * on a single word');
 
 export const spellingInputSchema = z.object({
   term: word.describe(`The modern German word, e.g. "Heirat" (${SPELLING_TERM_MIN_LEN}-${SPELLING_TERM_MAX_LEN} letters).`),
+  used_forms: z.array(usedWord).max(SPELLING_MAX_USED_FORMS).default([]).describe(
+    'The other spellings and words your search has already OR-ed, one per item; a trailing * is allowed. '
+    + 'They are not checked again; gains are measured beyond them.',
+  ),
   candidates: z.array(word).max(SPELLING_MAX_CANDIDATES).default([]).describe(
-    'Your own candidate spellings, period words and dialect forms included, likely or not; '
-    + 'the server adds rule-derived spellings itself.',
+    'Forms you want checked: doubtful ones, used or not, and words from `dictionary_words`. '
+    + 'The tool adds rule and dictionary forms itself.',
   ),
   year_from: yearSchema.default(SPELLING_DEFAULT_YEAR_FROM).describe('First publication year counted.'),
   year_to: yearSchema.default(SPELLING_DEFAULT_YEAR_TO).describe('Last publication year counted.'),
@@ -34,7 +41,7 @@ export const spellingInputSchema = z.object({
   ),
 }).strict();
 
-const origin = z.array(z.enum(['model', 'rule']));
+const origin = z.array(z.enum(['model', 'rule', 'idiotikon', 'adelung', 'campe']));
 
 const sample = z.object({
   id: z.string(), year: z.string().nullable(), rank: z.number().int(),
@@ -45,6 +52,7 @@ const form = z.object({
   form: z.string(),
   origin,
   rules: z.array(z.string()),
+  links: z.array(z.string()),
   records_added: z.number().int().nullable(),
   german_share: z.number().nullable(),
   flags: z.array(z.enum(['rule_can_change_word', 'not_rule_derived', 'foreign_language', 'rare', 'count_failed'])),
@@ -57,14 +65,20 @@ const form = z.object({
 export const spellingOutputSchema = z.object({
   term: z.string(),
   applied: z.object({
+    used_forms: z.array(z.string()),
     year_from: z.number().int(), year_to: z.number().int(),
     scope: z.enum(SPELLING_SCOPES), language: z.array(z.string()).nullable(),
   }),
   baseline: z.object({ query: z.string(), records: z.number().int().nullable(), german_share: z.number().nullable() }),
+  all_new: z.object({ forms: z.number().int(), records_added: z.number().int().nullable() }),
   suggested_query: z.string(),
   combined: z.object({ records: z.number().int().nullable(), gain_pct: z.number().int().nullable() }),
   forms: z.array(form),
   no_records: z.array(z.string()),
   omitted_forms: z.array(z.object({ form: z.string(), origin, records_added: z.number().int().nullable() })),
+  dictionary_words: z.array(z.string()),
+  sources: z.array(z.object({
+    name: z.enum(['idiotikon', 'adelung', 'campe']), status: z.enum(['ok', 'failed', 'skipped']), forms: z.number().int(),
+  })),
   incomplete: z.boolean(),
 });

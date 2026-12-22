@@ -7,18 +7,19 @@ import { readFileSync } from 'node:fs';
 const USAGE = `Usage: node scripts/spelling-checks.mjs <inputs.json> [--parallel N]
 
 <inputs.json> holds an array of tool inputs, e.g.
-  [{ "term": "Heirat", "candidates": ["Heyrat", "Ehe", "Hüroot"] }]
+  [{ "term": "Heirat", "used_forms": ["Heirath"], "candidates": ["Ehe", "Hüroot"] }]
 
 Writes one JSON line per entry to stdout:
-  { input, structured, text, stats: { backend_calls, ms }, bytes: { json, text } }
+  { input, structured, text, stats: { backend_calls, source_calls, ms }, bytes: { json, text } }
 (an entry that fails validation or the call gives { input, error }).
 Progress and errors go to stderr. Exit 0 when every entry succeeded, 1 otherwise, 2 on bad usage.
 
 --parallel N  run N entries at once (default 1)
 --help        this text
 
-WARNING: this sends real traffic to the configured backend (about 100 requests per
-entry). It is for manual runs only; never run it from CI or a test.
+WARNING: this sends real traffic to the configured backend (about 30 requests per
+entry, up to about 100, plus 3 to the dictionaries). It is for manual runs only;
+never run it from CI or a test.
 `;
 
 const argv = process.argv.slice(2);
@@ -72,7 +73,7 @@ await mapPool([...inputs.entries()], parallel, async ([i, input]) => {
     const { structured, text, stats } = await runSpellingVariants(parsed.data);
     const bytes = { json: Buffer.byteLength(JSON.stringify(structured)), text: Buffer.byteLength(text) };
     emit({ input, structured, text, stats, bytes });
-    process.stderr.write(`${label} done: ${stats.backend_calls} calls, ${stats.ms} ms${structured.incomplete ? ', INCOMPLETE' : ''}\n`);
+    process.stderr.write(`${label} done: ${stats.backend_calls} calls, ${stats.source_calls} to dictionaries, ${stats.ms} ms${structured.incomplete ? ', INCOMPLETE' : ''}\n`);
   } catch (err) {
     failures++;
     process.stderr.write(`${label} failed: ${err.message}\n`);

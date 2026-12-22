@@ -1,23 +1,25 @@
-// The sgbr_spelling_variants pipeline: counts what each candidate spelling adds
-// beyond the modern term, measures its German share and fetches passages for the
-// forms that need a human look. Backend traffic is bounded per call (deadline,
+// The sgbr_spelling_variants pipeline: collects further spellings from rules and
+// dictionaries, counts what each adds beyond the forms already searched, measures its
+// German share and fetches passages for the forms that need a human look. Backend traffic is bounded per call (deadline,
 // concurrency) and across calls (shared limiter, count cache).
 
 import { SEARCH_QUERY, FACET_FILTERED_QUERY } from '../graphql/operations.js';
 import { graphqlRequest } from '../graphql/client.js';
 import { buildSearchVariables, buildFacetVariables } from '../search/compiler.js';
+import { fetchDictionaryEntries } from '../dictionaries/client.js';
 import { buildSearchResponse } from './record.js';
 import { buildFacetResponse } from './facet.js';
 import { createAsyncCache } from './cache.js';
 import { createLimiter, mapPool, throwIfAborted } from './async.js';
 import { authFingerprint } from './auth.js';
 import { ruleForms } from './spelling_rules.js';
+import { selectDictionaryForms } from './headwords.js';
 import {
   SPELLING_COMMON_MIN_ADDED, SPELLING_GERMAN_SHARE_MIN, SPELLING_MAX_RARE_FORMS, SPELLING_COMMON_SAMPLES,
   SPELLING_RARE_SAMPLES, SPELLING_SAMPLE_MAX_CHARS, SPELLING_SAMPLE_MAX_RANK, SPELLING_RARE_PAGE_SIZE,
   SPELLING_LANGUAGE_FACET_SIZE, SPELLING_DEADLINE_MS, SPELLING_REQUEST_TIMEOUT_MS, SPELLING_MAX_RETRIES,
   SPELLING_CALL_CONCURRENCY, SPELLING_SHARED_CONCURRENCY, SPELLING_COUNT_CACHE_MAX, SPELLING_COUNT_CACHE_TTL_MS,
-  SPELLING_GERMAN_RE,
+  SPELLING_GERMAN_RE, SPELLING_MAX_OUTSIDE_FORMS, SPELLING_MAX_DICTIONARY_WORDS,
 } from '../config.js';
 
 const counts = createAsyncCache({ max: SPELLING_COUNT_CACHE_MAX, ttlMs: SPELLING_COUNT_CACHE_TTL_MS });
@@ -25,17 +27,42 @@ const shared = createLimiter(SPELLING_SHARED_CONCURRENCY);
 
 const noop = () => {};
 
-// A word of letters goes out bare. Anything else (the search splits words at
-// hyphens) goes out as a phrase with the hyphen as a space.
-const clause = (w) => (/^\p{L}+$/u.test(w) ? w : `"${w.replaceAll('-', ' ')}"`);
-const exclusionQuery = (form, term) => `${clause(form)} -${clause(term)}`;
+const SOURCES = ['idiotikon', 'adelung', 'campe'];
+
+const isBareWord = (w) => /^\p{L}+$/u.test(w);
+// A word of letters goes out bare, and so does a stem the caller searched with.
+// Anything else (the search splits words at hyphens) goes out as a phrase with the
+// hyphen as a space.
+const clause = (w) => (isBareWord(w.replace(/\*$/, '')) ? w : `"${w.replaceAll('-', ' ')}"`);
 const capChars = (s, max) => (s.length > max ? `${s.slice(0, max)}…` : s);
 const cmpForm = (a, b) => a.form.localeCompare(b.form, 'de');
 
 export async function runSpellingVariants(args, { signal, report = noop } = {}) {
   const started = Date.now();
-  const stats = { backend_calls: 0, ms: 0 };
+  const stats = { backend_calls: 0, source_calls: 0, ms: 0 };
   const term = args.term.normalize('NFC').trim();
+  const clean = (forms) => {
+    const byKey = new Map();
+    for (const raw of forms ?? []) {
+      const form = raw.normalize('NFC').trim();
+      if (form && !byKey.has(form.toLowerCase())) byKey.set(form.toLowerCase(), form);
+    }
+    byKey.delete(term.toLowerCase());
+    return byKey;
+  };
+  // The base is what the first search covered. A used form named as a candidate is
+  // to be checked, so it leaves the base.
+  const candidateMap = clean(args.candidates);
+  const candidates = [...candidateMap.values()];
+  const usedMap = clean(args.used_forms);
+  for (const key of candidateMap.keys()) usedMap.delete(key);
+  const used = [...usedMap.values()];
+  const base = new Set([term.toLowerCase(), ...usedMap.keys()]);
+  const baseQuery = [term, ...used].map(clause).join('|');
+  // Sorted, so that the count cache key does not depend on the caller's order.
+  const exclusions = [term, ...used.toSorted((a, b) => a.localeCompare(b, 'de'))].map((w) => ` -${clause(w)}`).join('');
+  const exclusionQuery = (form) => `${clause(form)}${exclusions}`;
+
   const { year_from: yearFrom, year_to: yearTo, scope, max_forms: maxForms } = args;
   const language = args.language?.length ? [...args.language] : null;
   const ft = scope === 'all' || scope === 'fulltext';
@@ -137,7 +164,7 @@ export async function runSpellingVariants(args, { signal, report = noop } = {}) 
 
   async function rareSamples(e) {
     const [added, plain] = await Promise.all([
-      search(exclusionQuery(e.form, term), 1, SPELLING_RARE_PAGE_SIZE),
+      search(exclusionQuery(e.form), 1, SPELLING_RARE_PAGE_SIZE),
       search(clause(e.form), 1, SPELLING_RARE_PAGE_SIZE),
     ]);
     const snippetOf = new Map(plain.map((r) => [r.id, r.snippets?.[0]]));
@@ -145,52 +172,119 @@ export async function runSpellingVariants(args, { signal, report = noop } = {}) 
       .map((r, i) => sampleOf(r, i + 1, ft ? snippetOf.get(r.id) : undefined));
   }
 
+  // A source that fails costs its forms, not the call. Apart from `guarded`, since
+  // `incomplete` speaks of corpus measurements only.
+  async function lookUp(name) {
+    try {
+      const entries = await fetchDictionaryEntries(name, term, {
+        signal: callSignal, onRequest: () => { stats.source_calls++; },
+      });
+      return { name, status: 'ok', entries };
+    } catch (err) {
+      if (signal?.aborted) throw err;
+      return { name, status: 'failed', entries: [] };
+    }
+  }
+
   try {
-    // 1. Candidates
-    const entries = [];
+    // 1a. Dictionaries. Only the term leaves for them, never the caller's other forms.
+    const lookups = isBareWord(term)
+      ? await Promise.all(SOURCES.map(lookUp))
+      : SOURCES.map((name) => ({ name, status: 'skipped', entries: [] }));
+    throwIfAborted(signal);
+    const found = selectDictionaryForms(term, Object.fromEntries(lookups.map((l) => [l.name, l.entries])));
+
+    // 1b. Candidates: the model's, then the rules', then the dictionaries'.
     const byLower = new Map();
-    const termLower = term.toLowerCase();
-    for (const raw of args.candidates ?? []) {
-      const form = raw.normalize('NFC').trim();
+    const inBase = (form) => base.has(form.toLowerCase());
+    const entryFor = (form) => {
       const lower = form.toLowerCase();
-      if (!form || lower === termLower || byLower.has(lower)) continue;
-      const entry = { form, origin: ['model'], rules: [], group: null, added: null, share: null, flags: [], samples: null };
-      byLower.set(lower, entry);
-      entries.push(entry);
+      if (!byLower.has(lower)) {
+        byLower.set(lower, { form, origin: [], rules: [], links: [], group: null, added: null, share: null, flags: [], samples: null });
+      }
+      return byLower.get(lower);
+    };
+    for (const form of candidates) {
+      if (!inBase(form)) entryFor(form).origin = ['model'];
     }
     const { forms: ruled, overflow } = ruleForms(term);
-    const omittedRule = [];
-    for (const rf of ruled) {
-      const hit = byLower.get(rf.form.toLowerCase());
-      if (hit) {
-        Object.assign(hit, { origin: ['model', 'rule'], rules: rf.rules, group: rf.group });
-      } else {
-        entries.push({ form: rf.form, origin: ['rule'], rules: rf.rules, group: rf.group, added: null, share: null, flags: [], samples: null });
-      }
+    const uncountedRules = new Set();
+    for (const rf of [...ruled, ...overflow]) {
+      if (inBase(rf.form)) continue;
+      const e = entryFor(rf.form);
+      if (!e.origin.length && overflow.includes(rf)) uncountedRules.add(e);
+      e.origin.push('rule');
+      Object.assign(e, { rules: rf.rules, group: rf.group });
     }
-    for (const rf of overflow) {
-      const hit = byLower.get(rf.form.toLowerCase());
-      if (hit) Object.assign(hit, { origin: ['model', 'rule'], rules: rf.rules, group: rf.group });
-      else omittedRule.push({ form: rf.form, origin: ['rule'], records_added: null });
+    for (const { form, sources, url } of found.forms) {
+      if (inBase(form)) continue;
+      const e = entryFor(form);
+      e.origin.push(...sources);
+      if (url) e.links.push(url);
+      uncountedRules.delete(e);
     }
+    const all = [...byLower.values()];
+    // Counted before the limits: what each dictionary offered beyond the first search.
+    const sources = lookups.map(({ name, status }) => ({
+      name, status, forms: all.filter((e) => e.origin.includes(name)).length,
+    }));
+    const outsideOnly = all.filter((e) => !e.origin.includes('model') && !e.origin.includes('rule'));
+    const uncounted = new Set([...uncountedRules, ...outsideOnly.slice(SPELLING_MAX_OUTSIDE_FORMS)]);
+    const entries = all.filter((e) => !uncounted.has(e));
     entries.forEach((e, i) => { e.idx = i; });
+    const dictionaryWords = found.words
+      .filter((w) => !inBase(w) && !byLower.has(w.toLowerCase())).slice(0, SPELLING_MAX_DICTIONARY_WORDS);
+
+    // 1c. What all new forms add together.
+    const [baseline, total] = await Promise.all([
+      guarded(() => countQuery(baseQuery)),
+      entries.length
+        ? guarded(() => countQuery([baseQuery, ...entries.map((e) => clause(e.form))].join('|')))
+        : { value: undefined },
+    ]).then((rs) => rs.map((r) => r.value ?? null));
+    throwIfAborted(signal);
+    let allAdded = null;
+    if (!entries.length) allAdded = 0;
+    else if (baseline !== null && total !== null) allAdded = total - baseline;
+
+    const result = (rest) => {
+      const structured = {
+        term,
+        applied: { used_forms: used, year_from: yearFrom, year_to: yearTo, scope, language },
+        baseline: { query: baseQuery, records: baseline, german_share: null },
+        all_new: { forms: entries.length, records_added: allAdded },
+        ...rest,
+        dictionary_words: dictionaryWords,
+        sources,
+        incomplete: failed || deadline.signal.aborted,
+      };
+      stats.ms = Date.now() - started;
+      return { structured, text: buildSpellingText(structured), stats };
+    };
+    const notCounted = [...uncounted].map((e) => ({ form: e.form, origin: e.origin, records_added: null }));
+    const listedAtZero = (e) => e.origin.some((o) => o !== 'rule');
+
+    if (allAdded === 0) {
+      report(4, 4);
+      return result({
+        suggested_query: baseQuery,
+        combined: { records: baseline, gain_pct: baseline === null ? null : 0 },
+        forms: [],
+        no_records: entries.filter(listedAtZero).map((e) => e.form),
+        omitted_forms: notCounted,
+      });
+    }
 
     // 2. Count
-    const termQuery = clause(term);
-    let baseline = null;
-    const countUnits = [
-      async () => { baseline = (await guarded(() => countQuery(termQuery))).value ?? null; },
-      ...entries.map((e) => async () => {
-        const r = await guarded(() => countQuery(exclusionQuery(e.form, term)));
-        e.added = r.ok ? r.value : null;
-      }),
-    ];
-    await mapPool(countUnits, SPELLING_CALL_CONCURRENCY, (u) => u());
+    await mapPool(entries, SPELLING_CALL_CONCURRENCY, async (e) => {
+      const r = await guarded(() => countQuery(exclusionQuery(e.form)));
+      e.added = r.ok ? r.value : null;
+    });
     throwIfAborted(signal);
     report(1, 4);
 
     // 3. Sort and limit
-    const noRecords = entries.filter((e) => e.added === 0 && e.origin.includes('model')).map((e) => e.form);
+    const noRecords = entries.filter((e) => e.added === 0 && listedAtZero(e)).map((e) => e.form);
     const common = entries.filter((e) => e.added >= SPELLING_COMMON_MIN_ADDED).sort((a, b) =>
       (b.origin.includes('rule') - a.origin.includes('rule')) || (b.added - a.added) || cmpForm(a, b));
     const rare = entries.filter((e) => e.added > 0 && e.added < SPELLING_COMMON_MIN_ADDED)
@@ -201,14 +295,14 @@ export async function runSpellingVariants(args, { signal, report = noop } = {}) 
     const keptRare = rare.slice(0, SPELLING_MAX_RARE_FORMS);
     const omitted = [...common.slice(maxForms), ...rare.slice(SPELLING_MAX_RARE_FORMS)]
       .map((e) => ({ form: e.form, origin: e.origin, records_added: e.added }));
-    omitted.push(...omittedRule);
+    omitted.push(...notCounted);
 
     // 4. Language
     let baselineShare = null;
     const langUnits = [
-      async () => { baselineShare = (await guarded(() => germanShare(termQuery, baseline))).value ?? null; },
+      async () => { baselineShare = (await guarded(() => germanShare(baseQuery, baseline))).value ?? null; },
       ...keptCommon.map((e) => async () => {
-        const r = await guarded(() => germanShare(exclusionQuery(e.form, term), e.added));
+        const r = await guarded(() => germanShare(exclusionQuery(e.form), e.added));
         e.share = r.ok ? r.value : null;
       }),
     ];
@@ -241,7 +335,7 @@ export async function runSpellingVariants(args, { signal, report = noop } = {}) 
 
     // 7. Combine
     const keep = measured.filter((e) => !e.flags.length);
-    const suggestedQuery = [term, ...keep.map((e) => e.form)].map(clause).join('|');
+    const suggestedQuery = [baseQuery, ...keep.map((e) => clause(e.form))].join('|');
     let combined = baseline;
     if (keep.length) combined = (await guarded(() => countQuery(suggestedQuery))).value ?? null;
     throwIfAborted(signal);
@@ -251,6 +345,7 @@ export async function runSpellingVariants(args, { signal, report = noop } = {}) 
       form: e.form,
       origin: e.origin,
       rules: e.rules,
+      links: e.links,
       records_added: e.added,
       german_share: e.share,
       flags: e.flags,
@@ -259,19 +354,14 @@ export async function runSpellingVariants(args, { signal, report = noop } = {}) 
     });
     const gain = combined == null || baseline == null || baseline === 0
       ? null : Math.round(((combined - baseline) / baseline) * 100);
-    const structured = {
-      term,
-      applied: { year_from: yearFrom, year_to: yearTo, scope, language },
-      baseline: { query: termQuery, records: baseline, german_share: baselineShare },
+    return result({
+      baseline: { query: baseQuery, records: baseline, german_share: baselineShare },
       suggested_query: suggestedQuery,
       combined: { records: combined, gain_pct: gain },
       forms: [...measured, ...keptRare, ...failedForms].map(outForm),
       no_records: noRecords,
       omitted_forms: omitted,
-      incomplete: failed || deadline.signal.aborted,
-    };
-    stats.ms = Date.now() - started;
-    return { structured, text: buildSpellingText(structured), stats };
+    });
   } finally {
     clearTimeout(timer);
   }
@@ -284,15 +374,23 @@ function originLabel(f) {
   return f.origin.map((o) => (o === 'rule' && f.rules.length ? `rule: ${f.rules.join('+')}` : o)).join(', ');
 }
 
+function newFormsLine({ forms, records_added: added }) {
+  if (!forms) return 'New forms tried: none; the rules and dictionaries gave no form beyond the first search.';
+  if (added === 0) return `New forms tried: ${forms}. None adds a record beyond the first search.`;
+  if (added === null) return `New forms tried: ${forms}; what they add together was not measured.`;
+  return `New forms tried: ${forms}, adding ${fmt(added)} records together.`;
+}
+
 // Compact text rendering of the structured result: a host may pass the model
 // only this channel, so every id and every null reads out in words.
 export function buildSpellingText(s) {
   const { applied, baseline, combined } = s;
   const lang = applied.language ? `, language ${applied.language.join('|')}` : '';
   const lines = [
-    `Spelling variants of "${s.term}" (${applied.year_from}–${applied.year_to}, scope ${applied.scope}${lang}): `
-    + `${fmt(baseline.records)} records for the term alone`
+    `Spelling variants of "${s.term}" beyond the first search (${baseline.query}; ${applied.year_from}–${applied.year_to}, `
+    + `scope ${applied.scope}${lang}): ${fmt(baseline.records)} records`
     + `${pct(baseline.german_share) ? `, ${pct(baseline.german_share)}` : ''}.`,
+    newFormsLine(s.all_new),
   ];
   const keep = s.forms.filter((f) => f.outcome === 'keep');
   const check = s.forms.filter((f) => f.outcome === 'check');
@@ -300,13 +398,14 @@ export function buildSpellingText(s) {
     const gain = combined.gain_pct == null ? '' : ` (${combined.gain_pct >= 0 ? '+' : ''}${combined.gain_pct}%)`;
     lines.push(`Suggested query: ${s.suggested_query} → ${fmt(combined.records)} records${gain}.`);
   } else {
-    lines.push(`Suggested query: ${s.suggested_query} (the term alone; no form qualified as keep).`);
+    const same = applied.used_forms.length ? 'the first search unchanged' : 'the term alone';
+    lines.push(`Suggested query: ${s.suggested_query} (${same}; no form qualified as keep).`);
   }
   for (const f of s.forms) {
     const added = f.records_added == null ? 'count not measured' : `+${fmt(f.records_added)} added`;
     const share = pct(f.german_share);
     const head = `${f.outcome === 'keep' ? 'keep ' : 'check'}  ${f.form}   ${added}${share ? `, ${share}` : ''}   [${originLabel(f)}]`;
-    lines.push(f.flags.length ? `${head}   flags: ${f.flags.join(', ')}` : head);
+    lines.push([head, f.flags.length && `flags: ${f.flags.join(', ')}`, ...f.links].filter(Boolean).join('   '));
     if (f.outcome === 'check') {
       if (f.samples == null) lines.push('       passages: not fetched');
       for (const x of f.samples ?? []) {
@@ -319,12 +418,18 @@ export function buildSpellingText(s) {
     const items = s.omitted_forms.map((o) => `${o.form} (${o.records_added == null ? 'not counted' : `+${fmt(o.records_added)}`}, ${o.origin.join('+')})`);
     lines.push(`Left out by limits: ${items.join(', ')}`);
   }
+  if (s.dictionary_words.length) {
+    lines.push(`Other dictionary words (not counted; pass a fitting one as a candidate): ${s.dictionary_words.join(', ')}`);
+  }
+  const sourcesWith = (status) => s.sources.filter((x) => x.status === status).map((x) => x.name);
+  if (sourcesWith('failed').length) lines.push(`Dictionary not reached: ${sourcesWith('failed').join(', ')}.`);
+  if (sourcesWith('skipped').length) lines.push('Dictionaries not consulted: they take a single word only.');
   if (s.incomplete) {
     lines.push('Incomplete: some counts or passages failed or ran out of time; forms marked count_failed were not measured.');
   }
   const names = (list) => (list.length ? list.map((f) => f.form).join(', ') : 'none');
   lines.push(
-    `For your report to the user: "${s.term}" alone finds ${fmt(baseline.records)} records; `
+    `For your report to the user: the first search finds ${fmt(baseline.records)} records; `
     + `the suggested query finds ${fmt(combined.records)}. Added (keep): ${names(keep)}.`
     + `${check.length ? ` To judge from their passages (check): ${names(check)}.` : ''}`,
   );

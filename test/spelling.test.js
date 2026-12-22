@@ -2,12 +2,13 @@
 // the exact query string, so a wrong exclusion query shows up as a zero.
 //
 // The pipeline's count cache lives for a day and is shared by every test in this
-// process, so each test uses its own year_from.
+// process, so each test uses its own year_from. Dictionary replies are cached the
+// same way, by word: a test that needs one uses a word of its own.
 
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { runSpellingVariants } from '../src/lib/spelling.js';
-import { spellingOutputSchema } from '../src/tools/spelling-schema.js';
+import { spellingInputSchema, spellingOutputSchema } from '../src/tools/spelling-schema.js';
 import { clearGraphqlCache, graphqlRequest } from '../src/graphql/client.js';
 import { SPELLING_DEADLINE_MS } from '../src/config.js';
 import { SEARCH_QUERY } from '../src/graphql/operations.js';
@@ -23,16 +24,38 @@ const rec = (id, title, date, snippets) => ({
   ...(snippets && { highlights: { 'mapping.fulltext': snippets } }),
 });
 
+const DICTIONARY_URL = /^https:\/\/(?:digital\.idiotikon\.ch\/api\/lemmalist\?query=|api\.woerterbuchnetz\.de\/open-api\/dictionaries\/(Adelung|Campe)\/fulltext\/)/;
+const isDictionary = (c) => DICTIONARY_URL.test(c.url);
+
+// `replies` maps a source to its headwords, or to an HTTP status to fail with.
+function answerDictionary(url, replies) {
+  const hit = DICTIONARY_URL.exec(url);
+  if (!hit) return undefined;
+  const source = hit[1]?.toLowerCase() ?? 'idiotikon';
+  const reply = replies[source] ?? [];
+  if (typeof reply === 'number') return { status: reply, contentType: 'text/plain', body: '' };
+  const body = source === 'idiotikon'
+    ? reply.map((w) => ({ lemmaSimple: w, url: `https://digital.idiotikon.ch/p/lem/${w}` }))
+    : { result_set: reply.map((w) => ({ lemma: w, wbnetzlink: `https://woerterbuchnetz.de/?sigle=${source}&lemma=${w}` })) };
+  return { status: 200, contentType: 'application/json', body: JSON.stringify(body) };
+}
+
+// An unlisted OR query is the count of all new forms together: larger than any
+// baseline, so that the pipeline goes on.
+const totalOf = (totals, query) => totals[query] ?? (query.includes('|') ? 1_000_000 : 0);
+
 /**
- * @param {Record<string, number>} totals   query -> totalCount (default 0)
+ * @param {Record<string, number>} totals   query -> totalCount (default 0; an OR query, a large number)
  * @param {Record<string, Array>} langs     query -> [[language, count]] (default all German)
  * @param {(vars) => object|undefined} [hits]  answers a size > 0 search
+ * @param {object} [dictionaries]  source -> headwords or a failing status (default no entries)
  */
-function install({ totals = {}, langs = {}, hits = () => undefined }) {
+function install({ totals = {}, langs = {}, hits = () => undefined, dictionaries = {} }) {
   const router = makeRouter({
     graphql: {
       Search: (vars) => {
-        const total = totals[vars.query] ?? 0;
+        const total = totalOf(totals, vars.query);
+        if (answerErrors(total)) return total;
         if (vars.size === 0) return { search: searchPayload([], { totalCount: total }) };
         const answer = hits(vars);
         if (answer?.errors) return answer;
@@ -43,10 +66,11 @@ function install({ totals = {}, langs = {}, hits = () => undefined }) {
       }),
     },
   });
-  stub = installFetchStub(router);
+  stub = installFetchStub((url, init) => answerDictionary(String(url), dictionaries) ?? router(url, init));
   return stub.calls;
 }
 
+const answerErrors = (answer) => Boolean(answer?.errors);
 const queriesOf = (calls) => calls.map((c) => c.variables?.query);
 const byForm = (structured) => Object.fromEntries(structured.forms.map((f) => [f.form, f]));
 const walkIds = (v, out = []) => {
@@ -61,7 +85,7 @@ const walkIds = (v, out = []) => {
 
 async function run(args, year, opts) {
   const result = await runSpellingVariants(
-    { candidates: [], scope: 'all', max_forms: 15, year_to: 1900, ...args, year_from: year }, opts,
+    { used_forms: [], candidates: [], scope: 'all', max_forms: 15, year_to: 1900, ...args, year_from: year }, opts,
   );
   spellingOutputSchema.parse(result.structured);
   for (const id of walkIds(result.structured)) assert.ok(result.text.includes(id), `text carries ${id}`);
@@ -170,7 +194,8 @@ test('with no keep form the baseline stands and no combined count is made', asyn
   const { structured, text } = await run({ term: 'Heirat' }, 1706);
   assert.equal(structured.suggested_query, 'Heirat');
   assert.deepEqual(structured.combined, { records: 100, gain_pct: 0 });
-  assert.ok(!queriesOf(calls).includes('Heirat|'));
+  const ored = queriesOf(calls).filter((q) => q?.includes('|'));
+  assert.equal(ored.length, 1, 'only the count of all new forms together');
   assert.match(text, /Suggested query: Heirat \(the term alone; no form qualified as keep\)\./);
   assert.match(text, /Added \(keep\): none\./);
 });
@@ -224,23 +249,27 @@ test('the German share is capped at 1 when a record carries two German values', 
 // A fetch wrapper that never answers one query but still honours an abort.
 function hangOn(query) {
   const inner = globalThis.fetch;
+  const state = { reached: false };
   globalThis.fetch = (url, init = {}) => {
     const body = init.body ? JSON.parse(init.body) : null;
     if (body?.variables?.query !== query || body.variables.size !== 0) return inner(url, init);
+    state.reached = true;
     return new Promise((_resolve, reject) => {
       init.signal.addEventListener('abort', () => {
         const e = new Error('This operation was aborted'); e.name = 'AbortError'; reject(e);
       }, { once: true });
     });
   };
+  return state;
 }
 
 test('a count that never answers fails its form at the deadline and leaves the rest measured', async (t) => {
   install(HEIRAT);
   const realFetch = stub.restore;
-  hangOn('Heyrat -Heirat');
+  const hung = hangOn('Heyrat -Heirat');
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const pending = run({ term: 'Heirat' }, 1711);
+  while (!hung.reached) await new Promise((r) => setImmediate(r));
   for (let i = 0; i < 6; i++) {
     await new Promise((r) => setImmediate(r));
     t.mock.timers.tick(SPELLING_DEADLINE_MS);
@@ -257,12 +286,12 @@ test('a count that never answers fails its form at the deadline and leaves the r
 
 test('a caller cancel rejects the whole call', async () => {
   install(HEIRAT);
-  hangOn('Heyrat -Heirat');
+  const hung = hangOn('Heyrat -Heirat');
   const ac = new AbortController();
   const pending = runSpellingVariants(
     { term: 'Heirat', candidates: [], scope: 'all', max_forms: 15, year_from: 1712, year_to: 1900 }, { signal: ac.signal },
   );
-  await new Promise((r) => setImmediate(r));
+  while (!hung.reached) await new Promise((r) => setImmediate(r));
   ac.abort();
   await assert.rejects(pending, { name: 'AbortError' });
 });
@@ -270,19 +299,21 @@ test('a caller cancel rejects the whole call', async () => {
 test('a repeat call reuses counts and language measures but fetches passages again; a new token does not share them', async () => {
   const calls = install(HEIRAT);
   const isPassage = (c) => c.variables?.size > 0;
+  const isCount = (c) => !isPassage(c) && !isDictionary(c);
   await run({ term: 'Heirat' }, 1713);
-  const first = { counts: calls.filter((c) => !isPassage(c)).length, passages: calls.filter(isPassage).length };
+  const first = { counts: calls.filter(isCount).length, passages: calls.filter(isPassage).length };
   assert.ok(first.counts > 0 && first.passages > 0);
 
   calls.length = 0;
   await run({ term: 'Heirat' }, 1713);
-  assert.equal(calls.filter((c) => !isPassage(c)).length, 0, 'counts and languages come from the cache');
+  assert.equal(calls.filter(isCount).length, 0, 'counts and languages come from the cache');
+  assert.equal(calls.filter(isDictionary).length, 0, 'so do the dictionary replies');
   assert.equal(calls.filter(isPassage).length, first.passages, 'passages are fetched again');
 
   calls.length = 0;
   const restore = setEnv('SGBR_ACCESS_TOKEN', 'token-a');
   try { await run({ term: 'Heirat' }, 1713); } finally { restore(); }
-  assert.equal(calls.filter((c) => !isPassage(c)).length, first.counts, 'another identity counts afresh');
+  assert.equal(calls.filter(isCount).length, first.counts, 'another identity counts afresh');
 });
 
 test('a passage search that fails leaves samples null and the result incomplete', async () => {
@@ -305,4 +336,179 @@ test('its requests stay out of the shared response cache', async () => {
   const vars = buildSearchVariables({ query: 'Heirat', scope: 'all', year_from: 1715, year_to: 1900, page: 1, pageSize: 0 });
   await graphqlRequest(SEARCH_QUERY, vars);
   assert.equal(calls.length, before + 1, 'the same request from another tool still reaches the backend');
+});
+
+const backendCalls = (calls) => calls.filter((c) => !isDictionary(c));
+// Every dictionary test first shows that its word was really looked up.
+const assertLookedUp = (calls) => assert.equal(calls.filter(isDictionary).length, 3, 'three dictionary requests');
+
+test('only the term leaves for the dictionaries', async () => {
+  const calls = install({ dictionaries: { adelung: ['Lauwine'] } });
+  await run({ term: 'Lawine', used_forms: ['Schneesturz'], candidates: ['Lähne'] }, 1716);
+  assertLookedUp(calls);
+  assert.deepEqual(calls.filter(isDictionary).map((c) => c.url).toSorted(), [
+    'https://api.woerterbuchnetz.de/open-api/dictionaries/Adelung/fulltext/lawine',
+    'https://api.woerterbuchnetz.de/open-api/dictionaries/Campe/fulltext/lawine',
+    'https://digital.idiotikon.ch/api/lemmalist?query=Lawine',
+  ]);
+});
+
+test('gains are measured beyond the used forms, which are never checked again', async () => {
+  const calls = install({
+    totals: { 'Heirat|Heyrath|Heirath|"Ehe Bund"': 50_000, 'Heurath -Heirat -"Ehe Bund" -Heirath -Heyrath': 900 },
+  });
+  const { structured, text } = await run({
+    term: 'Heirat', used_forms: ['Heyrath', 'Heirath', 'heirath', 'Heirat', 'Ehe-Bund'],
+  }, 1717);
+  assert.deepEqual(structured.applied.used_forms, ['Heyrath', 'Heirath', 'Ehe-Bund']);
+  assert.equal(structured.baseline.query, 'Heirat|Heyrath|Heirath|"Ehe Bund"');
+  assert.equal(structured.baseline.records, 50_000);
+  const f = byForm(structured);
+  assert.equal(f.Heurath.records_added, 900);
+  assert.ok(!queriesOf(calls).some((q) => /^(Heirath|Heyrath|"Ehe Bund") /.test(q ?? '')), 'no used form is counted again');
+  const exclusions = queriesOf(calls).filter((q) => q?.includes(' -'));
+  assert.ok(exclusions.length > 0);
+  assert.ok(exclusions.every((q) => q.endsWith(' -Heirat -"Ehe Bund" -Heirath -Heyrath')), exclusions.join('\n'));
+  assert.ok(text.startsWith('Spelling variants of "Heirat" beyond the first search (Heirat|Heyrath|Heirath|"Ehe Bund"; 1717–1900, scope all): 50,000 records'));
+});
+
+test('a used form that is also a candidate leaves the base and is checked', async () => {
+  install({ totals: { 'Heirat|Heirath': 39634, 'ehe -Heirat -Heirath': 1000 } });
+  const { structured } = await run({ term: 'Heirat', used_forms: ['Heirath', 'Ehe'], candidates: ['ehe'] }, 1718);
+  assert.deepEqual(structured.applied.used_forms, ['Heirath']);
+  assert.equal(structured.baseline.query, 'Heirat|Heirath');
+  assert.equal(byForm(structured).ehe.records_added, 1000);
+});
+
+test('a used stem goes out bare', async () => {
+  const calls = install({ totals: { 'Heirat|Heirat*': 900 } });
+  await run({ term: 'Heirat', used_forms: ['Heirat*'] }, 1719);
+  assert.ok(queriesOf(calls).includes('Heirat|Heirat*'));
+  assert.ok(queriesOf(calls).includes('Heirath -Heirat -Heirat*'));
+});
+
+test('when the new forms add nothing together, the call stops after two backend requests', async () => {
+  const all = { Kartoffel: 700 };
+  const calls = install({ totals: all, dictionaries: { adelung: ['Tartuffel', 'Wurzel'] } });
+  const router = globalThis.fetch;
+  globalThis.fetch = (url, init) => { // the OR of every new form finds what the term alone finds
+    const q = init?.body && JSON.parse(init.body).variables.query;
+    if (q?.includes('|')) all[q] = 700;
+    return router(url, init);
+  };
+  const reports = [];
+  const { structured, text, stats } = await run({ term: 'Kartoffel', candidates: ['Grundbirne'] }, 1720, {
+    report: (...a) => reports.push(a.slice(0, 2)),
+  });
+  assertLookedUp(calls);
+  assert.equal(backendCalls(calls).length, 2);
+  assert.deepEqual([stats.backend_calls, stats.source_calls], [2, 3]);
+  assert.deepEqual(structured.forms, []);
+  assert.deepEqual(structured.no_records, ['Grundbirne', 'Tartuffel'], 'rule-only forms are dropped silently');
+  assert.equal(structured.all_new.records_added, 0);
+  assert.ok(structured.all_new.forms > 2);
+  assert.equal(structured.suggested_query, 'Kartoffel');
+  assert.deepEqual(structured.combined, { records: 700, gain_pct: 0 });
+  assert.deepEqual(structured.dictionary_words, ['Wurzel']);
+  assert.equal(structured.incomplete, false);
+  assert.deepEqual(reports, [[4, 4]]);
+  assert.match(text, /New forms tried: \d+\. None adds a record beyond the first search\./);
+  assert.match(text, /Other dictionary words \(not counted; pass a fitting one as a candidate\): Wurzel/);
+});
+
+test('with no new form at all, only the first search is counted', async () => {
+  const calls = install({ totals: { Lob: 42 } });
+  const { structured, text } = await run({ term: 'Lob' }, 1721);
+  assert.deepEqual(backendCalls(calls).map((c) => c.variables.query), ['Lob']);
+  assert.deepEqual(structured.all_new, { forms: 0, records_added: 0 });
+  assert.deepEqual(structured.combined, { records: 42, gain_pct: 0 });
+  assert.match(text, /New forms tried: none/);
+});
+
+test('a dictionary that fails costs its forms only, and the text says so', async () => {
+  let calls = install({ totals: { 'Artzt -Arzt': 80 }, dictionaries: { idiotikon: 503, adelung: ['Aerzt'] } });
+  let r = await run({ term: 'Arzt' }, 1722);
+  assertLookedUp(calls);
+  assert.deepEqual(r.structured.sources, [
+    { name: 'idiotikon', status: 'failed', forms: 0 },
+    { name: 'adelung', status: 'ok', forms: 1 },
+    { name: 'campe', status: 'ok', forms: 0 },
+  ]);
+  assert.equal(r.structured.incomplete, false);
+  assert.equal(byForm(r.structured).Artzt.outcome, 'keep');
+  assert.match(r.text, /Dictionary not reached: idiotikon\./);
+  stub.restore();
+
+  calls = install({ totals: { 'Hertz -Herz': 80 }, dictionaries: { idiotikon: 503, adelung: 503, campe: 503 } });
+  r = await run({ term: 'Herz' }, 1723);
+  assertLookedUp(calls);
+  assert.ok(r.structured.sources.every((s) => s.status === 'failed'));
+  assert.equal(byForm(r.structured).Hertz.records_added, 80);
+  assert.match(r.text, /Dictionary not reached: idiotikon, adelung, campe\./);
+});
+
+test('dictionary words leave out what was searched or is being checked, and stop at 20', async () => {
+  const others = Array.from({ length: 21 }, (_, i) => `Gebirge${String.fromCharCode(97 + i)}`);
+  const calls = install({ dictionaries: { campe: ['Schneesturz', 'Schneelähne', ...others] } });
+  const { structured } = await run({ term: 'Lauine', used_forms: ['schneesturz'], candidates: ['Schneelähne'] }, 1728);
+  assertLookedUp(calls);
+  assert.deepEqual(structured.dictionary_words, others.slice(0, 20));
+});
+
+test('a term that is not a single word skips the dictionaries', async () => {
+  const calls = install({ totals: { '"Dampf Maschine"': 5 } });
+  const { structured, text } = await run({ term: 'Dampf-Maschine' }, 1724);
+  assert.equal(calls.filter(isDictionary).length, 0);
+  assert.ok(structured.sources.every((s) => s.status === 'skipped'));
+  assert.match(text, /Dictionaries not consulted/);
+});
+
+test('the eleventh form known only from a dictionary is listed uncounted', async () => {
+  const names = Array.from({ length: 11 }, (_, i) => `Wasa${'abcdefghijk'[i]}`);
+  const calls = install({ dictionaries: { idiotikon: names } });
+  const { structured } = await run({ term: 'Wasser' }, 1725);
+  assertLookedUp(calls);
+  assert.deepEqual(structured.omitted_forms, [{ form: 'Wasak', origin: ['idiotikon'], records_added: null }]);
+  assert.ok(!queriesOf(calls).some((q) => q?.includes('Wasak')), 'neither counted alone nor in the total');
+  assert.equal(structured.sources[0].forms, 11);
+});
+
+test('a dictionary neither clears a form for use nor holds a rule form back', async () => {
+  const calls = install({
+    totals: { 'Meis -Mais': 5000, 'Mays -Mais': 300 },
+    dictionaries: { idiotikon: ['Meis', 'Mays'] },
+  });
+  const { structured, text } = await run({ term: 'Mais' }, 1726);
+  assertLookedUp(calls);
+  const f = byForm(structured);
+  assert.equal(f.Meis.german_share, 1);
+  assert.deepEqual([f.Meis.outcome, f.Meis.flags, f.Meis.origin], ['check', ['not_rule_derived'], ['idiotikon']]);
+  assert.deepEqual([f.Mays.outcome, f.Mays.flags, f.Mays.origin], ['keep', [], ['rule', 'idiotikon']]);
+  assert.deepEqual(f.Mays.links, ['https://digital.idiotikon.ch/p/lem/Mays']);
+  assert.ok(text.includes(f.Meis.links[0]) && text.includes(f.Mays.links[0]));
+});
+
+test('a failed count of all new forms does not stop the call', async () => {
+  const failing = { totals: { ...HEIRAT.totals }, langs: HEIRAT.langs, hits: HEIRAT.hits };
+  install(failing);
+  const inner = globalThis.fetch;
+  globalThis.fetch = (url, init) => {
+    const q = init?.body && JSON.parse(init.body).variables.query;
+    if (q?.split('|').length > 2) failing.totals[q] = { errors: [{ message: 'boom' }] };
+    return inner(url, init);
+  };
+  const { structured } = await run({ term: 'Heirat' }, 1727);
+  assert.equal(structured.all_new.records_added, null);
+  assert.equal(structured.incomplete, true);
+  assert.equal(byForm(structured).Heirath.outcome, 'keep');
+});
+
+test('a trailing * is accepted in used_forms only, and no other operator anywhere', () => {
+  const ok = (args) => spellingInputSchema.safeParse({ term: 'Pocken', ...args }).success;
+  assert.ok(ok({ used_forms: ['Kuhpocken*', 'Weh-Mutter', 'Blattern'] }));
+  assert.ok(!ok({ candidates: ['Kuhpocken*'] }));
+  for (const bad of ['*Pocken', 'a|b', 'Pocken~1', 'Weh Mutter*', 'P*', '-Pocken', '"Pocken"']) {
+    assert.ok(!ok({ used_forms: [bad] }), `used_forms: ${bad}`);
+    assert.ok(!ok({ candidates: [bad] }), `candidates: ${bad}`);
+  }
 });
