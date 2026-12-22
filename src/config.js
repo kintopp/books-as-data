@@ -521,6 +521,9 @@ export const MAX_FACET_SIZE = 200;
 // inflating validation, cache-key/log serialization, and the request payload.
 export const MAX_FILTER_VALUES_PER_DIMENSION = 50;
 
+// A long multivolume work can list hundreds of scans; those past this many go undescribed.
+export const RECORD_COPIES_CAP = 20;
+
 // The check that filter values exist (lib/filter_check.js): one small count per value,
 // kept for a day since the vocabularies change only with a platform release. It is an
 // extra on a finished result, so it gets one short attempt.

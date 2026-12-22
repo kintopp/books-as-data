@@ -6,7 +6,7 @@
 
 import {
   DEFAULT_THUMBNAIL_WIDTH, PER_CHANNEL_RESULT_BUDGET, GRAPHQL_ENDPOINT,
-  RECORD_KEY_ALIASES, AGENT_KEYS, FULLTEXT_AVAILABILITY_RE, FOLDOUT_RE,
+  RECORD_KEY_ALIASES, RECORD_COPIES_CAP, AGENT_KEYS, FULLTEXT_AVAILABILITY_RE, FOLDOUT_RE,
 } from '../config.js';
 import { parseGbooksImageUrl, parseGbooksId, viewerLine, viewerUrl } from './image.js';
 import { prune } from './prune.js';
@@ -126,6 +126,35 @@ function ownIiifEntry(record, entries) {
   return entries.find((c) => c.url?.endsWith(own)) || null;
 }
 
+// What the website's viewer lists for a record: `scans`, one entry per scan id in
+// getScanIds order, with the website's label (library, shelfmark, volume), its own viewer
+// link and its URN; and `external`, copies hosted elsewhere, which no tool here can read.
+// The label is free text, so whether scans are volumes or copies is left to the reader.
+export function getCopies(record) {
+  const listed = entries(record, 'mediaIiif').flatMap((m) => parse(m.extended)?.content || []);
+  const work = record.id.split('_')[0];
+  const labelOf = (c) => c.metadata?.title?.[0]?.text?.trim() || null;
+  const local = new Map();
+  const external = [];
+  for (const c of listed) {
+    const recordId = /\/iiif\/([^/]+)\/manifest$/.exec(c.url || '')?.[1];
+    if (recordId?.split('_')[0] === work) local.set(recordId, labelOf(c));
+    // A plate lists its parent volume, which is no copy of the plate.
+    else if (c.url && !isFoldout(record)) external.push({ label: labelOf(c), url: c.metadata?.source?.[0]?.link || c.url });
+  }
+  const urns = entries(record, 'locationDigital').map((m) => m.link || '');
+  const scans = getScanIds(record).map((scanId) => {
+    const recordId = [...local.keys()].find((id) => id.endsWith(`_${scanId}`));
+    return {
+      scan_id: scanId,
+      label: local.get(recordId) || null,
+      viewer_url: viewerUrl(recordId),
+      persistent_urn: urns.find((u) => u.split(':').includes(scanId)) || null,
+    };
+  });
+  return { scans, external };
+}
+
 function buildDigital(record) {
   const available = availabilityClass(record);
   const media0 = ext(record, 'media')?.content?.[0] || ext(record, 'mediaNew')?.content?.[0];
@@ -135,15 +164,19 @@ function buildDigital(record) {
   const own = ownIiifEntry(record, iiif)?.metadata;
   const ark = own?.pid?.[0];
   const scans = getScanIds(record);
+  const copies = getCopies(record);
   return prune({
     scan_id: scans[0] || null,
     scan_ids: scans.length > 1 ? scans : null,
+    scans: scans.length > 1 ? copies.scans.slice(0, RECORD_COPIES_CAP) : null,
+    external_copies: copies.external.slice(0, RECORD_COPIES_CAP),
     // Matched, not compared — see the vocabulary note in config.js.
     full_text_available: FULLTEXT_AVAILABILITY_RE.test(available || ''),
     iiif_manifest: getManifestUrl(record) || null,
     thumbnail: thumb ? thumb.replace('{$widthInPx}', String(DEFAULT_THUMBNAIL_WIDTH)) : null,
     full_text_url: publicFullTextUrl(record) || null,
-    persistent_urn: link(record, 'locationDigital') || null,
+    // With several scans the first URN need not be `scan_id`'s; `scans` pairs them.
+    persistent_urn: scans.length > 1 ? null : link(record, 'locationDigital') || null,
     // The platform's citable persistent id. Only Google-scanned volumes carry
     // one in the API — works, plates and external scans don't. Present it as an
     // identifier beside viewer_url, not as the link: the resolver chain behind
@@ -220,7 +253,8 @@ export function toDetailRecord(record) {
     call_number: textAny(record, 'call_number') || null,
     holding: text(record, 'locationHolding') || null,
     record_identifier: text(record, 'recordIdentifier') || record.id,
-    // Shareable front-end viewer link; append `?page=N` to open a scanned page.
+    // Shareable front-end viewer link. `?page=N` opens a scanned page only on a record with
+    // one scan: a work with several opens whichever copy the website lists first.
     viewer_url: viewerUrl(record.id),
     digital: buildDigital(record),
     citation: prune({ csl, formatted: formatCitation(csl) }),
@@ -420,6 +454,13 @@ function renderRecordText(r) {
   if (d.scan_ids) {
     lines.push(`  ${d.scan_ids.length} scans (${MULTI_SCAN_KINDS}): ${formatScanIds(d.scan_ids)} — pass one of them as scan_id; ` +
       'only sgbr_locate_text accepts this record\'s id, and it searches only the first');
+    for (const s of d.scans || []) {
+      lines.push(`    ${[s.scan_id, s.label, s.viewer_url, s.persistent_urn].filter(Boolean).join(' · ')}`);
+    }
+  }
+  if (d.external_copies) {
+    lines.push('  Copies hosted elsewhere, which these tools cannot search or read:');
+    for (const c of d.external_copies) lines.push(`    ${[c.label, c.url].filter(Boolean).join(' · ')}`);
   }
   if (d.iiif_manifest) lines.push(`  IIIF manifest: ${d.iiif_manifest}`);
   if (d.full_text_url) lines.push(`  Full text: ${d.full_text_url}`);
@@ -430,7 +471,9 @@ function renderRecordText(r) {
   if (d.processed_on) lines.push(`  Scan/OCR processed: ${d.processed_on} (re-processing can change the text)`);
 
   if (r.viewer_url) {
-    const pageHint = r.digital?.scan_id ? ' (append ?page=N to open a scanned page)' : '';
+    const pageHint = d.scan_ids
+      ? ' (the whole work: for a page, append ?page=N to one scan\'s own link instead)'
+      : d.scan_id ? ' (append ?page=N to open a scanned page)' : '';
     lines.push('', `${viewerLine(r.viewer_url)}${pageHint}`);
   }
 

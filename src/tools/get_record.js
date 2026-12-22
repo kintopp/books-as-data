@@ -8,7 +8,7 @@ import { graphqlRequest } from '../graphql/client.js';
 import { buildRecordResponse, isEmptyRecord, MULTI_SCAN_KINDS } from '../lib/detail.js';
 import { withTool } from '../lib/tool.js';
 import { ToolError } from '../lib/errors.js';
-import { READ_ONLY_ANNOTATIONS, IMAGE_DESCRIPTION_NOTE } from '../config.js';
+import { READ_ONLY_ANNOTATIONS, IMAGE_DESCRIPTION_NOTE, RECORD_COPIES_CAP } from '../config.js';
 import { idString } from './id-schema.js';
 
 export const GET_RECORD_TOOL_NAME = 'sgbr_get_record';
@@ -26,7 +26,7 @@ const description =
   'full-text and bulk-download links, thumbnail, license, and GND/GeoNames authorities. It is the hub between ' +
   'search and the page tools: `digital.scan_id` is what sgbr_get_fulltext, sgbr_locate_text, ' +
   'sgbr_get_page_ocr and sgbr_inspect_image address. A record listing several scans shows them as ' +
-  '`digital.scan_ids`: pass one of those, since the other page tools refuse its id and sgbr_locate_text ' +
+  '`digital.scan_ids`, and in `digital.scans` which volume or library\'s copy each is, with its own viewer link: pass one scan id, since the other page tools refuse its id and sgbr_locate_text ' +
   'searches only the first. A record without a scan id (often partner-scanned) ' +
   'cannot be read or viewed page by page whatever its availability says; `viewer_url` is the citable ' +
   'link. Per-page media lists are summarised to counts and a license, not enumerated, and no page ' +
@@ -49,6 +49,18 @@ const digitalOut = z.object({
     `Every scan this record lists, when there is more than one (${MULTI_SCAN_KINDS}). ` +
     'sgbr_get_fulltext, sgbr_get_page_ocr and sgbr_inspect_image refuse this record\'s id; pass one of these as ' +
     'scan_id. sgbr_locate_text accepts it but searches only the first.'
+  ),
+  scans: z.array(z.object({
+    scan_id: z.string(),
+    label: z.string().optional(),
+    viewer_url: z.string().optional(),
+    persistent_urn: z.string().optional(),
+  })).optional().describe(
+    'The scans in scan_ids (at most the first ' + RECORD_COPIES_CAP + '): the website\'s label (library, shelfmark, volume) and ' +
+    'each scan\'s own link. For a page, append ?page=N to that link, never to the record\'s viewer_url.'
+  ),
+  external_copies: z.array(z.object({ label: z.string().optional(), url: z.string() })).optional().describe(
+    'Copies hosted elsewhere (Google Books, e-rara, …), which no tool here can search or read.'
   ),
   full_text_available: z.boolean().optional(),
   iiif_manifest: z.string().optional(),
