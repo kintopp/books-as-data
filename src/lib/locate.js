@@ -8,7 +8,7 @@
 
 import {
   LOCATE_MAX_REGIONS_PER_HIT, LOCATE_FAILED_PAGES_LIST_CAP, PER_CHANNEL_RESULT_BUDGET,
-  FULLTEXT_INJECTION_BOUNDARY, OCR_SOURCE_NOTE, LOCATE_SNIPPET_CONTEXT_CHARS, LOCATE_UNSEARCHED_SCANS_LIST_CAP,
+  FULLTEXT_INJECTION_BOUNDARY, OCR_SOURCE_NOTE, LOCATE_SNIPPET_NOTE, LOCATE_SNIPPET_CONTEXT_CHARS, LOCATE_UNSEARCHED_SCANS_LIST_CAP,
 } from '../config.js';
 import { bboxToRegionPct, capRegionsByBudget, formatRegionLine, truncateText } from './ocr.js';
 import { parseGbooksImageUrl, viewerUrl } from './image.js';
@@ -349,7 +349,7 @@ export function buildLocateResponse({
     pages_failed: failed.length,
     failed_pages: failed.slice(0, LOCATE_FAILED_PAGES_LIST_CAP),
     volume_page_count: volumePageCount,
-    ocr_note: OCR_SOURCE_NOTE,
+    ocr_note: `${OCR_SOURCE_NOTE} ${LOCATE_SNIPPET_NOTE}`,
     hits,
     returned_hits: hits.length,
     truncated,
@@ -400,6 +400,7 @@ export function buildLocateResponse({
       ? ['Some hits carry fewer/no regions (trimmed to fit the response budget) — the hits and snippets ' +
          'themselves are complete; use sgbr_get_page_ocr on a specific page for its full regions.']
       : []),
+    ...(hits.length ? [LOCATE_SNIPPET_NOTE] : []),
   ];
   const hitLines = hits.map((h) => `  p${h.page} (${h.match_count}×)${h.viewer_url ? ` ${h.viewer_url}` : ''}: ${h.snippet}`);
   const siblingLines = siblings
@@ -417,7 +418,7 @@ export function buildLocateResponse({
   // The regions that survived the budget above, so both channels name the same ones.
   const regionLines = structured.hits.flatMap((h) => h.regions.map((r) => `  p${h.page}: ${formatRegionLine(r)}`));
 
-  // Snippets and region texts are verbatim (normalized) OCR — the same untrusted
+  // Snippets (normalized) and region texts (as scanned) are OCR — the same untrusted
   // source text as a full-text window, so they sit behind the same injection
   // boundary line, with no tool note between it and them.
   const body = [

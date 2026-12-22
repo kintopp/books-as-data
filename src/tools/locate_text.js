@@ -76,7 +76,7 @@ const description =
   'Locate a phrase in a scanned book\'s OCR and return the page(s) it is on. ' +
   'Asks the platform\'s content search (whole words, exact accents) and, when that finds nothing, ' +
   'scans the pages\' OCR for the phrase as a substring; `engine` says which answered. For each hit ' +
-  'returns the page, a context snippet, and line/word regions with ' +
+  'returns the page, a normalised context snippet (not for quoting), and line/word regions with ' +
   '`bbox_px` + `region_pct` ' +
   '(feed `region_pct` to sgbr_inspect_image to crop/verify; `regions` is best-effort and may be ' +
   'empty — the page and snippet still stand). Text is uncorrected Fraktur OCR, so ' +
