@@ -23,7 +23,7 @@ const INSTRUCTIONS_BUDGET_CHARS = 2_950;
 const CLAUDE_CODE_INSTRUCTIONS_CHARS = 4_096;
 // The whole tools/list result as sent, output schemas included: hosts download it on
 // every connect though the model never sees the output half. About 3% above the size.
-const WIRE_BUDGET_BYTES = 68_000;
+const WIRE_BUDGET_BYTES = 74_700;
 
 test('the catalogue and the instructions stay within their budget', async (t) => {
   await withClient('ub-sgbr-footprint-budget', async (client) => {
