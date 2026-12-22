@@ -151,7 +151,7 @@ const PAST_END_RE = /No records on this page: page \d+ is past the last page/;
 async function searchPage(totalCount, returned, page, pageSize = 10) {
   const hits = Array.from({ length: returned }, (_, i) => record(`id-pe-${i}`, { titleInfoMainTitle: ['T'] }));
   serve({ graphql: { Search: { search: searchPayload(hits, { totalCount }) } } });
-  const res = await search({ ...SEARCH_ARGS, query: 'Basel', page, page_size: pageSize }, { mcpReq: {} });
+  const res = await search({ ...SEARCH_ARGS, query: 'Basel', year_from: 1850, page, page_size: pageSize }, { mcpReq: {} });
   assert.notEqual(res.isError, true, res.content?.[0]?.text);
   assertWireValid(searchOutput, res.structuredContent);
   return { res, warnings: res.structuredContent.warnings ?? [] };

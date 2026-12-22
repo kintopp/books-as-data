@@ -373,7 +373,8 @@ test('each query tool output schema accepts a warnings array', () => {
 
 // --- detectSpellingWarnings ----------------------------------------------------
 
-const SPELLING_WARNING = 'No records for this single word, which is not proof of absence: the index does no spelling normalisation, and pre-1900 German often spells a word differently (Thal for Tal, Arzney for Arznei, Gefängniß for Gefängnis). OR the period spellings (sgbr_guide topic historic_spelling) before concluding the collection lacks it.';
+const SPELLING_WARNING = 'No records for this single word, which is not proof of absence: the index does no spelling normalisation, and pre-1900 German often spells a word differently (Thal for Tal, Arzney for Arznei, Gefängniß for Gefängnis). OR the period spellings (sgbr_guide topic historic_spelling) before concluding the collection lacks it. If that finds little, sgbr_spelling_variants looks for further spellings.';
+const SPELLING_HINT = 'Period spellings may find more records: pre-1900 German spells many words differently. Search again with the period spellings you know OR-ed in; for a thorough search, sgbr_spelling_variants then finds further ones. Skip both if the user has asked for the modern word alone.';
 
 test('a zero for one bare word warns in every spelling-relevant scope', () => {
   for (const scope of ['all', 'fulltext', 'title', 'subject']) {
@@ -387,9 +388,21 @@ test('a narrowed zero for one bare word still warns', () => {
   assert.deepEqual(detectSpellingWarnings(args, 0), [SPELLING_WARNING]);
 });
 
-test('no spelling warning outside a zero for a single bare word', () => {
+test('one bare word with hits gets the hint while the search can reach German before 1850', () => {
+  const base = { query: 'Heirat', scope: 'all' };
+  for (const args of [
+    base, { ...base, scope: 'title' }, { ...base, year_from: 1849 },
+    { ...base, filters: { language: ['Deutsch', 'Schweizerdeutsch'] } }, { ...base, filters: { genre: ['x'] } },
+  ]) assert.deepEqual(detectSpellingWarnings(args, 3), [SPELLING_HINT], JSON.stringify(args));
+  for (const args of [
+    { ...base, scope: 'author' }, { ...base, year_from: 1850 }, { ...base, query: 'Heirat Basel' },
+    { ...base, query: 'Heirat|Heirath' }, { ...base, query: '' },
+    { ...base, filters: { language: ['Französisch'] } }, { ...base, filters: { language: ['Deutsch', 'Latein'] } },
+  ]) assert.deepEqual(detectSpellingWarnings(args, 3), [], JSON.stringify(args));
+});
+
+test('no spelling warning on a zero for anything but a single bare word', () => {
   const none = [
-    [{ query: 'Heirat', scope: 'all' }, 3],
     [{ query: 'Heirat Basel', scope: 'all' }, 0],
     [{ query: 'Heirat|Heirath', scope: 'all' }, 0],
     [{ query: '"Heirat"', scope: 'all' }, 0],

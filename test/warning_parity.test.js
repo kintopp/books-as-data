@@ -275,7 +275,7 @@ for (const scenario of SCENARIOS) {
 
 test('a clean call carries no warnings in either channel', async () => {
   serve({ graphql: { Search: { search: searchPayload([], { totalCount: 7 }) } } });
-  const res = await search({ ...SEARCH_ARGS, query: 'Basel' }, { mcpReq: {} });
+  const res = await search({ ...SEARCH_ARGS, query: 'Basel', year_from: 1850 }, { mcpReq: {} });
   assert.notEqual(res.isError, true, res.content?.[0]?.text);
   // The `warnings` key must be ABSENT, not an empty array: withWarnings returns
   // the shaper's object untouched when there is nothing to say, and prune()

@@ -33,6 +33,7 @@
 import { clashCause, narrowsDimension } from './applied.js';
 import { ToolError } from './errors.js';
 import {
+  SPELLING_GERMAN_RE,
   AVAILABILITY_FULLTEXT_VALUES, FACET_DIMENSIONS, FULLTEXT_ONLY_DIMENSION, TYPICAL_PAGE_LONG_EDGE,
 } from '../config.js';
 
@@ -213,17 +214,28 @@ export function detectVocabularyWarnings(args, total) {
 const SPELLING_SCOPES = new Set(['all', 'fulltext', 'title', 'subject']);
 
 /**
- * Warn that a zero for a single bare word may be a spelling gap, not an absence.
- * It does not try to detect German: the model judges the language.
+ * Point a search for one bare word at the period spellings. A zero always gets the
+ * warning; a search with hits only while it can still reach German before 1850. It
+ * does not try to detect German: the model judges the language. A query that already
+ * ORs several words gets nothing, since a hint on every such search would be ignored.
  */
 export function detectSpellingWarnings(args, total) {
-  if (total !== 0) return [];
   if (!/^\p{L}{2,}$/u.test(String(args?.query ?? '').trim())) return [];
   if (!SPELLING_SCOPES.has(args?.scope)) return [];
+  if (total > 0) {
+    const languages = args.filters?.language ?? [];
+    if (args.year_from >= 1850 || !languages.every((l) => SPELLING_GERMAN_RE.test(l))) return [];
+    return [
+      'Period spellings may find more records: pre-1900 German spells many words differently. ' +
+      'Search again with the period spellings you know OR-ed in; for a thorough search, ' +
+      'sgbr_spelling_variants then finds further ones. Skip both if the user has asked for the modern word alone.',
+    ];
+  }
   return [
     'No records for this single word, which is not proof of absence: the index does no spelling normalisation, ' +
     'and pre-1900 German often spells a word differently (Thal for Tal, Arzney for Arznei, Gefängniß for Gefängnis). ' +
-    'OR the period spellings (sgbr_guide topic historic_spelling) before concluding the collection lacks it.',
+    'OR the period spellings (sgbr_guide topic historic_spelling) before concluding the collection lacks it. ' +
+    'If that finds little, sgbr_spelling_variants looks for further spellings.',
   ];
 }
 
