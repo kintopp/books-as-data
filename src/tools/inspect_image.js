@@ -171,6 +171,13 @@ export function registerInspectImageTool(server) {
             'move x/y away from the page edge, or omit region_pct for the whole page.',
           );
         }
+        if (err instanceof ImageError && err.status === 404) {
+          throw new ToolError(
+            `No image found for scan "${scanId}" page ${page} (HTTP 404).`,
+            'The page may be past the end of the scan, or the scan id wrong: check digital.scan_id and ' +
+            'digital.file_count with sgbr_get_record.',
+          );
+        }
         throw err;
       }
       const { data, structured } = buildImageResponse({
