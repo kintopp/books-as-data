@@ -369,15 +369,17 @@ test('gains are measured beyond the used forms, which are never checked again', 
   const exclusions = queriesOf(calls).filter((q) => q?.includes(' -'));
   assert.ok(exclusions.length > 0);
   assert.ok(exclusions.every((q) => q.endsWith(' -Heirat -"Ehe Bund" -Heirath -Heyrath')), exclusions.join('\n'));
-  assert.ok(text.startsWith('Spelling variants of "Heirat" beyond the first search (Heirat|Heyrath|Heirath|"Ehe Bund"; 1717–1900, scope all): 50,000 records'));
+  assert.ok(text.startsWith('Spelling variants of "Heirat" beyond the base search (Heirat|Heyrath|Heirath|"Ehe Bund"; 1717–1900, scope all): 50,000 records'));
 });
 
 test('a used form that is also a candidate leaves the base and is checked', async () => {
   install({ totals: { 'Heirat|Heirath': 39634, 'ehe -Heirat -Heirath': 1000 } });
-  const { structured } = await run({ term: 'Heirat', used_forms: ['Heirath', 'Ehe'], candidates: ['ehe'] }, 1718);
+  const { structured, text } = await run({ term: 'Heirat', used_forms: ['Heirath', 'Ehe'], candidates: ['ehe'] }, 1718);
   assert.deepEqual(structured.applied.used_forms, ['Heirath']);
   assert.equal(structured.baseline.query, 'Heirat|Heirath');
   assert.equal(byForm(structured).ehe.records_added, 1000);
+  assert.match(text, /the search Heirat\|Heirath finds 39,634 records;/);
+  assert.doesNotMatch(text, /first search/, 'the first search also held Ehe');
 });
 
 test('a used stem goes out bare', async () => {
@@ -438,7 +440,7 @@ test('when the new forms add nothing together, the call stops after two backend 
   assert.deepEqual(structured.dictionary_words, ['Wurzel']);
   assert.equal(structured.incomplete, false);
   assert.deepEqual(reports, [[4, 4]]);
-  assert.match(text, /New forms tried: \d+\. None adds a record beyond the first search\./);
+  assert.match(text, /New forms tried: \d+\. None adds a record beyond the base search\./);
   assert.match(text, /Other dictionary words \(not counted; pass a fitting one as a candidate\): Wurzel/);
 });
 

@@ -38,7 +38,7 @@ test('a call answers in both channels, reports progress, and refuses a reversed 
   const res = await spelling(ARGS, ctx);
   assert.notEqual(res.isError, true, res.content[0].text);
   assertWireValid(spellingOutputSchema, res.structuredContent);
-  assert.match(res.content[0].text, /^Spelling variants of "Weh-Mutter" beyond the first search/);
+  assert.match(res.content[0].text, /^Spelling variants of "Weh-Mutter" beyond the base search/);
   assert.equal(progress.at(-1), 4);
 
   stub.calls.length = 0;

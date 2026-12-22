@@ -51,7 +51,8 @@ export async function runSpellingVariants(args, { signal, report = noop } = {}) 
     return byKey;
   };
   // The base is what the first search covered. A used form named as a candidate is
-  // to be checked, so it leaves the base.
+  // to be checked, so it leaves the base, and the report must not call the base the
+  // first search.
   const candidateMap = clean(args.candidates);
   const candidates = [...candidateMap.values()];
   const usedMap = clean(args.used_forms);
@@ -380,8 +381,8 @@ function originLabel(f) {
 }
 
 function newFormsLine({ forms, records_added: added }) {
-  if (!forms) return 'New forms tried: none; the rules and dictionaries gave no form beyond the first search.';
-  if (added === 0) return `New forms tried: ${forms}. None adds a record beyond the first search.`;
+  if (!forms) return 'New forms tried: none; the rules and dictionaries gave no form beyond the base search.';
+  if (added === 0) return `New forms tried: ${forms}. None adds a record beyond the base search.`;
   if (added === null) return `New forms tried: ${forms}; what they add together was not measured.`;
   return `New forms tried: ${forms}, adding ${fmt(added)} records together.`;
 }
@@ -392,7 +393,7 @@ export function buildSpellingText(s) {
   const { applied, baseline, combined } = s;
   const lang = applied.language ? `, language ${applied.language.join('|')}` : '';
   const lines = [
-    `Spelling variants of "${s.term}" beyond the first search (${baseline.query}; ${applied.year_from}–${applied.year_to}, `
+    `Spelling variants of "${s.term}" beyond the base search (${baseline.query}; ${applied.year_from}–${applied.year_to}, `
     + `scope ${applied.scope}${lang}): ${fmt(baseline.records)} records`
     + `${pct(baseline.german_share) ? `, ${pct(baseline.german_share)}` : ''}.`,
     newFormsLine(s.all_new),
@@ -403,7 +404,7 @@ export function buildSpellingText(s) {
     const gain = combined.gain_pct == null ? '' : ` (${combined.gain_pct >= 0 ? '+' : ''}${combined.gain_pct}%)`;
     lines.push(`Suggested query: ${s.suggested_query} → ${fmt(combined.records)} records${gain}.`);
   } else {
-    const same = applied.used_forms.length ? 'the first search unchanged' : 'the term alone';
+    const same = applied.used_forms.length ? 'the base search unchanged' : 'the term alone';
     lines.push(`Suggested query: ${s.suggested_query} (${same}; no form qualified as keep).`);
   }
   for (const f of s.forms) {
@@ -434,7 +435,7 @@ export function buildSpellingText(s) {
   }
   const names = (list) => (list.length ? list.map((f) => f.form).join(', ') : 'none');
   lines.push(
-    `For your report to the user: the first search finds ${fmt(baseline.records)} records; `
+    `For your report to the user: the search ${baseline.query} finds ${fmt(baseline.records)} records; `
     + `the suggested query finds ${fmt(combined.records)}. Added (keep): ${names(keep)}.`
     + `${check.length ? ` To judge from their passages (check): ${names(check)}.` : ''}`,
   );

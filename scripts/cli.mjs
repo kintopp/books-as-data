@@ -561,7 +561,7 @@ function resultNotes(verbCfg, data) {
   if (data.suggested_query) {
     const { forms, records_added: added } = data.all_new;
     const count = (n) => (n == null ? 'an unmeasured number of' : n.toLocaleString('en-US'));
-    notes.push(`${forms} new form(s) add ${count(added)} record(s) beyond the first search`);
+    notes.push(`${forms} new form(s) add ${count(added)} record(s) beyond the base search`);
     notes.push(`suggested query: ${data.suggested_query} (${count(data.combined.records)} records)`);
     if (data.dictionary_words.length) notes.push(`other dictionary words, not counted: ${data.dictionary_words.join(', ')}`);
     if (data.omitted_forms.length) {
