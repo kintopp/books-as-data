@@ -198,7 +198,7 @@ npm run cli -- search --help   # parameters for one verb
 | `SGBR_TIMEOUT_MS` | `30000` | Per-request timeout. |
 | `SGBR_RESULT_CHAR_CEILING` | `150000` | Per-result size budget. |
 | `SGBR_ENTRY_POINT` | `stdio` | Entry-point tag in the outbound `User-Agent` (`ub-sgbr-mcp/<version> (<entry>)`), so the library can attribute this server's traffic. The Desktop bundle sets `mcpb` and `bbad` sets `cli`; you normally leave it alone. |
-| `SGBR_LOG` | off | `1` writes one JSON line per tool call to stderr (tool, latency, success, input). |
+| `SGBR_LOG` | off | `1` writes one JSON line per tool call to stderr (tool, latency, success, input; for `sgbr_spelling_variants` also a summary of the result). |
 
 To host your own instance, run `npm run serve`, which serves stateless Streamable HTTP from `src/http.js`. [deploy.md](deploy.md) describes the setup, the HTTP variables, and the limits.
 

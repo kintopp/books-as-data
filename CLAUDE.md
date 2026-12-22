@@ -557,7 +557,7 @@ in `config.js`). The HTTP entry also reads, in `src/http-config.js`, `PORT`, `SG
 clock per request, kept under Claude's 240 s), `SGBR_HTTP_MAX_INFLIGHT`,
 `MCP_ALLOWED_ORIGINS`, `MCP_ALLOWED_HOSTS`, `MCP_BIND_HOST`, `SGBR_GLAMA_CLAIM`, and Railway's `RAILWAY_PUBLIC_DOMAIN`
 and `RAILWAY_GIT_COMMIT_SHA`. `SGBR_LOG=1` turns on a gated one-JSON-line-per-call debug log on
-stderr (`{tool, ms, ok, error?, input?, progress_token?, output_bytes, structured_bytes}`, read at
+stderr (`{tool, ms, ok, error?, input?, progress_token?, output_bytes, structured_bytes, result?}`, read at
 call time in `src/lib/tool.js#withTool`); off by default.
 
 Every outbound request carries `User-Agent: ub-sgbr-mcp/<version> (<entry>)`

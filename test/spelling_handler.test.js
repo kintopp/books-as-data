@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { registerSpellingVariantsTool } from '../src/tools/spelling_variants.js';
 import { spellingOutputSchema } from '../src/tools/spelling-schema.js';
 import { installFetchStub, makeRouter, searchPayload, facetPayload, startStubServer } from './stub-backend.js';
-import { captureHandler, assertWireValid, withClient, runCli, jsonlRows } from './helpers.js';
+import { captureHandler, assertWireValid, withClient, runCli, jsonlRows, setEnv } from './helpers.js';
 
 const spelling = captureHandler(registerSpellingVariantsTool);
 // Hyphenated, so that no test here looks a word up in the outside dictionaries.
@@ -17,6 +17,16 @@ const router = makeRouter({
     FacetFilter: { facetFiltered: facetPayload('language', [['Deutsch', 40]]) },
   },
 });
+
+// Runs fn with SGBR_LOG=1 and returns the logged lines, parsed.
+async function logged(fn) {
+  const restore = setEnv('SGBR_LOG', '1');
+  const saved = console.error;
+  const lines = [];
+  console.error = (l) => lines.push(JSON.parse(l));
+  try { await fn(); } finally { console.error = saved; restore(); }
+  return lines;
+}
 
 let stub;
 afterEach(() => { stub?.restore(); stub = undefined; });
@@ -35,6 +45,22 @@ test('a call answers in both channels, reports progress, and refuses a reversed 
   const bad = await spelling({ ...ARGS, year_from: 1900, year_to: 1800 }, { mcpReq: {} });
   assert.equal(bad.isError, true);
   assert.equal(stub.calls.length, 0);
+});
+
+test('the log line sums up the result, and a failed call has no summary', async () => {
+  stub = installFetchStub(router);
+  const [line, failed] = await logged(async () => {
+    await spelling(ARGS, { mcpReq: {} });
+    await spelling({ ...ARGS, year_from: 1900, year_to: 1800 }, { mcpReq: {} });
+  });
+  assert.deepEqual(line.result.forms.find((f) => f.form === 'Wehmutter'), {
+    form: 'Wehmutter', origin: 'model', added: 40, german: 1, outcome: 'check', flags: ['not_rule_derived'],
+  });
+  assert.equal(line.result.incomplete, false);
+  assert.equal(line.result.first_search, '"Weh Mutter"');
+  assert.deepEqual(line.result.sources, { idiotikon: 'skipped', adelung: 'skipped', campe: 'skipped' });
+  assert.equal(failed.ok, false);
+  assert.ok(!Object.hasOwn(failed, 'result'));
 });
 
 test('the schema refuses operators, over-long lists and unknown scopes', async () => {

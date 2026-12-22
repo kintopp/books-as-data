@@ -221,9 +221,10 @@ export const SPELLING_SAMPLE_MAX_CHARS = 120;
 export const SPELLING_SAMPLE_MAX_RANK = 2500;
 export const SPELLING_RARE_PAGE_SIZE = 10;
 export const SPELLING_LANGUAGE_FACET_SIZE = 50;
-export const SPELLING_DEADLINE_MS = 10_000;
-// A batched call makes ~100 requests: fail fast per request instead of waiting out the defaults.
-export const SPELLING_REQUEST_TIMEOUT_MS = 5_000;
+export const SPELLING_DEADLINE_MS = 25_000;
+// A batched call makes ~100 requests, so one may not wait out the defaults; but a
+// first-time stem search alone can take over 5 s.
+export const SPELLING_REQUEST_TIMEOUT_MS = 10_000;
 export const SPELLING_MAX_RETRIES = 1;
 export const SPELLING_CALL_CONCURRENCY = 8;
 export const SPELLING_SHARED_CONCURRENCY = 16;

@@ -384,7 +384,33 @@ test('a used stem goes out bare', async () => {
   const calls = install({ totals: { 'Heirat|Heirat*': 900 } });
   await run({ term: 'Heirat', used_forms: ['Heirat*'] }, 1719);
   assert.ok(queriesOf(calls).includes('Heirat|Heirat*'));
-  assert.ok(queriesOf(calls).includes('Heirath -Heirat -Heirat*'));
+  assert.ok(queriesOf(calls).includes('Heurath -Heirat -Heirat*'));
+});
+
+test('a form a used stem covers is not counted, and is reported as adding nothing', async () => {
+  const calls = install({
+    totals: { 'Lawnen|Lauw*': 800, 'Lahnen -Lawnen -Lauw*': 60 },
+    dictionaries: { idiotikon: ['Lauwenen', 'Lahne'], campe: ['Lauwerk', 'Gebirge'] },
+  });
+  const { structured, text } = await run({
+    term: 'Lawnen', used_forms: ['Lauw*'], candidates: ['Lauwinen', 'Schnee-Lauwe', 'Lahnen'],
+  }, 1729);
+  assertLookedUp(calls);
+  assert.ok(!queriesOf(calls).some((q) => /Lauwinen|Lauwe/.test(q ?? '')), 'neither alone nor in the total');
+  assert.equal(byForm(structured).Lahnen.records_added, 60);
+  assert.deepEqual(structured.no_records.toSorted(), ['Lahne', 'Lauwenen', 'Lauwinen', 'Schnee-Lauwe']);
+  assert.match(text, /Add no records: /);
+  assert.deepEqual(structured.dictionary_words, ['Gebirge']);
+  assert.equal(structured.sources[0].forms, 1, 'only Lahne goes beyond the first search');
+});
+
+test('when stems cover every form, the caller\'s own are reported and the rules\' are not', async () => {
+  const calls = install({ totals: { 'Weizen|We*|Wa*': 500, 'Weizen|We*|Wa*|Wäzen': 500 } });
+  const { structured } = await run({ term: 'Weizen', used_forms: ['We*', 'Wa*'], candidates: ['Wäzen', 'Wetzen'] }, 1731);
+  assertLookedUp(calls);
+  assert.ok(!queriesOf(calls).some((q) => /Wetzen/.test(q ?? '')));
+  assert.deepEqual(structured.no_records.toSorted(), ['Wetzen', 'Wäzen']);
+  assert.equal(structured.all_new.records_added, 0);
 });
 
 test('when the new forms add nothing together, the call stops after two backend requests', async () => {

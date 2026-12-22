@@ -4,7 +4,7 @@
 // ctx.mcpReq.signal for abort propagation — through unchanged.
 //
 // Logging is OFF by default; set SGBR_LOG=1 for one JSON line per call on stderr:
-// { tool, ms, ok, error?, input?, progress_token?, output_bytes, structured_bytes }.
+// { tool, ms, ok, error?, input?, progress_token?, output_bytes, structured_bytes, result? }.
 // The hosted line adds { level, error_type?, status?, client?, client_version?, protocol?,
 // capabilities?, extensions? } and logs input as an object.
 // `progress_token: true` shows which hosts ask for progress. A local debug
@@ -59,7 +59,8 @@ function byteLengthOfStructured(result) {
 
 // Wrap a tool handler. `name` is the tool name (logged); `label` is the human-facing
 // prefix for an error result (e.g. "Search failed"). One exit point, logged once.
-export function withTool(name, label, handler) {
+// `summarise` turns a success's structuredContent into the line's `result` field.
+export function withTool(name, label, handler, { summarise } = {}) {
   return async (...callArgs) => {
     const start = performance.now();
     let result;
@@ -79,6 +80,7 @@ export function withTool(name, label, handler) {
         ...(progressTokenOf(callArgs[1]) != null && { progress_token: true }),
         output_bytes: byteLengthOfText(result),
         structured_bytes: byteLengthOfStructured(result),
+        ...(summarise && !result?.isError && { result: summarise(result.structuredContent) }),
       };
       console.error(JSON.stringify(hostedLog
         ? { level: line.ok ? 'info' : 'warn', ...line, ...errorCause(thrown), ...envelopeClient(callArgs[1]), ...hostedDetail(thrown, callArgs[0]) }

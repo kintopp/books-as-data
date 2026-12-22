@@ -13,13 +13,30 @@ export const SPELLING_VARIANTS_TOOL_NAME = 'sgbr_spelling_variants';
 // Codex cuts a description at 1,000 bytes.
 const description =
   'Find further period spellings of a German word and count what they add. ' +
-  'Use it after a search, when the user wants everything; an overview does not need it. ' +
-  'First search with the spellings you know OR-ed, then pass them as `used_forms`, and doubtful ones ' +
-  'as `candidates`. It adds forms from spelling rules and looks the word up in outside dictionaries ' +
-  '(Idiotikon, Adelung, Campe). `keep` forms are already in `suggested_query`. `check` forms come with ' +
+  'Never call it before you have searched: first run sgbr_search with the spellings you know OR-ed, then ' +
+  'pass exactly those as `used_forms`, and forms you have not searched or doubt as `candidates`. ' +
+  'Use it when the user wants everything; an overview does not need it. It adds ' +
+  'forms from spelling rules and looks the word up in outside dictionaries (Idiotikon, Adelung, Campe). `keep` forms are already in `suggested_query`. `check` forms come with ' +
   'passages: read them before adding the form. A fitting word from `dictionary_words` or ' +
   '`omitted_forms` can go back in as a candidate. Then run `suggested_query`, plus the `check` forms ' +
   'you accept, with sgbr_search, and tell the user which forms you added and which you left out.';
+
+// What the log line says of a result: enough to judge the rules and each dictionary.
+const summarise = (s) => ({
+  incomplete: s.incomplete,
+  first_search: s.baseline.query,
+  records: s.baseline.records,
+  new_forms: s.all_new.forms,
+  records_added: s.all_new.records_added,
+  suggested_records: s.combined.records,
+  forms: s.forms.map((f) => ({
+    form: f.form, origin: f.origin.join('+'), added: f.records_added, german: f.german_share, outcome: f.outcome,
+    ...(f.flags.length && { flags: f.flags }),
+  })),
+  no_records: s.no_records,
+  omitted: s.omitted_forms.length,
+  sources: Object.fromEntries(s.sources.map((x) => [x.name, x.status === 'ok' ? x.forms : x.status])),
+});
 
 export function registerSpellingVariantsTool(server) {
   server.registerTool(
@@ -37,6 +54,6 @@ export function registerSpellingVariantsTool(server) {
         signal: ctx?.mcpReq?.signal, report: progressReporter(ctx),
       });
       return { content: [{ type: 'text', text }], structuredContent: structured };
-    }),
+    }, { summarise }),
   );
 }

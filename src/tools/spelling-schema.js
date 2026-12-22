@@ -22,8 +22,9 @@ const usedWord = wordOf(/^(?:\p{L}+(?:[ '-]\p{L}+)*|\p{L}{2,}\*)$/u,
 export const spellingInputSchema = z.object({
   term: word.describe(`The modern German word, e.g. "Heirat" (${SPELLING_TERM_MIN_LEN}-${SPELLING_TERM_MAX_LEN} letters).`),
   used_forms: z.array(usedWord).max(SPELLING_MAX_USED_FORMS).default([]).describe(
-    'The other spellings and words your search has already OR-ed, one per item; a trailing * is allowed. '
-    + 'They are not checked again; gains are measured beyond them.',
+    'Only the other spellings and words that a search you have already run, in this `scope`, OR-ed: one per item, '
+    + 'as written there, a trailing * included. Gains are measured beyond them, so a form you did not search '
+    + 'hides its records: put it in `candidates` instead.',
   ),
   candidates: z.array(word).max(SPELLING_MAX_CANDIDATES).default([]).describe(
     'Forms you want checked: doubtful ones, used or not, and words from `dictionary_words`. '

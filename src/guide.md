@@ -241,7 +241,9 @@ far more records than `Heirat` alone.
   likely, call `sgbr_spelling_variants` with the word, and the forms you searched
   as `used_forms`. It looks for further forms by spelling rules and in
   dictionaries (the Idiotikon for Swiss German, Adelung and Campe), and counts
-  only what they add. Put one of your own forms in `candidates` if you doubt it.
+  only what they add. Never call it before that search, and list in `used_forms`
+  only what the search held. Put a form you have not searched, or doubt, in
+  `candidates`.
   Build the next search from `suggested_query`. Read the passages of each `check`
   form before adding it, and when they are unclear and the search matters, show
   them to the user and ask. Pick period words for the same thing out of
