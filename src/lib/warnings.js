@@ -223,8 +223,9 @@ export function detectSpellingWarnings(args, total) {
   if (!/^\p{L}{2,}$/u.test(String(args?.query ?? '').trim())) return [];
   if (!SPELLING_SCOPES.has(args?.scope)) return [];
   if (total > 0) {
-    const languages = args.filters?.language ?? [];
-    if (args.year_from >= 1850 || !languages.every((l) => SPELLING_GERMAN_RE.test(l))) return [];
+    const isGerman = (l) => SPELLING_GERMAN_RE.test(l);
+    if (args.year_from >= 1850 || !(args.filters?.language ?? []).every(isGerman)
+      || args.exclude?.language?.some(isGerman)) return [];
     return [
       'Period spellings may find more records: pre-1900 German spells many words differently. ' +
       'Search again with the period spellings you know OR-ed in; for a thorough search, ' +

@@ -393,11 +393,13 @@ test('one bare word with hits gets the hint while the search can reach German be
   for (const args of [
     base, { ...base, scope: 'title' }, { ...base, year_from: 1849 },
     { ...base, filters: { language: ['Deutsch', 'Schweizerdeutsch'] } }, { ...base, filters: { genre: ['x'] } },
+    { ...base, exclude: { language: ['Latein'] } },
   ]) assert.deepEqual(detectSpellingWarnings(args, 3), [SPELLING_HINT], JSON.stringify(args));
   for (const args of [
     { ...base, scope: 'author' }, { ...base, year_from: 1850 }, { ...base, query: 'Heirat Basel' },
     { ...base, query: 'Heirat|Heirath' }, { ...base, query: '' },
     { ...base, filters: { language: ['Französisch'] } }, { ...base, filters: { language: ['Deutsch', 'Latein'] } },
+    { ...base, exclude: { language: ['Deutsch'] } },
   ]) assert.deepEqual(detectSpellingWarnings(args, 3), [], JSON.stringify(args));
 });
 
