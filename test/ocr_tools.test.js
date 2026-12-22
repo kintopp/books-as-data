@@ -173,6 +173,20 @@ test('get_page_ocr handler: a page the service has no hOCR for names the scan\'s
   assert.match(res.content[0].text, /page 9999.*past the end of the scan/s);
 });
 
+test('get_page_ocr handler: a page past the end states the scan\'s page count', async () => {
+  stubOcrFetch({ 'text:1': 'a', 'text:2': '', 'text:3': 'c' });
+  const res = await pageOcrHandler({ ...PAGE_OCR_ARGS, page: 9999, scan_id: freshScanId() }, { mcpReq: {} });
+  assert.equal(res.isError, true);
+  assert.match(res.content[0].text, /Page 9999 is past the end of scan .*has 3 page\(s\)/);
+  assert.doesNotMatch(res.content[0].text, /sgbr_inspect_image/);
+});
+
+test('get_page_ocr handler: a page with text but no hOCR is not called past the end', async () => {
+  stubOcrFetch({ 'text:1': 'a', 'text:2': 'b' });
+  const res = await pageOcrHandler({ ...PAGE_OCR_ARGS, page: 2, scan_id: freshScanId() }, { mcpReq: {} });
+  assert.match(res.content[0].text, /No OCR layout/);
+});
+
 test('get_page_ocr handler: a refused request is not reported as a missing page', async () => {
   stubOcrFetch({ 'hocr:1': 403 });
   const res = await pageOcrHandler({ ...PAGE_OCR_ARGS, scan_id: freshScanId() }, { mcpReq: {} });

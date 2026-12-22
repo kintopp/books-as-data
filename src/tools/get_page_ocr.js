@@ -5,11 +5,12 @@
 // feeds directly into sgbr_inspect_image.
 
 import { z } from 'zod';
-import { fetchOcrAsset, fetchOcrPageText, OcrError } from '../ocr/client.js';
+import { fetchOcrAsset, fetchOcrPageText, findLastOcrPage, OcrError } from '../ocr/client.js';
 import { resolveScanTarget, attributedRecordId } from '../lib/resolve.js';
 import { ocrAssetUrl, parseHocr, buildPageOcrResponse } from '../lib/ocr.js';
 import { withTool } from '../lib/tool.js';
 import { ToolError } from '../lib/errors.js';
+import { isAbort } from '../lib/async.js';
 import { DEFAULT_OCR_MAX_REGIONS, MAX_OCR_MAX_REGIONS, READ_ONLY_ANNOTATIONS } from '../config.js';
 import { idString } from './id-schema.js';
 
@@ -87,6 +88,18 @@ export const outputSchema = z.object({
   viewer_url: z.string().nullable(),
 });
 
+// The scan's last page when `page` lies past it, else null: the page exists without
+// hOCR, the scan has no OCR to count pages by, or the lookup failed.
+async function lastPageBefore(scanId, page, signal) {
+  try {
+    if ((await fetchOcrPageText(scanId, page, { signal })).exists) return null;
+    return (await findLastOcrPage(scanId, page, { signal })) || null;
+  } catch (err) {
+    if (isAbort(err, signal)) throw err;
+    return null;
+  }
+}
+
 export function registerGetPageOcrTool(server) {
   server.registerTool(
     GET_PAGE_OCR_TOOL_NAME,
@@ -123,10 +136,14 @@ export function registerGetPageOcrTool(server) {
       const attributedId = attributedRecordId({ recordId, page: platePage }, page);
 
       const hocrUrl = ocrAssetUrl(scanId, page, 'hocr');
-      // A 404 is a page with no hOCR, most often one past the scan's end.
-      const html = await fetchOcrAsset(hocrUrl, { signal }).catch((err) => {
-        if (err instanceof OcrError && err.status === 404) return '';
-        throw err;
+      const html = await fetchOcrAsset(hocrUrl, { signal }).catch(async (err) => {
+        if (!(err instanceof OcrError && err.status === 404)) throw err;
+        const last = await lastPageBefore(scanId, page, signal);
+        if (!last) return '';
+        throw new ToolError(
+          `Page ${page} is past the end of scan "${scanId}", which has ${last} page(s).`,
+          `Request a page within 1–${last}.`,
+        );
       });
       const parsed = parseHocr(html);
 
