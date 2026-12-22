@@ -477,9 +477,8 @@ export const FACET_DIMENSIONS = {
   // Read/write mismatch of the object_type family, minus the warning: the facet
   // returns bare digits (991104286159705501) while the parent's own record id is the
   // id-prefixed form (id991104286159705501). Filtering the prefixed form — the one a
-  // caller holds after sgbr_get_record — returns a clean zero, and parent_record is
-  // not a `vocabulary` dimension, so nothing fires. Documented rather than
-  // normalised, by decision.
+  // caller holds after sgbr_get_record — returns a clean zero, which the
+  // zero-result warning explains. Documented rather than normalised, by decision.
   parent_record: { field: STRING_FACET_FIELD, include: ['parentRec'], kind: 'string', label: 'id of the parent record, gathering one work\'s volumes; filter the facet\'s BARE digits, never the id991… form' },
   author:        { field: '[facet.agents].agent.label.keyword', include: ['author'], kind: 'agent', label: 'author' },
   year:          { field: '[facet.daterange].daterange', kind: 'daterange', label: 'publication year' },

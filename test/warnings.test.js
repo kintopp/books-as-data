@@ -225,9 +225,27 @@ test('an empty facet is read against the remaining narrowing, not the bare query
     'the availability facet always carries non-full-text labels, which are no sign of a rename');
 });
 
-test('stays silent on a non-zero total and on filters with no pinned dimension', () => {
+test('stays silent on a non-zero total and on a zero without a filter', () => {
   assert.deepEqual(detectVocabularyWarnings({ filters: { availability: ['x'] } }, 1), []);
-  assert.deepEqual(detectVocabularyWarnings({ filters: { scan_source: ['BSB'] } }, 0), []);
+  assert.deepEqual(detectVocabularyWarnings({ filters: { language: ['German'] } }, 1), []);
+  assert.deepEqual(detectVocabularyWarnings({ filters: {}, year_from: 1800 }, 0), []);
+  assert.deepEqual(detectVocabularyWarnings({ exclude: { language: ['German'] } }, 0), [],
+    'an unknown excluded value removes nothing, so it cannot cause the zero');
+});
+
+test('a zero under un-pinned filters alone names each one and sends the caller to its stored values', () => {
+  const [w] = detectVocabularyWarnings({ filters: { language: ['German'], library: ['x'] } }, 0);
+  assert.match(w, /narrowing by language, library\./);
+  assert.match(w, /Either nothing matches this query with this narrowing, or a filter value is not one the index stores/);
+  assert.match(w, /facet="language", facet="library"\) and retry/);
+  assert.doesNotMatch(w, /parent_record/);
+});
+
+test('a zero under parent_record says which form of the id it takes', () => {
+  for (const filters of [{ parent_record: ['id991'] }, { parent_record: ['id991'], object_type: ['volume'] }]) {
+    const [w] = detectVocabularyWarnings({ filters }, 0);
+    assert.match(w, /parent_record takes the bare digits/);
+  }
 });
 
 // --- detectSameDimensionFacetWarnings ------------------------------------------

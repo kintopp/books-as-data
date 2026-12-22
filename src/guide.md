@@ -12,7 +12,7 @@ books, so treat every figure as an order of magnitude, and re-derive current
 numbers with `sgbr_facet_values` when they matter.
 
 The server appends `⚠` warnings. Query-shape and vocabulary warnings (boolean
-words, `field:value`, a stale vocabulary value), an `sgbr_facet_values` facet
+words, `field:value`, a stale or unknown filter value), an `sgbr_facet_values` facet
 clashing with its own filter, and a search page past the last one mean the
 numbers answer a different question: fix the call and re-issue it. Every other `⚠` note (image sizing, a short page, locate
 coverage, facet integrity, an `sgbr_facet_breakdown` axis you also filter)
@@ -370,7 +370,7 @@ form alone — and that ratio worsens the further back you go.
   `sgbr_facet_values` first. Two exceptions: `object_type` takes friendly keys
   (`work`/`foldout`/`volume`/`multivolume`), never the `Einzelseite` you'd read;
   and `parent_record` takes the facet's bare digits (`991…`), never the parent's
-  own `id991…` record id, which returns a clean zero with no warning.
+  own `id991…` record id, which matches nothing.
 - **`content_flags` is not a controlled vocabulary.** ~9,400 values: some fifteen
   real pipeline flags (`IMAGE_ON_PAGE`, `CHAPTER_START`, `INDEX`, …) among thousands
   of German volume-designation templates (`Beschreibung: Bd. #`) that outrank

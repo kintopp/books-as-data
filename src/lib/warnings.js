@@ -142,7 +142,7 @@ const VOCABULARY_DIMENSIONS = new Set(
 );
 
 /**
- * Warn when a query narrowed by a pinned-vocabulary dimension returned NOTHING.
+ * Warn when a query narrowed by a filter value returned NOTHING.
  *
  * This is the migration trap made visible. A term filter on a value the backend has
  * renamed answers HTTP 200 with zero hits, which is indistinguishable from an honest
@@ -150,8 +150,11 @@ const VOCABULARY_DIMENSIONS = new Set(
  * affected call then looks like a successful search of a corpus that happens to
  * contain nothing.
  *
- * Deliberately narrow: only fires at EXACTLY zero and only when a pinned
- * dimension was used, and costs no extra backend call. A legitimately empty
+ * An un-pinned dimension empties the same way on a guessed value (`German` for
+ * `Deutsch`), so it warns too, with the plainer remedy of looking the value up.
+ *
+ * Deliberately narrow: only fires at EXACTLY zero and only when a filter
+ * was used, and costs no extra backend call. A legitimately empty
  * query also fires it, so the text names that cause too and says how the facet
  * tells the two apart. Pure — `total` is the shaped
  * response's own count.
@@ -161,7 +164,19 @@ export function detectVocabularyWarnings(args, total) {
   const dims = Object.keys(args?.filters || {});
   const used = dims.filter((d) => VOCABULARY_DIMENSIONS.has(d));
   if (args?.full_text_only) used.push('full_text_only');
-  if (!used.length) return [];
+  const parentNote = dims.includes('parent_record')
+    ? ' parent_record takes the bare digits, without the "id" prefix of a record id.'
+    : '';
+  if (!used.length) {
+    if (!dims.length) return [];
+    return [
+      `Zero results while narrowing by ${dims.join(', ')}. Either nothing matches this query with this ` +
+      'narrowing, or a filter value is not one the index stores: filters match stored values exactly, most of ' +
+      'them German (language "Deutsch", not "German"), and an unknown value matches nothing rather than ' +
+      'erroring. Before concluding the corpus has none, look the values up with sgbr_facet_values ' +
+      `(${dims.map((d) => `facet="${d}"`).join(', ')}) and retry.${parentNote}`,
+    ];
+  }
   // Naming ONLY the pinned dimensions is a misattribution when the call narrows
   // by others too: every filter value has to match a live facet value exactly,
   // so an abbreviated one (`BSB` for `BSB (Google Books Partnership)`) empties
@@ -172,6 +187,7 @@ export function detectVocabularyWarnings(args, total) {
   const alsoCheck = others.length
     ? ` The other values in this call (${others.join(', ')}) can empty it the same way: filters `
       + 'match facet values exactly, so an abbreviated or guessed one also returns a clean zero.'
+      + parentNote
     : '';
   // A value the caller passed verbatim can be re-read and retried. One the server
   // maps for them (a `valueMap` key, `full_text_only`) cannot: the schema admits

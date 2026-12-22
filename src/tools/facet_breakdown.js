@@ -319,7 +319,11 @@ export function registerFacetBreakdownTool(server) {
       // sends the model off broadening the query instead of re-checking the value.
       // Same detector sgbr_search and sgbr_facet_values use; an empty axis is this
       // tool's zero-result case, since it computes no separate hit count to test.
-      const [staleVocabulary] = detectVocabularyWarnings(args, 0);
+      // Pinned dimensions only: a sparse dimension (genre) also leaves an axis empty
+      // over records that do match, where "zero results" would be false.
+      const pinned = args.full_text_only
+        || Object.keys(args.filters ?? {}).some((d) => FACET_DIMENSIONS[d].vocabulary);
+      const [staleVocabulary] = pinned ? detectVocabularyWarnings(args, 0) : [];
       const emptyAxisAdvice = staleVocabulary
         ? `${staleVocabulary} Otherwise, try a broader query or fewer filters.`
         : 'Try a broader query or fewer filters.';
