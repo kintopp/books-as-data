@@ -141,7 +141,7 @@ test('search: an unknown filter value explains a zero alone, and nothing else wa
   serveIndex([], 0);
   const w = await warningsOf({ query: 'Basel', filters: { language: ['Teutsch'] } });
   assert.equal(w.length, 1, w.join(' | '));
-  assert.match(w[0], /language "Teutsch"/);
+  assert.match(w[0], /language "Teutsch", so nothing can match with that filter/);
 });
 
 test('search: a zero under a stored filter value does not blame the filter', async () => {

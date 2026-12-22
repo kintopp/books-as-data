@@ -160,7 +160,9 @@ export function detectUnknownValueWarnings(check) {
     ];
   };
   return [
-    ...warn(check.filters, 'that adds nothing to this result.'),
+    ...warn(check.filters, check.emptied
+      ? 'nothing can match with that filter.'
+      : 'that adds nothing to this result.'),
     ...warn(check.exclude, 'excluding that removed nothing: the records you meant to drop may still be counted.'),
   ];
 }
