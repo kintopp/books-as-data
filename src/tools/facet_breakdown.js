@@ -13,8 +13,10 @@ import { buildFacetResponse, hasValue } from '../lib/facet.js';
 import { buildFacetBreakdownResponse, buildAxisMeta } from '../lib/facet_breakdown.js';
 import { buildApplied, narrowsDimension } from '../lib/applied.js';
 import {
-  assertQuery, detectQueryWarnings, detectSameDimensionFacetWarnings, detectVocabularyWarnings, withWarnings,
+  assertQuery, detectQueryWarnings, detectSameDimensionFacetWarnings, detectUnknownValueWarnings,
+  detectVocabularyWarnings, withWarnings,
 } from '../lib/warnings.js';
+import { checkFilterValues } from '../lib/filter_check.js';
 import { withTool } from '../lib/tool.js';
 import { ToolError } from '../lib/errors.js';
 import {
@@ -323,7 +325,10 @@ export function registerFacetBreakdownTool(server) {
       // over records that do match, where "zero results" would be false.
       const pinned = args.full_text_only
         || Object.keys(args.filters ?? {}).some((d) => FACET_DIMENSIONS[d].vocabulary);
-      const [staleVocabulary] = pinned ? detectVocabularyWarnings(args, 0) : [];
+      // No separate hit count here, so every value is checked.
+      const check = await checkFilterValues(args, null, { signal });
+      const unknownValues = detectUnknownValueWarnings(check);
+      const [staleVocabulary] = check.emptied ? unknownValues : pinned ? detectVocabularyWarnings(args, 0) : [];
       const emptyAxisAdvice = staleVocabulary
         ? `${staleVocabulary} Otherwise, try a broader query or fewer filters.`
         : 'Try a broader query or fewer filters.';
@@ -349,7 +354,8 @@ export function registerFacetBreakdownTool(server) {
       // only as an all-zero grid, never as the empty axis handled above.
       const gridEmpty = shaped.structured.rows.every((r) => r.cells.every((c) => c.count === 0));
       const { structured, text } = withWarnings(shaped, [
-        ...(gridEmpty ? detectVocabularyWarnings(args, 0) : []),
+        ...unknownValues,
+        ...(gridEmpty ? detectVocabularyWarnings(args, 0, check) : []),
         ...detectQueryWarnings(args.query),
         ...detectSameDimensionFacetWarnings(args, [args.facet, args.breakdown], 'axis'),
         ...axisWarnings,

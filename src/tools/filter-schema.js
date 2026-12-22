@@ -85,8 +85,8 @@ export const filtersSchema = z.object(filterProps).strict();
 // `exclude` takes the same dimension → values shape as `filters`, as one map (a
 // dimension enum + one value schema) instead of seventeen properties, since
 // `filters` already lists every dimension with its label. The stale-value caveat
-// matters more here than for `filters`: a value matching nothing excludes nothing,
-// the result looks like success, and the zero-result warning can never fire for it.
+// matters more here than for `filters`: a value matching nothing excludes nothing, and
+// the result looks like success; only the best-effort lib/filter_check.js catches it.
 const valueMapDims = FILTER_DIMENSIONS.filter((d) => FACET_DIMENSIONS[d].valueMap);
 const friendlyKeys = (dim) => Object.keys(FACET_DIMENSIONS[dim].valueMap);
 const excludeMap = z.partialRecord(z.enum(FILTER_DIMENSIONS), z.array(z.string()).superRefine(checkValues))
@@ -113,7 +113,7 @@ const refuseProtoKey = (raw, ctx) => {
 export const excludeSchema = z.preprocess(refuseProtoKey, excludeMap).optional().describe(
   'Drop records carrying ANY of these values, per dimension (same keys and exact values as '
   + '`filters`). Unlike a filter it keeps records with no value for that dimension, e.g. the '
-  + 'untyped records filters.object_type can never reach. A misspelled value silently excludes '
+  + 'untyped records filters.object_type can never reach. A misspelled value excludes '
   + 'nothing — take values from sgbr_facet_values.'
   + valueMapDims.map((d) => ` ${d} takes only the friendly keys ${friendlyKeys(d).join(', ')}, never the facet's raw labels.`).join(''),
 );

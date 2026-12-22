@@ -6,7 +6,8 @@ import { graphqlRequest } from '../graphql/client.js';
 import { buildSearchVariables } from '../search/compiler.js';
 import { buildSearchResponse, pastEndWarnings, pastResultWindow, shortPageWarnings } from '../lib/record.js';
 import { buildApplied } from '../lib/applied.js';
-import { assertQuery, detectQueryWarnings, detectSpellingWarnings, detectVocabularyWarnings, withWarnings } from '../lib/warnings.js';
+import { assertQuery, detectQueryWarnings, detectSpellingWarnings, detectUnknownValueWarnings, detectVocabularyWarnings, withWarnings } from '../lib/warnings.js';
+import { checkFilterValues } from '../lib/filter_check.js';
 import { withTool } from '../lib/tool.js';
 import { ToolError } from '../lib/errors.js';
 import {
@@ -170,10 +171,12 @@ export function registerSearchTool(server) {
       const shaped = buildSearchResponse(search, {
         page, pageSize, sort: args.sort, applied: buildApplied(args, { includeScope: true }),
       });
+      const check = await checkFilterValues(args, shaped.structured.total, { signal: ctx?.mcpReq?.signal });
       const warnings = [
         ...detectQueryWarnings(args.query),
-        ...detectVocabularyWarnings(args, shaped.structured.total),
-        ...detectSpellingWarnings(args, shaped.structured.total),
+        ...detectUnknownValueWarnings(check),
+        ...detectVocabularyWarnings(args, shaped.structured.total, check),
+        ...detectSpellingWarnings(args, shaped.structured.total, check),
         ...shortPageWarnings(shaped.structured),
         ...pastEndWarnings(shaped.structured),
       ];

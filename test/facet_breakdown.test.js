@@ -400,6 +400,22 @@ test('facet_breakdown handler: an empty axis without a vocabulary filter keeps t
   assert.doesNotMatch(text, /occasionally renames/);
 });
 
+test('facet_breakdown handler: an empty axis under an unknown filter value names that value', async () => {
+  const empty = { facetFiltered: { count: 0, nbTotal: 0, othersCount: 0, values: [] } };
+  const stub = installFetchStub(makeRouter({ graphql: { FacetFilter: empty, Search: { search: { totalCount: 0 } } } }));
+  try {
+    const res = await captureHandler(registerFacetBreakdownTool)({
+      facet: 'language', breakdown: 'genre', query: '', scope: 'all', full_text_only: false, size: 10, breakdown_size: 10,
+      filters: { library: ['Unbekannte Bibliothek'] },
+    }, { mcpReq: {} });
+    assert.equal(res.isError, true);
+    assert.match(res.content[0].text, /No record in the whole index has library "Unbekannte Bibliothek"/);
+  } finally {
+    stub.restore();
+    clearGraphqlCache();
+  }
+});
+
 // fetchStatsCells: a narrowed grid is trusted only once two stats calls agree.
 const crosstab = captureHandler(registerFacetBreakdownTool);
 const LANGS = [['Deutsch', 60], ['Französisch', 40]];

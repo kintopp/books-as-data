@@ -257,7 +257,8 @@ src/
                       client shares), tool.js (withTool handler wrapper),
                       resolve.js (id → scan_id resolution), cache.js
                       (LRU+TTL+dedup), auth.js (bearer token seam), errors.js,
-                      warnings.js (query-misuse hints), vision.js (image
+                      warnings.js (query-misuse hints), filter_check.js
+                      (filter values no record has), vision.js (image
                       delivery-size solver), progress.js (progress
                       notifications), guide.js (splits guide.md into
                       topics), origin.js (the HTTP entry's Origin/Host
