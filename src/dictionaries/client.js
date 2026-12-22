@@ -37,6 +37,8 @@ const SOURCES = {
   campe: woerterbuchnetz('Campe', 'Campe'),
 };
 
+export const DICTIONARY_NAMES = Object.freeze(Object.keys(SOURCES));
+
 // The link is shown to the user, so only the dictionaries' own https pages pass.
 const LINK_HOSTS = new Set(['digital.idiotikon.ch', 'woerterbuchnetz.de']);
 function safeLink(raw) {

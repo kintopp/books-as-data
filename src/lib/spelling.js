@@ -6,7 +6,7 @@
 import { SEARCH_QUERY, FACET_FILTERED_QUERY } from '../graphql/operations.js';
 import { graphqlRequest } from '../graphql/client.js';
 import { buildSearchVariables, buildFacetVariables } from '../search/compiler.js';
-import { fetchDictionaryEntries } from '../dictionaries/client.js';
+import { DICTIONARY_NAMES, fetchDictionaryEntries } from '../dictionaries/client.js';
 import { buildSearchResponse } from './record.js';
 import { buildFacetResponse } from './facet.js';
 import { createAsyncCache } from './cache.js';
@@ -26,8 +26,6 @@ const counts = createAsyncCache({ max: SPELLING_COUNT_CACHE_MAX, ttlMs: SPELLING
 const shared = createLimiter(SPELLING_SHARED_CONCURRENCY);
 
 const noop = () => {};
-
-const SOURCES = ['idiotikon', 'adelung', 'campe'];
 
 const isBareWord = (w) => /^\p{L}+$/u.test(w);
 // A word of letters goes out bare, and so does a stem the caller searched with.
@@ -167,7 +165,7 @@ export async function runSpellingVariants(args, { signal, report = noop } = {}) 
   async function rareSamples(e) {
     const [added, plain] = await Promise.all([
       search(exclusionQuery(e.form), 1, SPELLING_RARE_PAGE_SIZE),
-      search(clause(e.form), 1, SPELLING_RARE_PAGE_SIZE),
+      ft ? search(clause(e.form), 1, SPELLING_RARE_PAGE_SIZE) : [],
     ]);
     const snippetOf = new Map(plain.map((r) => [r.id, r.snippets?.[0]]));
     return added.slice(0, SPELLING_RARE_SAMPLES)
@@ -183,7 +181,7 @@ export async function runSpellingVariants(args, { signal, report = noop } = {}) 
       });
       return { name, status: 'ok', entries };
     } catch (err) {
-      if (signal?.aborted) throw err;
+      throwIfAborted(signal, err);
       return { name, status: 'failed', entries: [] };
     }
   }
@@ -191,8 +189,8 @@ export async function runSpellingVariants(args, { signal, report = noop } = {}) 
   try {
     // 1a. Dictionaries. Only the term leaves for them, never the caller's other forms.
     const lookups = isBareWord(term)
-      ? await Promise.all(SOURCES.map(lookUp))
-      : SOURCES.map((name) => ({ name, status: 'skipped', entries: [] }));
+      ? await Promise.all(DICTIONARY_NAMES.map(lookUp))
+      : DICTIONARY_NAMES.map((name) => ({ name, status: 'skipped', entries: [] }));
     throwIfAborted(signal);
     const found = selectDictionaryForms(term, Object.fromEntries(lookups.map((l) => [l.name, l.entries])));
 
@@ -208,9 +206,7 @@ export async function runSpellingVariants(args, { signal, report = noop } = {}) 
       }
       return byLower.get(lower);
     };
-    for (const form of candidates) {
-      if (!inBase(form)) entryFor(form).origin = ['model'];
-    }
+    for (const form of candidates) entryFor(form).origin = ['model'];
     // A form that adds nothing is reported unless only the rules made it.
     const listedAtZero = (e) => e.origin.some((o) => o !== 'rule');
     const { forms: ruled, overflow } = ruleForms(term);

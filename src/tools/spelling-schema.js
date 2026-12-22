@@ -3,6 +3,7 @@
 
 import { z } from 'zod';
 import { yearSchema } from './filter-schema.js';
+import { DICTIONARY_NAMES } from '../dictionaries/client.js';
 import {
   SPELLING_TERM_MIN_LEN, SPELLING_TERM_MAX_LEN, SPELLING_MAX_CANDIDATES, SPELLING_MAX_USED_FORMS,
   SPELLING_DEFAULT_YEAR_FROM, SPELLING_DEFAULT_YEAR_TO, SPELLING_MAX_LANGUAGES, SPELLING_SCOPES, SPELLING_MAX_MAX_FORMS,
@@ -42,7 +43,7 @@ export const spellingInputSchema = z.object({
   ),
 }).strict();
 
-const origin = z.array(z.enum(['model', 'rule', 'idiotikon', 'adelung', 'campe']));
+const origin = z.array(z.enum(['model', 'rule', ...DICTIONARY_NAMES]));
 
 const sample = z.object({
   id: z.string(), year: z.string().nullable(), rank: z.number().int(),
@@ -79,7 +80,7 @@ export const spellingOutputSchema = z.object({
   omitted_forms: z.array(z.object({ form: z.string(), origin, records_added: z.number().int().nullable() })),
   dictionary_words: z.array(z.string()),
   sources: z.array(z.object({
-    name: z.enum(['idiotikon', 'adelung', 'campe']), status: z.enum(['ok', 'failed', 'skipped']), forms: z.number().int(),
+    name: z.enum(DICTIONARY_NAMES), status: z.enum(['ok', 'failed', 'skipped']), forms: z.number().int(),
   })),
   incomplete: z.boolean(),
 });
