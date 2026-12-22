@@ -143,8 +143,10 @@ export function getCopies(record) {
     else if (c.url && !isFoldout(record)) external.push({ label: labelOf(c), url: c.metadata?.source?.[0]?.link || c.url });
   }
   const urns = entries(record, 'locationDigital').map((m) => m.link || '');
-  const scans = getScanIds(record).map((scanId) => {
-    const recordId = [...local.keys()].find((id) => id.endsWith(`_${scanId}`));
+  const scanIds = getScanIds(record);
+  const scans = scanIds.map((scanId) => {
+    // A single-volume work is listed under its own id, without a scan suffix.
+    const recordId = [...local.keys()].find((id) => id.endsWith(`_${scanId}`) || (scanIds.length === 1 && id === record.id));
     return {
       scan_id: scanId,
       label: local.get(recordId) || null,
@@ -167,6 +169,7 @@ function buildDigital(record) {
   const copies = getCopies(record);
   return prune({
     scan_id: scans[0] || null,
+    scan_label: scans.length === 1 ? copies.scans[0].label : null,
     scan_ids: scans.length > 1 ? scans : null,
     scans: scans.length > 1 ? copies.scans.slice(0, RECORD_COPIES_CAP) : null,
     external_copies: copies.external.slice(0, RECORD_COPIES_CAP),
@@ -447,7 +450,7 @@ function renderRecordText(r) {
   if (d.scan_id || d.full_text_available) {
     dig.push(d.full_text_available ? 'full text available' : 'no indexed full text');
   }
-  if (d.scan_id) dig.push(`scan id ${d.scan_id}`);
+  if (d.scan_id) dig.push(`scan id ${d.scan_id}${d.scan_label ? ` (${d.scan_label})` : ''}`);
   if (d.file_count) dig.push(d.file_count);
   if (d.license) dig.push(`license ${d.license.label}`);
   if (dig.length) lines.push('', `Digital: ${dig.join(' · ')}`);

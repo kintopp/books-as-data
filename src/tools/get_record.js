@@ -45,6 +45,9 @@ const agentOut = z.object({
 });
 const digitalOut = z.object({
   scan_id: z.string().optional(),
+  scan_label: z.string().optional().describe(
+    'The website\'s label for the record\'s one scan: library, shelfmark and, for a volume, which one it is.'
+  ),
   scan_ids: z.array(z.string()).optional().describe(
     `Every scan this record lists, when there is more than one (${MULTI_SCAN_KINDS}). ` +
     'sgbr_get_fulltext, sgbr_get_page_ocr and sgbr_inspect_image refuse this record\'s id; pass one of these as ' +
