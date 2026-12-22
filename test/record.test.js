@@ -651,3 +651,21 @@ test('a single-scan record keeps its URN and the page hint on its own link', () 
   assert.equal('scans' in structured.digital, false);
   assert.match(text, /\(append \?page=N to open a scanned page\)/);
 });
+
+test('a volume\'s own record says which volume it is, in both channels', () => {
+  const { structured, text } = buildRecordResponse(raw('id991_ZBZ-00000002', {
+    titleInfoMainTitle: ['Reise'], sgbrScannedDigIds: ['ZBZ-00000002'],
+    mediaIiif: [{ extended: JSON.stringify({ content: [manifestEntry('id991_ZBZ-00000002', 'NR 811 Theil 2')] }) }],
+  }));
+  assert.equal(assertWireValid(recordOutput, structured).digital.scan_label, 'NR 811 Theil 2');
+  assert.match(text, /scan id ZBZ-00000002 \(NR 811 Theil 2\)/);
+  assert.equal('scan_label' in buildRecordResponse(multiCopyWork()).structured.digital, false, 'several scans are labelled in scans');
+});
+
+test('a single-volume work, listed under its bare id, is labelled too', () => {
+  const { structured } = buildRecordResponse(raw('id993', {
+    titleInfoMainTitle: ['Kalender'], sgbrScannedDigIds: ['UBBS-00000003'],
+    mediaIiif: [{ extended: JSON.stringify({ content: [manifestEntry('id993', 'UBH Un 207:1896')] }) }],
+  }));
+  assert.equal(structured.digital.scan_label, 'UBH Un 207:1896');
+});

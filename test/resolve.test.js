@@ -55,6 +55,23 @@ test('supplying both id and scan_id does not attribute the unverified id', async
   assert.equal(calls(), 0);
 });
 
+test('a volume record id beside another volume\'s scan_id is refused, naming both', async () => {
+  const calls = stubRecord(record('never-fetched'));
+  await assert.rejects(
+    resolveScanTarget({ id: 'id991_ZHBL-00095781', scan_id: 'ZHBL-00095782' }, { missing: MISSING }),
+    (e) => /is scan "ZHBL-00095781", not "ZHBL-00095782"/.test(e.message) && /only one of/.test(e.suggestion),
+  );
+  assert.equal(calls(), 0);
+});
+
+test('an id that agrees with scan_id, or names no scan, is not refused', async () => {
+  stubRecord(record('never-fetched'));
+  for (const id of ['id991_ZHBL-00095782', 'id991', 'ZHBL-00095782_00000022']) {
+    const out = await resolveScanTarget({ id, scan_id: 'zhbl-00095782' }, { missing: MISSING });
+    assert.equal(out.scanId, 'ZHBL-00095782', id);
+  }
+});
+
 test('a record id resolves to its scan id with a verified recordId', async () => {
   const calls = stubRecord(record('rec-scan-1', [scanEntry('UBBS-42')]));
   const out = await resolveScanTarget({ id: 'rec-scan-1' }, { missing: MISSING });

@@ -44,7 +44,18 @@ export async function resolveScanTarget({ id, scan_id: scanIdArg }, { signal, mi
   const providedRecordId = id?.trim() || null;
   // Scan ids are uppercase and every downstream id comparison is case-sensitive.
   const scanId = (scanIdArg?.trim() || '').toUpperCase();
-  if (scanId) return { scanId, recordId: null };
+  if (scanId) {
+    // A volume's record id names its scan, so a contradiction needs no lookup. Any other
+    // id stays unverified: a work or a plate may well belong to this scan.
+    const own = /_([A-Z]+-\d+)$/i.exec(providedRecordId || '')?.[1].toUpperCase();
+    if (own && own !== scanId) {
+      throw new ToolError(
+        `Record "${providedRecordId}" is scan "${own}", not "${scanId}".`,
+        'Pass only one of `id` and `scan_id`: the one for the volume or copy you mean.',
+      );
+    }
+    return { scanId, recordId: null };
+  }
 
   if (!providedRecordId) {
     throw new ToolError(
