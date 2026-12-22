@@ -109,6 +109,76 @@ test('search: compiles the request, shapes hits, and fills both channels', async
   assert.equal(res.content[0].type, 'text');
 });
 
+// A backend whose index holds only `stored` values: a count of one value alone (the
+// empty query) answers from it, and the search itself answers `total`.
+function serveIndex(stored, total) {
+  return serve({
+    graphql: {
+      Search: (vars) => {
+        const named = JSON.stringify(vars.filters);
+        return { search: searchPayload([], { totalCount: vars.query ? total : Number(stored.some((v) => named.includes(v))) }) };
+      },
+    },
+  });
+}
+const warningsOf = async (args) => (await search({ ...SEARCH_ARGS, ...args }, { mcpReq: {} })).structuredContent.warnings ?? [];
+
+test('search: an unknown filter value beside a stored one is named, and only it', async () => {
+  serveIndex(['Deutsch'], 120);
+  const w = (await warningsOf({ query: 'Basel Rhein', filters: { language: ['Deutsch', 'German'] } })).join(' ');
+  assert.match(w, /No record in the whole index has language "German", so that adds nothing/);
+  assert.match(w, /facet="language"/);
+});
+
+test('search: an unknown excluded value is named, a stored one is not', async () => {
+  serveIndex(['Latein'], 120);
+  const w = await warningsOf({ query: 'Basel Rhein', exclude: { language: ['Latein', 'Germanisch'] } });
+  assert.equal(w.length, 1);
+  assert.match(w[0], /has language "Germanisch", so excluding that removed nothing/);
+});
+
+test('search: an unknown filter value explains a zero alone, and nothing else warns', async () => {
+  serveIndex([], 0);
+  const w = await warningsOf({ query: 'Basel', filters: { language: ['Teutsch'] } });
+  assert.equal(w.length, 1, w.join(' | '));
+  assert.match(w[0], /language "Teutsch"/);
+});
+
+test('search: a zero under a stored filter value does not blame the filter', async () => {
+  serveIndex(['Rätoromanisch'], 0);
+  assert.deepEqual(await warningsOf({ query: 'Heirat', filters: { language: ['Rätoromanisch'] } }), []);
+});
+
+test('search: one filter value that found records costs no extra request', async () => {
+  const calls = serveIndex([], 5);
+  assert.deepEqual(await warningsOf({ query: 'Basel Rhein', filters: { language: ['Dänisch'] } }), []);
+  assert.equal(calls.length, 1);
+});
+
+test('search: a failed value check leaves the result standing, with the open-ended warning', async () => {
+  serve({
+    graphql: {
+      Search: (vars) => ({ search: vars.query ? searchPayload([], { totalCount: 0 }) : { totalCount: null } }),
+    },
+  });
+  const res = await search({ ...SEARCH_ARGS, query: 'Basel Rhein', filters: { language: ['Ungeprüft'] } }, { mcpReq: {} });
+  assert.notEqual(res.isError, true, res.content[0].text);
+  assert.match(res.structuredContent.warnings.join(' '), /Either nothing matches this query with this narrowing/);
+});
+
+test('facet_values: an unknown filter value beside a stored one is named', async () => {
+  stub = installFetchStub(makeRouter({
+    graphql: {
+      FacetFilter: { facetFiltered: facetPayload('library', [['Bern, UB', 5]]) },
+      Search: (vars) => ({
+        search: searchPayload([], { totalCount: vars.query || JSON.stringify(vars.filters).includes('Isländisch') ? 5 : 0 }),
+      }),
+    },
+  }));
+  const res = await facetValues({ ...FACET_ARGS, query: 'Basel', filters: { language: ['Isländisch', 'Icelandic'] } }, { mcpReq: {} });
+  assert.match(res.structuredContent.warnings.join(' '), /language "Icelandic", so that adds nothing/);
+});
+
 test('search: echoes narrowing as applied_filters and compiles the filter clauses', async () => {
   const calls = serve({ graphql: { Search: { search: searchPayload([], { totalCount: 0 }) } } });
   const res = await search({

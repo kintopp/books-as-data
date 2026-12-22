@@ -521,6 +521,15 @@ export const MAX_FACET_SIZE = 200;
 // inflating validation, cache-key/log serialization, and the request payload.
 export const MAX_FILTER_VALUES_PER_DIMENSION = 50;
 
+// The check that filter values exist (lib/filter_check.js): one small count per value,
+// kept for a day since the vocabularies change only with a platform release. It is an
+// extra on a finished result, so it gets one short attempt.
+export const FILTER_CHECK_CACHE_MAX = 2000;
+export const FILTER_CHECK_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+export const FILTER_CHECK_CONCURRENCY = 6;
+export const FILTER_CHECK_MAX_VALUES = 50;
+export const FILTER_CHECK_TIMEOUT_MS = 5_000;
+
 // sgbr_facet_breakdown (cross-tab) axis sizes — deliberately smaller than
 // sgbr_facet_values' 20/200: a full N×M grid ships as ONE `stats` queryFilters
 // payload (rdv-stats-crosstab.md *(internal)*), and the spike only validated up to 5×5.

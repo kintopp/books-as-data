@@ -10,8 +10,9 @@ import { buildFacetResponse } from '../lib/facet.js';
 import { buildApplied } from '../lib/applied.js';
 import {
   assertQuery, buildFacetIntegrityWarnings, detectQueryWarnings, detectSameDimensionFacetWarnings,
-  detectVocabularyWarnings, withWarnings,
+  detectUnknownValueWarnings, detectVocabularyWarnings, withWarnings,
 } from '../lib/warnings.js';
+import { checkFilterValues } from '../lib/filter_check.js';
 import { withTool } from '../lib/tool.js';
 import { ToolError } from '../lib/errors.js';
 import {
@@ -162,9 +163,11 @@ export function registerFacetValuesTool(server) {
         total,
         applied: buildApplied(args),
       });
+      const check = await checkFilterValues(args, total, { signal });
       const warnings = [
         ...detectQueryWarnings(args.query),
-        ...detectVocabularyWarnings(args, total),
+        ...detectUnknownValueWarnings(check),
+        ...detectVocabularyWarnings(args, total, check),
         ...detectSameDimensionFacetWarnings(args, [args.facet]),
         ...buildFacetIntegrityWarnings(args, shaped.structured),
       ];

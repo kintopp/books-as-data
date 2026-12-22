@@ -141,6 +141,30 @@ const VOCABULARY_DIMENSIONS = new Set(
   Object.entries(FACET_DIMENSIONS).filter(([, d]) => d.vocabulary).map(([name]) => name),
 );
 
+const PARENT_RECORD_NOTE = ' parent_record takes the bare digits, without the "id" prefix of a record id.';
+
+/**
+ * Name the filter and exclude values that checkFilterValues found on no record at all.
+ * Not limited to a zero: beside a valid value, an unknown one leaves a plausible count.
+ */
+export function detectUnknownValueWarnings(check) {
+  const warn = (unknown, effect) => {
+    if (!unknown.length) return [];
+    const dims = [...new Set(unknown.map((u) => u.dim))];
+    return [
+      `No record in the whole index has ${unknown.map((u) => `${u.dim} "${u.value}"`).join(', ')}, so ${effect} ` +
+      'Values must match the stored ones exactly, and most of those are German (language "Deutsch", not "German"): ' +
+      `look them up with sgbr_facet_values (${dims.map((d) => `facet="${d}"`).join(', ')}) and re-issue the call.` +
+      (dims.some((d) => VOCABULARY_DIMENSIONS.has(d)) ? ' The backend occasionally renames these values.' : '') +
+      (dims.includes('parent_record') ? PARENT_RECORD_NOTE : ''),
+    ];
+  };
+  return [
+    ...warn(check.filters, 'that adds nothing to this result.'),
+    ...warn(check.exclude, 'excluding that removed nothing: the records you meant to drop may still be counted.'),
+  ];
+}
+
 /**
  * Warn when a query narrowed by a filter value returned NOTHING.
  *
@@ -156,19 +180,18 @@ const VOCABULARY_DIMENSIONS = new Set(
  * Deliberately narrow: only fires at EXACTLY zero and only when a filter
  * was used, and costs no extra backend call. A legitimately empty
  * query also fires it, so the text names that cause too and says how the facet
- * tells the two apart. Pure — `total` is the shaped
+ * tells the two apart. `check` (checkFilterValues) settles it where it can: silent when an
+ * unknown value already explains the zero, or when every un-pinned value exists. Pure — `total` is the shaped
  * response's own count.
  */
-export function detectVocabularyWarnings(args, total) {
-  if (total !== 0) return [];
+export function detectVocabularyWarnings(args, total, check) {
+  if (total !== 0 || check?.emptied) return [];
   const dims = Object.keys(args?.filters || {});
   const used = dims.filter((d) => VOCABULARY_DIMENSIONS.has(d));
   if (args?.full_text_only) used.push('full_text_only');
-  const parentNote = dims.includes('parent_record')
-    ? ' parent_record takes the bare digits, without the "id" prefix of a record id.'
-    : '';
+  const parentNote = dims.includes('parent_record') ? PARENT_RECORD_NOTE : '';
   if (!used.length) {
-    if (!dims.length) return [];
+    if (!dims.length || check?.complete) return [];
     return [
       `Zero results while narrowing by ${dims.join(', ')}. Either nothing matches this query with this ` +
       'narrowing, or a filter value is not one the index stores: filters match stored values exactly, most of ' +
