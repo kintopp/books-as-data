@@ -515,19 +515,23 @@ function resultNotes(verbCfg, data) {
       ? `, ${axis.others_count.toLocaleString('en-US')} record(s) in the un-shown values` : '';
     notes.push(`${role} truncated — showing the top ${axis.returned}${of} "${axis.dimension}" values${rest}; raise ${flag}`);
   }
-  // The tool searched one volume of a multivolume work; an empty result is not "absent from the work".
-  if (data.siblings?.is_multivolume) {
+  // The tool searched one scan of the work; an empty result is not "absent from the work".
+  const named = (scan) => (data.scan_labels?.[scan] ? `${scan} (${data.scan_labels[scan]})` : scan);
+  if (data.siblings) {
     const { searched_volume: searched, volumes } = data.siblings;
     const others = volumes.filter((v) => v !== searched);
-    notes.push(`multivolume work — searched only volume ${searched} of `
-      + `${volumes.length}; other volumes: ${others.join(', ') || '(none other found)'}; `
-      + 'rerun with --scan_id <volume> for each');
+    notes.push(`searched only ${named(searched)}, one of ${volumes.length} scans (volumes or copies); `
+      + `the others: ${others.map(named).join(', ') || '(none other found)'}; `
+      + 'rerun with --scan_id <scan> for each');
   }
   // Scans the record lists beyond what the sibling note covers.
   if (data.unsearched_scans?.length) {
     const more = data.scans_unsearched - data.unsearched_scans.length;
-    notes.push(`not searched: ${data.unsearched_scans.join(', ')}${more > 0 ? `, … (${more} more)` : ''} `
+    notes.push(`not searched: ${data.unsearched_scans.map(named).join(', ')}${more > 0 ? `, … (${more} more)` : ''} `
       + '(other scans this record lists); rerun with --scan_id <scan> for each');
+  }
+  if (data.scan_labels && data.external_copies?.length) {
+    notes.push(`copies hosted elsewhere, not searchable: ${data.external_copies.map((c) => c.url).join(', ')}`);
   }
   // Cross-tab row totals are each value's own facet count, so they cannot be re-derived from the cells.
   if (Array.isArray(data.rows) && data.rows.some((r) => r.total != null)) {

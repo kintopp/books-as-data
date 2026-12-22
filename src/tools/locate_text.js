@@ -21,7 +21,7 @@ import {
 import { fetchCollectionChildren } from '../collection/client.js';
 import { GET_RECORD_QUERY } from '../graphql/operations.js';
 import { graphqlRequest } from '../graphql/client.js';
-import { isEmptyRecord, getManifestUrl } from '../lib/detail.js';
+import { getCopies, isEmptyRecord, getManifestUrl } from '../lib/detail.js';
 import { withTool } from '../lib/tool.js';
 import { progressReporter } from '../lib/progress.js';
 import { isAbort, mapPool } from '../lib/async.js';
@@ -80,8 +80,8 @@ const description =
   '`bbox_px` + `region_pct` ' +
   '(feed `region_pct` to sgbr_inspect_image to crop/verify; `regions` is best-effort and may be ' +
   'empty — the page and snippet still stand). Text is uncorrected Fraktur OCR, so ' +
-  'expect misses. Searches one volume — for a multivolume work it returns the ordered sibling ' +
-  '`volumes` so you can call again with the next `scan_id`, and `unsearched_scans` names any other ' +
+  'expect misses. Searches one scan — for a work with several volumes or copies it returns the ' +
+  '`volumes` list and `scan_labels` so you can call again with another `scan_id`, and `unsearched_scans` names any other ' +
   'scan the record lists (a volume or another library\'s copy) that went unsearched. A fold-out plate `id` is refused (a plate ' +
   'is one page; its scan_id is the parent volume\'s) — pass the parent `scan_id` to search the volume.';
 
@@ -102,7 +102,6 @@ const hitSchema = z.object({
 });
 
 const siblingsSchema = z.object({
-  is_multivolume: z.literal(true),
   searched_volume: z.string(),
   volumes: z.array(z.string()),
 });
@@ -146,6 +145,12 @@ export const outputSchema = z.object({
   // Scans the record lists that neither this call nor `siblings` covers.
   scans_unsearched: z.number(),
   unsearched_scans: z.array(z.string()),
+  scan_labels: z.record(z.string(), z.string()).describe(
+    'The website\'s label (library, shelfmark, volume) by scan id, for the searched scan and the others.'
+  ),
+  external_copies: z.array(z.object({ label: z.string().nullable(), url: z.string() })).describe(
+    'Copies hosted elsewhere, which no tool here can search.'
+  ),
   warnings: z.array(z.string()).optional(),
 });
 
@@ -262,17 +267,20 @@ async function buildHit({ cand, scanId, phraseNorm, level, viewerRecordId, signa
   return shapeLocateHit({ page: cand.page, text: cand.rawTxt, parsed, csLines: cand.csLines }, { phraseNorm, level, viewerRecordId });
 }
 
-// A multivolume work's ordered sibling scan ids, from its parent IIIF
-// Collection. Best-effort: null on any failure, never failing the tool call.
+// What the record says about its other scans: the labelled copies, and the ordered scan
+// ids of its parent IIIF Collection (its volumes, or copies in different libraries).
+// Best-effort: whatever fails is left out, never failing the tool call.
 async function findSiblings(recordId, scanId, signal) {
+  const found = { siblings: null };
   try {
     const record = (await graphqlRequest(GET_RECORD_QUERY, { id: recordId }, { signal }))?.get;
-    const manifestUrl = !isEmptyRecord(record) && getManifestUrl(record);
+    if (isEmptyRecord(record)) return found;
+    found.copies = getCopies(record);
+    const manifestUrl = getManifestUrl(record);
     const children = manifestUrl ? await fetchCollectionChildren(manifestUrl, { signal }) : null;
-    return children?.length ? { is_multivolume: true, searched_volume: scanId, volumes: children } : null;
-  } catch {
-    return null;
-  }
+    if (children?.length) found.siblings = { searched_volume: scanId, volumes: children };
+  } catch { /* keep what was read */ }
+  return found;
 }
 
 export function registerLocateTextTool(server) {
@@ -365,13 +373,13 @@ export function registerLocateTextTool(server) {
         cand, scanId, phraseNorm, level: args.level, viewerRecordId, signal,
       }));
 
-      // The multivolume caveat is rendered once by buildLocateResponse's sibling
+      // The other-scans caveat is rendered once by buildLocateResponse's sibling
       // lines (and carried in structuredContent.siblings/unsearched_scans), never as a warning.
       const response = buildLocateResponse({
         scanId, recordId, phrase: args.phrase, level: args.level, startPage: args.start_page,
         engine: found.engine, pagesScanned: found.pagesScanned, volumePageCount: found.volumePageCount,
         hits, truncated: found.truncationReason != null, truncationReason: found.truncationReason,
-        siblings: await siblings, scanIds, failedPages: found.failed,
+        ...(await siblings), scanIds, failedPages: found.failed,
       });
       const { structured, text } = withWarnings(response, warnings);
       return { content: [{ type: 'text', text }], structuredContent: structured };

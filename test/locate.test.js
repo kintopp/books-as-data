@@ -555,13 +555,13 @@ test('buildLocateResponse leaves truncation_reason null when not truncated', () 
 });
 
 test('buildLocateResponse carries a siblings block through to structured + text', () => {
-  const siblings = { is_multivolume: true, searched_volume: 'ZBZ-00002884', volumes: ['ZBZ-00002884', 'ZBZ-00002885'] };
+  const siblings = { searched_volume: 'ZBZ-00002884', volumes: ['ZBZ-00002884', 'ZBZ-00002885'] };
   const { structured, text } = buildLocateResponse({
     scanId: 'ZBZ-00002884', recordId: 'rec-2', phrase: 'Basel', level: 'line', startPage: 1,
     pagesScanned: 3, volumePageCount: 3, hits: [], truncated: false, siblings,
   });
   assert.deepEqual(structured.siblings, siblings);
-  assert.match(text, /Multivolume work/);
+  assert.match(text, /Searched only ZBZ-00002884, one of 2 scans/);
   assert.match(text, /ZBZ-00002885/);
 });
 

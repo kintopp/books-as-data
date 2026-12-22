@@ -369,7 +369,7 @@ test('locate on a work listing another copy names it on stderr as not searched',
 test('locate on a multivolume work says on stderr that only one volume was searched', async () => {
   const r = await runCli(['locate', 'Basel', '--id', MULTIVOL_ID, '--level', 'line']);
   assert.equal(r.code, 0, r.stderr);
-  assert.match(r.stderr, /note: multivolume work — searched only volume/);
+  assert.match(r.stderr, /note: searched only \S+, one of \d+ scans/);
   assert.match(r.stderr, new RegExp(VOLUMES[1]));
   assert.match(r.stderr, new RegExp(VOLUMES[2]));
   jsonlRows(r.stdout); // notes never reach stdout
