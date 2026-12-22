@@ -40,6 +40,7 @@ import { registerAutocompleteTool } from '../src/tools/autocomplete.js';
 import { registerInspectImageTool } from '../src/tools/inspect_image.js';
 import { registerGetPageOcrTool } from '../src/tools/get_page_ocr.js';
 import { registerLocateTextTool } from '../src/tools/locate_text.js';
+import { registerSpellingVariantsTool } from '../src/tools/spelling_variants.js';
 import { registerGuideTool } from '../src/tools/guide.js';
 import { clearGraphqlCache } from '../src/graphql/client.js';
 import { FACET_DIMENSIONS, GRAPHQL_ENDPOINT, MAX_IMAGE_LONG_EDGE } from '../src/config.js';
@@ -96,6 +97,7 @@ const autocomplete = captureHandler(registerAutocompleteTool);
 const inspectImage = captureHandler(registerInspectImageTool);
 const getPageOcr = captureHandler(registerGetPageOcrTool);
 const locateText = captureHandler(registerLocateTextTool);
+const spellingVariants = captureHandler(registerSpellingVariantsTool);
 const guide = captureHandler(registerGuideTool);
 
 // Direct invocation bypasses zod, so every scenario spells out the defaults.
@@ -363,6 +365,27 @@ const SCENARIOS = [
         args: { ...LOCATE_ARGS, id: 'id991000000000005503', phrase: 'Basel' },
       };
     },
+  },
+  {
+    // A hyphenated term is not looked up in the dictionaries.
+    name: 'spelling_variants: the passages of a form to check',
+    tool: 'sgbr_spelling_variants', handler: spellingVariants, min: 2,
+    make: () => ({
+      fixtures: {
+        graphql: {
+          Search: ({ query, size }) => ({
+            search: size === 0
+              ? searchPayload([], { totalCount: query.includes('|') ? 90 : 40 })
+              : searchPayload([
+                record('ZBZ-00138157_00000165', { titleInfoMainTitle: ['Wehmutter'] }),
+                record('id991104550959705501_UBBS-00173645', { titleInfoMainTitle: ['Die Wehmutter'] }),
+              ], { totalCount: 40 }),
+          }),
+          FacetFilter: { facetFiltered: facetPayload('language', LANGUAGES) },
+        },
+      },
+      args: { term: 'Weh-Mutter', used_forms: [], candidates: ['Wehmutter'], scope: 'all', year_from: 1700, year_to: 1900, max_forms: 15 },
+    }),
   },
   {
     // Static text with no ids; its topic names are guarded by test/guide.test.js.

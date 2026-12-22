@@ -17,12 +17,12 @@ import {
 } from './helpers.js';
 
 // ── Offline-safe: top-level help is static (never connects) ─────────────────────
-test('top-level --help renders statically with all ten verbs', async () => {
+test('top-level --help renders statically with all eleven verbs', async () => {
   const r = await runCli(['--help']);
   assert.equal(r.code, 0);
   assert.match(r.stdout, /Usage: bbad/);
   assert.match(r.stdout, /Commands:/);
-  for (const verb of ['search', 'get', 'facets', 'fulltext', 'comp', 'inspect', 'crosstab', 'pageocr', 'locate', 'guide']) {
+  for (const verb of ['search', 'get', 'facets', 'fulltext', 'comp', 'inspect', 'crosstab', 'pageocr', 'locate', 'spell', 'guide']) {
     assert.match(r.stdout, new RegExp(`\\b${verb}\\b`), `help lists the ${verb} command`);
   }
   assert.match(r.stdout, /stdio only/);
@@ -52,11 +52,11 @@ test('unknown command is a usage error (exit 2), no connection', async () => {
 });
 
 // ── Offline-safe: introspection (spawns server, reads schema, no upstream call) ──
-test('tools --json lists the ten in-scope tools with input schemas', async () => {
+test('tools --json lists the eleven in-scope tools with input schemas', async () => {
   const r = await runCli(['tools', '--json']);
   assert.equal(r.code, 0, r.stderr);
   const tools = JSON.parse(r.stdout);
-  assert.equal(tools.length, 10, `ten tools (got ${tools.length})`);
+  assert.equal(tools.length, 11, `eleven tools (got ${tools.length})`);
   const names = new Set(tools.map((t) => t.name));
   assert.ok(names.has('sgbr_search') && names.has('sgbr_inspect_image'), 'includes search + inspect');
   assert.ok(tools.every((t) => t.inputSchema && typeof t.inputSchema === 'object'), 'each carries an inputSchema');
@@ -70,7 +70,7 @@ test('tools --compact is a small manifest with verb/positional/result/paging', a
   const r = await runCli(['tools', '--compact']);
   assert.equal(r.code, 0, r.stderr);
   const manifest = JSON.parse(r.stdout);
-  assert.equal(manifest.length, 10);
+  assert.equal(manifest.length, 11);
   const search = manifest.find((m) => m.tool === 'sgbr_search');
   assert.equal(search.verb, 'search');
   assert.equal(search.positional, 'query');

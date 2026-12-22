@@ -15,6 +15,7 @@ import { registerAutocompleteTool } from './tools/autocomplete.js';
 import { registerInspectImageTool } from './tools/inspect_image.js';
 import { registerGetPageOcrTool } from './tools/get_page_ocr.js';
 import { registerLocateTextTool } from './tools/locate_text.js';
+import { registerSpellingVariantsTool } from './tools/spelling_variants.js';
 import { registerGuideTool } from './tools/guide.js';
 
 // Some hosts send null for an argument they mean to leave out, and zod applies .default() only
@@ -55,6 +56,7 @@ export function createServer({ icons } = {}) {
   registerInspectImageTool(tools);
   registerGetPageOcrTool(tools);
   registerLocateTextTool(tools);
+  registerSpellingVariantsTool(tools);
   registerGuideTool(tools);
   return server;
 }

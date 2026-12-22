@@ -31,6 +31,11 @@ test('an optional argument sent as null takes its default', async () => {
     const search = await client.callTool({ name: 'sgbr_search', arguments: { query: 'Basel', page_size: null, filters: null, exclude: null } });
     assert.equal(search.isError, undefined, text(search));
     assert.equal(search.structuredContent.page_size, DEFAULT_PAGE_SIZE);
+
+    // Hyphenated, so that the child process does not ask the outside dictionaries.
+    const spelling = await client.callTool({ name: 'sgbr_spelling_variants', arguments: { term: 'Weh-Mutter', language: null, max_forms: null } });
+    assert.equal(spelling.isError, undefined, text(spelling));
+    assert.equal(spelling.structuredContent.applied.language, null);
   });
 });
 

@@ -3,7 +3,7 @@
   "name": "books-as-data",
   "display_name": "Books as Data",
   "description": "Search Books as Data, the joint platform of four Swiss libraries (UB Bern, UB Basel, ZHB Luzern, ZB Zürich): over 750,000 titles from 1700–1900, mostly German, with full text, page images and fold-out plates.",
-  "long_description": "An open-source Model Context Protocol (MCP) server for the \"Books as Data\" platform. It provides natural language access for exploring, searching, and retrieving 750k+ titles from Swiss libraries, 1700–1900 — over a million records, under half with OCR full text. Ten tools cover metadata and keyword search, full record details, breakdowns by facet, exact two-dimension facet cross-tabs, paged OCR full-text retrieval, query autocompletion, AI-based IIIF-image analysis, per-page OCR text with layout coordinates, locating a phrase across a scanned volume's pages, plus the research guidance itself, one topic per call.",
+  "long_description": "An open-source Model Context Protocol (MCP) server for the \"Books as Data\" platform. It provides natural language access for exploring, searching, and retrieving 750k+ titles from Swiss libraries, 1700–1900 — over a million records, under half with OCR full text. Eleven tools cover metadata and keyword search, full record details, breakdowns by facet, exact two-dimension facet cross-tabs, paged OCR full-text retrieval, query autocompletion, AI-based IIIF-image analysis, per-page OCR text with layout coordinates, locating a phrase across a scanned volume's pages, finding period spellings of a German word, plus the research guidance itself, one topic per call.",
   "author": {
     "name": "RISE (University of Basel)",
     "url": "https://rise.unibas.ch"
@@ -80,6 +80,10 @@
     {
       "name": "sgbr_locate_text",
       "description": "Find which scanned page(s) contain a phrase — returns the page, a context snippet, and line/word regions (bbox_px + region_pct for sgbr_inspect_image); searches one volume and lists sibling volumes for multivolume works."
+    },
+    {
+      "name": "sgbr_spelling_variants",
+      "description": "Find further period spellings of a German word and count what they add."
     },
     {
       "name": "sgbr_guide",

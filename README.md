@@ -56,7 +56,7 @@ Please see the [technical guide](docs/technical-guide.md) for details on differe
 
 ## Tools
 
-All ten tools are read-only and return both a human-readable summary (`content[].text`) and structured data (`structuredContent`). A typical flow: search → refine with facets/autocomplete → open a record → read its full text or inspect a page image.
+All eleven tools are read-only and return both a human-readable summary (`content[].text`) and structured data (`structuredContent`). A typical flow: search → refine with facets/autocomplete → open a record → read its full text or inspect a page image.
 
 | Tool | What it does |
 |---|---|
@@ -69,13 +69,14 @@ All ten tools are read-only and return both a human-readable summary (`content[]
 | [`sgbr_autocomplete`](docs/tools.md#sgbr_autocomplete) | Type-ahead title / author / subject suggestions to turn a partial term into search phrases for `sgbr_search`. |
 | [`sgbr_get_page_ocr`](docs/tools.md#sgbr_get_page_ocr) | Fetches one page's OCR text plus its layout regions (block / line / word boxes) from IIIF hOCR, each with pixel `bbox_px` and a percent `region_pct` that feeds straight into `sgbr_inspect_image` to crop and visually verify that exact spot. |
 | [`sgbr_locate_text`](docs/tools.md#sgbr_locate_text) | Finds which page(s) of a scanned book contain a phrase, in one scan volume — asking the platform's IIIF content search first and falling back to a page-by-page scan of the normalised OCR — returning a page, a context snippet, and line/word regions (`bbox_px` + `region_pct`) per hit; also lists sibling volumes for multivolume works. |
+| [`sgbr_spelling_variants`](docs/tools.md#sgbr_spelling_variants) | Finds further period spellings of a German word after a first search, from spelling rules and two outside dictionary services (Schweizerisches Idiotikon; Adelung and Campe at the Wörterbuchnetz), counts what each adds, and returns passages for the ones that need a look. |
 | [`sgbr_guide`](docs/tools.md#sgbr_guide) | Serves the research guidance for the other tools, one topic per call, e.g. the collection, query-syntax traps, historic spelling, OCR, facets, citing pages, fold-out plates. A model reads it before its first search; it comes from the server, so it is always current. |
 
 See [tool descriptions and parameters](docs/tools.md) for the description of each individual tool and its full parameter list.
 
 ## CLI
 
-You can also use a command-line client, `scripts/cli.mjs` (bin `bbad`), with one verb for each of the ten MCP tools. For details, please see the [technical guide](docs/technical-guide.md).
+You can also use a command-line client, `scripts/cli.mjs` (bin `bbad`), with one verb for each of the eleven MCP tools. For details, please see the [technical guide](docs/technical-guide.md).
 
 ## Development
 

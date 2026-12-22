@@ -38,6 +38,7 @@ const REQUIRED_PROPS = {
   sgbr_inspect_image: ['id', 'scan_id', 'page', 'region_pct', 'max_long_edge'],
   sgbr_get_page_ocr: ['id', 'scan_id', 'page', 'level', 'include_text', 'max_regions'],
   sgbr_locate_text: ['id', 'scan_id', 'phrase', 'engine', 'start_page', 'max_pages', 'max_hits', 'level'],
+  sgbr_spelling_variants: ['term', 'used_forms', 'candidates', 'year_from', 'year_to', 'language', 'scope', 'max_forms'],
   sgbr_guide: ['topic'],
 };
 

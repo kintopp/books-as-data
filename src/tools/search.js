@@ -115,7 +115,8 @@ const description =
   'sgbr_get_record. Narrow with `filters` (library, language, genre, object_type/foldouts, …), ' +
   'a `year_from`/`year_to` range, `scope` (title/author/subject/call_number/fulltext/image_description/identifier), or `full_text_only`. ' +
   'For object type (work/multivolume/volume/foldout), filter with `filters.object_type` or survey with sgbr_facet_values — ' +
-  'hits do not carry it; their `availability` tells a fold-out plate from a book.';
+  'hits do not carry it; their `availability` tells a fold-out plate from a book. ' +
+  'For a thorough search on a German word, sgbr_spelling_variants then finds further period spellings.';
 
 // Reject a page whose window runs past the backend's result window, before it
 // reaches the backend as an opaque error. Elasticsearch compares `from + size` (NOT

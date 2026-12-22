@@ -15,13 +15,14 @@ The server appends `⚠` warnings. Query-shape and vocabulary warnings (boolean
 words, `field:value`, a stale vocabulary value), an `sgbr_facet_values` facet
 clashing with its own filter, and a search page past the last one mean the
 numbers answer a different question: fix the call and re-issue it. Every other `⚠` note (image sizing, a short page, locate
-coverage, facet integrity, an `sgbr_facet_breakdown` axis you also filter, a zero for
-a single word) qualifies a result that is still valid; follow the remedy the warning itself
+coverage, facet integrity, an `sgbr_facet_breakdown` axis you also filter, a
+period-spelling hint on a single-word search) qualifies a result that is still valid; follow the remedy the warning itself
 states.
 
 | Tool | Reach for it when |
 |---|---|
 | `sgbr_search` | The workhorse. An empty query + filters/year range is the idiomatic way to browse a slice. |
+| `sgbr_spelling_variants` | After a search on a German word, when the user wants everything: finds further period spellings and checks what they add. |
 | `sgbr_facet_values` | Survey *before* searching: what languages/libraries/years/genres does a query touch? |
 | `sgbr_facet_breakdown` | Two dimensions at once — reach for it before any manual fan-out. |
 | `sgbr_autocomplete` | Turning a half-remembered word into **search phrases**. Not filter values — for those use `sgbr_facet_values` (topic `historic_spelling`, author names). |
@@ -47,8 +48,9 @@ is cheaper and more informative than paging through search results.
   fields with the `scope` argument.
 - OR period spellings wherever recall matters (topic `historic_spelling` lists
   the shifts), and accent variants too — only title/author/subject scope folds
-  them, and never for fold-out plates. A fuzzy `~1` helps only on words of seven
-  letters or more.
+  them, and never for fold-out plates. For a thorough search,
+  `sgbr_spelling_variants` then finds further ones. A fuzzy `~1` helps only on
+  words of seven letters or more.
 - Harvest full-text passages one phrase or single term per call — multi-term
   queries rank fine but snippet almost nothing.
 - Read `availability` values and author name forms live from
@@ -234,7 +236,21 @@ far more records than `Heirat` alone.
 - Spellings of the same word can be OR-ed freely. A different word of the period
   (*Blattern* for *Pocken*, *Ehe* for *Heirat*) or a shift that can make another
   word (*eu*, *ä*→*e*, *s*→*ss*: Feier/Feuer) needs a look at its hits first.
-- To check what a form adds, count `Form -Term` with the exact term, never
+- First search with the spellings you know, OR-ed. For an overview that is
+  usually enough. When the user wants everything, or a dialect or early form is
+  likely, call `sgbr_spelling_variants` with the word, and the forms you searched
+  as `used_forms`. It looks for further forms by spelling rules and in
+  dictionaries (the Idiotikon for Swiss German, Adelung and Campe), and counts
+  only what they add. Put one of your own forms in `candidates` if you doubt it.
+  Build the next search from `suggested_query`. Read the passages of each `check`
+  form before adding it, and when they are unclear and the search matters, show
+  them to the user and ask. Pick period words for the same thing out of
+  `dictionary_words` and pass them as `candidates`; most of that list is
+  unrelated. Then tell the user in a sentence or two which forms you added and
+  what they brought in, and which you left out. A user can make a preference
+  lasting in their host's instructions, e.g. "Don't add period spellings to my
+  Books as Data searches".
+- To check what a form adds yourself, count `Form -Term` with the exact term, never
   `Term*`: a stem exclusion removes every form that begins with the term
   (`Heirath -Heirat*` finds nothing). Then run `sgbr_facet_values` with
   `facet: "language"` over the same query: a form whose added records are mostly

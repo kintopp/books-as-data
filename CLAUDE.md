@@ -7,10 +7,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 A stdio (and Streamable HTTP) **MCP server** that lets an LLM search *"Books as Data"* — the joint
 platform of four Swiss libraries (UB Bern, UB Basel, ZHB Luzern, ZB Zürich),
 coordinated by UB Basel: 750k+ titles, 1700–1900, mostly German, indexed as ~1.07M records (works, digitised volumes, single plates) — through its
-GraphQL API. Ten read-only tools: `sgbr_search`,
+GraphQL API. Eleven read-only tools: `sgbr_search`,
 `sgbr_get_record`, `sgbr_facet_values`, `sgbr_facet_breakdown`,
 `sgbr_get_fulltext`, `sgbr_autocomplete`, `sgbr_inspect_image`,
-`sgbr_get_page_ocr`, `sgbr_locate_text`, and `sgbr_guide`, which serves the
+`sgbr_get_page_ocr`, `sgbr_locate_text`, `sgbr_spelling_variants`, and `sgbr_guide`, which serves the
 research guidance (`src/guide.md`) one topic per call.
 
 Pure Node ESM, **no build step**, no native deps. Requires **Node ≥24.22.1 <25**
@@ -55,8 +55,8 @@ node --test --test-name-pattern="windows a book"    # a single test by name
 
 `scripts/cli.mjs` (bin **`bbad`**) is a headless MCP *client* — it spawns the
 server over the zero-config stdio path and drives the same `callTool()` an LLM
-would, so there is no second query implementation. Ten verbs (`search`, `get`,
-`facets`, `crosstab`, `fulltext`, `comp`, `inspect`, `pageocr`, `locate`, `guide`); stdout is pure JSONL,
+would, so there is no second query implementation. Eleven verbs (`search`, `get`,
+`facets`, `crosstab`, `fulltext`, `comp`, `inspect`, `pageocr`, `locate`, `spell`, `guide`); stdout is pure JSONL,
 counts/warnings/`note:` lines go to stderr; `--fields`/`--json`/`--table`/`--stdin`/
 `--show-call`; `tools --compact` prints an agent-bootstrap manifest. Per-command
 `--help` is read live from each tool's own description + schema (never stale), so the
@@ -113,7 +113,7 @@ uncommitted working tree to production or create a stray project.
 
 ## Packaging (MCPB desktop bundle)
 
-`manifest.json` (MCPB v0.3; the ten tools + five user_config entries — the
+`manifest.json` (MCPB v0.3; the eleven tools + five user_config entries — the
 sensitive `access_token` and four endpoint overrides, each mapped to its `SGBR_*`
 env var) is the source of truth for the Claude Desktop bundle.
 `npm run build:mcpb` (`scripts/build-mcpb.mjs`) stages `src/`, the plugins'
@@ -363,7 +363,7 @@ tool → shaper):
   named once, by an `initialize` line from `src/http.js`'s per-request close hook, in the sibling servers' shape so
   their Railway-log analyses carry over.
 - **`src/server.js`** — `createServer()` builds a fresh `McpServer` and registers
-  the ten tools. It's invoked **per connection**, so it must stay side-effect-free
+  the eleven tools. It's invoked **per connection**, so it must stay side-effect-free
   beyond registration; shared state (caches) lives at module scope in the module
   that owns it, never here. Registration order **is** the `tools/list` order and
   must equal `manifest.json`'s `tools[]` (`test/cache_hints.test.js`). Tools register through
@@ -488,7 +488,7 @@ tool → shaper):
   in `server.js` (in manifest order), `manifest.json` `tools[]`, `REQUIRED_PROPS` in
   `test/smoke.test.js`, a scenario in `test/channel_parity.test.js`, a
   `docs/tools.md` section (then `build:docs`), a `VERBS` row + example in
-  `scripts/cli.mjs`, `src/guide.md`, and the "ten" counts here, in README and in
+  `scripts/cli.mjs`, `src/guide.md`, and the "eleven" counts here, in README and in
   `docs/technical-guide.md` (diagram, CLI verbs, source tree).
 - **Committed files never reference `plans/` or `research/` by path** — those
   dirs are gitignored maintainer-local notes, so a path there is a broken link

@@ -73,6 +73,7 @@ const VERBS = {
   crosstab: { tool: 'sgbr_facet_breakdown',  pos: 'facet', list: 'rows', total: null, cap: 'size' },
   pageocr:  { tool: 'sgbr_get_page_ocr',     pos: 'id',    list: 'regions', total: null, cap: 'max_regions', aside: 'text' },
   locate:   { tool: 'sgbr_locate_text',      pos: 'phrase', list: 'hits', total: null, cap: 'max_hits' },
+  spell:    { tool: 'sgbr_spelling_variants', pos: 'term', list: 'forms', total: null, cap: 'max_forms' },
   guide:    { tool: 'sgbr_guide',            pos: 'topic', single: true },
 };
 const TOOL_TO_VERB = Object.fromEntries(Object.entries(VERBS).map(([v, c]) => [c.tool, v]));
@@ -93,6 +94,7 @@ const VERB_EXAMPLE = {
   crosstab: 'bbad crosstab language --breakdown genre --query Basel --json',
   pageocr:  'bbad pageocr --scan_id ZBZ-00057370 --page 5 --level line',
   locate:   'bbad locate "Beschäftigungen" --scan_id ZBZ-00057370 --level line',
+  spell:    'bbad spell Heirat --used_forms Heirath --used_forms Heyrath --table',
   guide:    'bbad guide query_syntax --fields text',
 };
 // Invariant: every verb has an example. Catches a verb added to VERBS but not here at load.
@@ -553,6 +555,24 @@ function resultNotes(verbCfg, data) {
   if (data.regions_truncated === true) {
     notes.push('some hits\' region lists were trimmed to fit the response budget — '
       + 'refetch a page\'s full regions with `pageocr`');
+  }
+  // The spelling tool's answer is its suggested query, which is in no row; the rest
+  // says what the rows leave out.
+  if (data.suggested_query) {
+    const { forms, records_added: added } = data.all_new;
+    const count = (n) => (n == null ? 'an unmeasured number of' : n.toLocaleString('en-US'));
+    notes.push(`${forms} new form(s) add ${count(added)} record(s) beyond the first search`);
+    notes.push(`suggested query: ${data.suggested_query} (${count(data.combined.records)} records)`);
+    if (data.dictionary_words.length) notes.push(`other dictionary words, not counted: ${data.dictionary_words.join(', ')}`);
+    if (data.omitted_forms.length) {
+      notes.push(`${data.omitted_forms.length} form(s) left out by limits: ${data.omitted_forms.map((f) => f.form).join(', ')} `
+        + '— pass them back as --candidates, or raise --max');
+    }
+    const missed = data.sources.filter((s) => s.status === 'failed').map((s) => s.name);
+    if (missed.length) notes.push(`dictionary not reached: ${missed.join(', ')}`);
+    if (data.incomplete) {
+      notes.push('incomplete — some counts or passages failed or ran out of time (count_failed forms are unmeasured)');
+    }
   }
   const aside = verbCfg.aside ? data[verbCfg.aside] : null;
   if (typeof aside === 'string' && aside.length) {
