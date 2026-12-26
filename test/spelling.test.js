@@ -785,15 +785,33 @@ test('the passages of an entry come from its endings when its first form has non
 });
 
 test('a word the lists do not know is called unknown, in both channels', async () => {
-  unionBackend({ lacrimae: 300 }, 'Latein');
-  const { structured, text } = await run({ term: 'lacrimae', word_language: 'la' }, 1789);
-  assert.equal(structured.in_word_lists, false);
-  assert.match(text, /not in the Latin word list.*nouns and adjectives.*dictionary form/);
+  unionBackend({ scribere: 300, scribebat: 20 }, 'Latein');
+  const { structured, text } = await run({ term: 'scribere', word_language: 'la' }, 1789);
+  assert.deepEqual([structured.in_word_lists, structured.headwords], [false, []]);
+  assert.match(text, /not in the Latin word list.*nouns and adjectives/);
   assert.match(text, /no spelling was tried for it\./);
-  const own = await run({ term: 'lacrimae', word_language: 'la', candidates: ['lacrymae'] }, 1795);
+  const own = await run({ term: 'scribere', word_language: 'la', candidates: ['scribebat'] }, 1795);
   assert.match(own.text, /only the forms you gave were tried\./);
   assert.doesNotMatch(own.text, /no spelling was tried/);
-  assert.equal((await run({ term: 'lacrima', word_language: 'la' }, 1790)).structured.in_word_lists, true);
+  const known = (await run({ term: 'lacrima', word_language: 'la' }, 1790)).structured;
+  assert.deepEqual([known.in_word_lists, known.headwords], [true, []]);
+});
+
+test('an inflected Latin word is looked up under its dictionary form, and both channels say so', async () => {
+  unionBackend({ lacrimae: 300, lacrima: 1700, lacryma: 200 }, 'Latein');
+  const { structured, text } = await run({ term: 'lacrimae', word_language: 'la' }, 1796);
+  assert.deepEqual([structured.term, structured.in_word_lists, structured.headwords], ['lacrimae', true, ['lacrima']]);
+  const words = structured.suggested_query.split('|');
+  assert.ok(['lacrimae', 'lacrima', 'lacryma'].every((w) => words.includes(w)), structured.suggested_query);
+  assert.match(text, /looked up under "lacrima"/);
+});
+
+test('an inflected form of several Latin words names them and picks none', async () => {
+  unionBackend({ primis: 300, primum: 900 }, 'Latein');
+  const { structured, text } = await run({ term: 'primis', word_language: 'la' }, 1797);
+  assert.deepEqual([structured.in_word_lists, structured.headwords], [false, ['primum', 'primus']]);
+  assert.equal(structured.suggested_query, 'primis');
+  assert.match(text, /form of "primum" or "primus".*one of them as `term`/);
 });
 
 test('an entry without passages does not cost a search for every ending', async () => {

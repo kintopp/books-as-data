@@ -102,3 +102,27 @@ export function latinSpellings(term) {
     };
   });
 }
+
+let latinIndex;
+
+/**
+ * The dictionary forms that a Latin `term` without a line of its own is an ending of, sorted. Only
+ * endings that are surely the word's own count: agere would else lead to ager.
+ * @returns {string[]}
+ */
+export function latinHeadwords(term) {
+  latin ??= readTable(LATIN_FILE);
+  const word = term.normalize('NFC');
+  const key = latinKey(word);
+  if (latin.has(key)) return [];
+  if (!latinIndex) {
+    latinIndex = new Map();
+    for (const [head, line] of latin) {
+      const [mark, stem, endings] = line.split('\t', 1)[0].split(':');
+      for (const form of mark === '=' ? new Set(endings.split(',').map((e) => latinKey(stem + e))) : []) {
+        if (!latin.has(form)) latinIndex.set(form, [...latinIndex.get(form) ?? [], head]);
+      }
+    }
+  }
+  return (latinIndex.get(key) ?? []).toSorted().map((h) => (isUpper(word) ? capitalise(h) : h));
+}

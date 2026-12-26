@@ -586,8 +586,12 @@ function resultNotes(verbCfg, data) {
     if (data.sources.some((s) => s.status === 'skipped')) {
       notes.push(`dictionaries not consulted: they ${data.applied.word_language === 'de' ? 'take a single word only' : 'cover German only'}`);
     }
-    if (data.applied.word_language === 'la' && !data.in_word_lists) {
-      notes.push('not in the Latin word list (nouns and adjectives by dictionary form): '
+    if (data.in_word_lists && data.headwords.length) {
+      notes.push(`looked up under its dictionary form "${data.headwords[0]}"`);
+    } else if (data.headwords.length) {
+      notes.push(`can be a form of ${data.headwords.join(' or ')}: ask for one of them`);
+    } else if (data.applied.word_language === 'la' && !data.in_word_lists) {
+      notes.push('not in the Latin word list (nouns and adjectives): '
         + (forms ? 'only the candidates were tried' : 'no spelling was tried'));
     }
     if (data.incomplete) {

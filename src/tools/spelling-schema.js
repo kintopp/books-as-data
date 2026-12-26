@@ -82,6 +82,7 @@ export const spellingOutputSchema = z.object({
   }),
   baseline: z.object({ query: z.string(), records: z.number().int().nullable(), language_share: z.number().nullable() }),
   in_word_lists: z.boolean(),
+  headwords: z.array(z.string()),
   all_new: z.object({ forms: z.number().int(), records_added: z.number().int().nullable() }),
   suggested_query: z.string(),
   combined: z.object({ records: z.number().int().nullable(), gain_pct: z.number().int().nullable() }),

@@ -3,7 +3,7 @@
 
 import { ruleForms } from './spelling_rules.js';
 import { frenchRuleForms } from './spelling_rules_fr.js';
-import { latinSpellings, listedSpellings } from './spelling_list.js';
+import { latinHeadwords, latinSpellings, listedSpellings } from './spelling_list.js';
 import { SPELLING_MAX_RULE_FORMS } from '../config.js';
 
 /**
@@ -15,7 +15,8 @@ import { SPELLING_MAX_RULE_FORMS } from '../config.js';
  * @property {{sure: boolean, ambiguous: boolean}|null} listed  null when no word list has it
  * @property {boolean} [pastCap]
  */
-// Each `suggest` returns { suggestions, traps, listed }: `listed` says whether a word list has the term.
+// Each `suggest` returns { suggestions, traps, listed, headwords }: `listed` says whether a word list has the term,
+// `headwords` names the dictionary forms of a term that is an ending of theirs.
 
 const ofRules = ({ forms, overflow }) => [
   ...forms.map((f) => ({ ...f, pastCap: false })), ...overflow.map((f) => ({ ...f, pastCap: true })),
@@ -26,7 +27,7 @@ const ofList = ({ forms }, rules = []) => forms.map(({ form, origin, sure, ambig
 
 function german(term) {
   const list = listedSpellings(term);
-  return { suggestions: [...ofRules(ruleForms(term)), ...ofList(list)], traps: list.traps, listed: list.forms.length > 0 };
+  return { suggestions: [...ofRules(ruleForms(term)), ...ofList(list)], traps: list.traps, listed: list.forms.length > 0, headwords: [] };
 }
 
 // Wikisource has the old plurals under the modern plural only, so that is looked up too. When
@@ -40,13 +41,15 @@ function french(term) {
     return list.traps.has(form.toLowerCase()) ? entries.map((e) => ({ ...e, listed: { sure: false, ambiguous: true } })) : entries;
   };
   const old = [...ofList(list), ...plurals.flatMap(ofPlural)];
-  return { suggestions: [...ofRules(ruled), ...old], traps: list.traps, listed: old.length > 0 };
+  return { suggestions: [...ofRules(ruled), ...old], traps: list.traps, listed: old.length > 0, headwords: [] };
 }
 
 // One entry per spelling, its endings with it: counted one by one they would be about twenty
 // requests for a word.
+// An ending is looked up under its dictionary form, unless it can be of several.
 function latin(term) {
-  const suggestions = latinSpellings(term).map(({ forms, kind, sure }, i) => ({
+  const headwords = latinHeadwords(term);
+  const suggestions = latinSpellings(headwords.length === 1 ? headwords[0] : term).map(({ forms, kind, sure }, i) => ({
     forms,
     origin: [kind === 'rule' ? 'rule' : 'latin'],
     rules: { own: ['endings'], rule: ['one_letter'] }[kind] ?? [],
@@ -54,7 +57,7 @@ function latin(term) {
     listed: kind === 'rule' ? null : { sure, ambiguous: false },
     pastCap: i >= SPELLING_MAX_RULE_FORMS,
   }));
-  return { suggestions, traps: new Set(), listed: suggestions.length > 0 };
+  return { suggestions, traps: new Set(), listed: suggestions.length > 0, headwords };
 }
 
 export const SPELLING_LANGUAGES = Object.freeze({

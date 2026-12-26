@@ -239,7 +239,7 @@ export async function runSpellingVariants(args, { signal, report = noop } = {}) 
     for (const form of candidates) entryFor(form).origin = ['model'];
     // A form that adds nothing is reported unless only the rules or the word lists gave it.
     const reportedAtZero = (e) => e.origin.some((o) => !shipped.has(o));
-    const { suggestions, traps, listed: inWordLists } = lang.suggest(term);
+    const { suggestions, traps, listed: inWordLists, headwords } = lang.suggest(term);
     const pastCap = new Set();
     for (const s of suggestions) {
       // Of several forms counted as one, those a used stem covers go too; a single one is reported below.
@@ -296,6 +296,7 @@ export async function runSpellingVariants(args, { signal, report = noop } = {}) 
         applied: { word_language: wordLanguage, used_forms: used, year_from: yearFrom, year_to: yearTo, scope, language },
         baseline: { query: baseQuery, records: baseline, language_share: null },
         in_word_lists: inWordLists,
+        headwords,
         all_new: { forms: entries.length, records_added: allAdded },
         ...rest,
         dictionary_words: dictionaryWords,
@@ -448,8 +449,12 @@ export function buildSpellingText(s) {
     + `${pct(baseline.language_share) ? `, ${pct(baseline.language_share)}` : ''}.`,
     newFormsLine(s.all_new, wordLang),
   ];
-  if (applied.word_language === 'la' && !s.in_word_lists) {
-    lines.push(`"${s.term}" is not in the Latin word list, which holds nouns and adjectives by their dictionary form (lacrima, not lacrimae): ${s.all_new.forms ? 'only the forms you gave were tried' : 'no spelling was tried for it'}.`);
+  if (s.in_word_lists && s.headwords.length) {
+    lines.push(`"${s.term}" was looked up under "${s.headwords[0]}", its dictionary form.`);
+  } else if (s.headwords.length) {
+    lines.push(`"${s.term}" can be a form of ${s.headwords.map((h) => `"${h}"`).join(' or ')}: call again with one of them as \`term\` for its spellings.`);
+  } else if (applied.word_language === 'la' && !s.in_word_lists) {
+    lines.push(`"${s.term}" is not in the Latin word list, which holds nouns and adjectives: ${s.all_new.forms ? 'only the forms you gave were tried' : 'no spelling was tried for it'}.`);
   }
   const keep = s.forms.filter((f) => f.outcome === 'keep');
   const check = s.forms.filter((f) => f.outcome === 'check');

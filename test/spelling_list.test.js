@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { latinSpellings, listedSpellings } from '../src/lib/spelling_list.js';
+import { latinHeadwords, latinSpellings, listedSpellings } from '../src/lib/spelling_list.js';
 
 const formsOf = (term) => listedSpellings(term).forms.map((f) => f.form);
 const linesOf = (name) => readFileSync(new URL(`../src/data/${name}`, import.meta.url), 'utf8').trimEnd().split('\n');
@@ -105,6 +105,13 @@ test('a Latin word is sure of the endings it takes, and of no other word built o
     assert.deepEqual(own.filter((f) => !forms.includes(f)), [], `${term}: its own endings`);
     assert.deepEqual(others.filter((f) => forms.includes(f)), [], `${term}: another word's forms`);
   }
+});
+
+test('a Latin ending leads back to its dictionary form, and never by an ending that is in doubt', () => {
+  assert.deepEqual(latinHeadwords('judicis'), ['iudex']);
+  assert.deepEqual(latinHeadwords('Lacrimis'), ['Lacrima']);
+  assert.deepEqual(latinHeadwords('agere'), []);
+  assert.deepEqual(latinHeadwords('lacrima'), [], 'a dictionary form is looked up as it is');
 });
 
 test('an unknown French or Latin word gives nothing', () => {
