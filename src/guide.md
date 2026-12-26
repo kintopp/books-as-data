@@ -325,8 +325,8 @@ far more records than `Heirat` alone.
   looked up: `headwords` lists them, so call again with the one you mean. When
   `headwords` begins with your own term, that was looked up, but the others may be
   meant (*deum*: *deus*). An entry marked `endings` holds the term's own endings that you
-  did not search. An entry marked `ocr_long_s` holds the word as the OCR misreads it
-  (*poffeffio* for *possessio*, or with the ligature, *quæftio*): search with it, but
+  did not search. An entry marked `ocr_long_s` holds the French or Latin
+  word as the OCR misreads it (*queftion*, *poffeffio*, or with the ligature, *quæftio*): search with it, but
   never report it as a period spelling. The same goes for `ocr_tz` in German (*Geseß*
   for *Gesetz*). An entry marked `ligature` holds the word with *æ* or *œ*, and
   one marked `long_s`, in all three languages, the word with the printed ſ

@@ -18,8 +18,15 @@ import { fileURLToPath } from 'node:url';
 import { gunzipSync } from 'node:zlib';
 import { parseArgs } from 'node:util';
 import { frenchPlurals, frenchRuleForms } from '../src/lib/spelling_rules_fr.js';
+import { longSAsF } from '../src/lib/spelling_list.js';
 import { SPELLING_TERM_MIN_LEN, SPELLING_TERM_MAX_LEN } from '../src/config.js';
 
+// Counts of the f-forms that are modern words too, which the library's books can tell from a misread long s.
+const LONG_S_COUNTS = new URL('./french-long-s-counts.tsv', import.meta.url);
+const ALL_RECORDS = { early: 65166, late: 93801 };
+// Books of after 1850 have hardly any long s. Forms that can only be misread (efprit) keep a share of about
+// 0.01 of their earlier frequency there, real words (ferment, fuite) one of 0.3 and more.
+const MAX_LATE_SHARE = 0.03;
 const MIN_TEXTS = 2;
 const MIN_SHARE = 0.5;
 // How many texts a pair needs by the letters its two sides still differ in once the regular
@@ -126,6 +133,7 @@ const MAX_CONTESTED_PCT = 50;
 const pct = (lemma, form) => Math.min(Math.floor(share(lemma, form) * 100), isContested(lemma, form) ? MAX_CONTESTED_PCT : 100);
 const lem17 = [];
 const traps = [];
+const searched = new Set([...modern, ...printed.keys(), ...filedUnder.keys()]);
 let count = 0;
 for (const lemma of [...new Set([...pairs.keys(), ...modern])].filter(fits).sort(byText)) {
   const kept = !modern.has(lemma) || !pairs.has(lemma) ? [] : [...pairs.get(lemma).tagged]
@@ -150,6 +158,7 @@ for (const lemma of [...new Set([...pairs.keys(), ...modern])].filter(fits).sort
   const otherPlurals = plurals.filter(isOther);
   for (const p of plurals) if (!otherPlurals.includes(p)) own.add(mainLemma(p));
   const { forms, overflow } = frenchRuleForms(lemma);
+  for (const f of forms) searched.add(f.form);
   // LEM17's shares say nothing of a word that it lacks (romand), but romans is another word all the same.
   // So is a plural that is a dictionary form itself: mois is none of moi.
   const isTrap = (f) => {
@@ -162,5 +171,12 @@ for (const lemma of [...new Set([...pairs.keys(), ...modern])].filter(fits).sort
 }
 save('french-lem17.tsv', lem17);
 save('french-rule-traps.tsv', traps);
+
+// Misread, sorte is forte: such a form finds the other word.
+const misreadOnly = new Set(readFileSync(LONG_S_COUNTS, 'utf8').split('\n').filter((l) => l && !l.startsWith('#')).map((l) => l.split('\t'))
+  .filter(([, early, late]) => late / ALL_RECORDS.late <= (early / ALL_RECORDS.early) * MAX_LATE_SHARE).map(([form]) => form));
+const isWord = (f) => (printed.get(f)?.texts.size ?? 0) >= MIN_TEXTS || filedUnder.has(f) || (modern.has(f) && !misreadOnly.has(f));
+const longSTraps = [...new Set([...searched].filter((w) => longSAsF(w) !== w).map(longSAsF).filter(isWord))].sort(byText);
+save('french-long-s-traps.tsv', longSTraps);
 const wikiCount = [...wiki.values()].reduce((n, s) => n + s.size, 0);
-console.error(`Wikisource: ${wikiCount} spellings of ${wiki.size} words; LEM17: ${count} of ${lem17.length}; ${traps.length} words with traps`);
+console.error(`Wikisource: ${wikiCount} spellings of ${wiki.size} words; LEM17: ${count} of ${lem17.length}; ${traps.length} words with traps; ${longSTraps.length} f-forms that are words`);

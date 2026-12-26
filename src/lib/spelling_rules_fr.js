@@ -21,7 +21,8 @@ const RULES = Object.freeze([
   // The final é stays: without it, marché would become the verb marche.
   rule('acute_none_nonfinal', 'respell', /é(?!e?s?$)/g, 'e'),
   rule('grave_acute', 'respell', /è/g, 'é'),
-  rule('ai_oi_stem', 'respell', /ai(?=bl|ss)|aî(?=t)/g, (m) => `o${m[1]}`),
+  // Not naissance: noissance is half of a con-noissance cut at the line end.
+  rule('ai_oi_stem', 'respell', /(?<!^n)(?:ai(?=bl|ss)|aî(?=t))/g, (m) => `o${m[1]}`),
   rule('oi_oix', 'respell', /(?<=[ou])([iu])$/, '$1x'),
   rule('trema_poe', 'respell', /oè/g, 'oë'),
   rule('ii_y', 'respell', /ï/g, 'y'),

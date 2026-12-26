@@ -62,3 +62,9 @@ test('a capital stays, and a decomposed accent is found', () => {
   assert.ok(frenchRuleForms('Siècle').forms.every((f) => f.form.startsWith('S')));
   assert.deepEqual(frenchRuleForms('sie\u0300cle'), frenchRuleForms('siècle'));
 });
+
+test('naissance gets no oi, which connaissance does', () => {
+  const formsOf = (w) => frenchRuleForms(w).forms.map((f) => f.form);
+  assert.ok(formsOf('connaissance').includes('connoissance'));
+  assert.ok(!formsOf('naissance').some((f) => f.startsWith('noi')));
+});

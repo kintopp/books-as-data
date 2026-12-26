@@ -12,7 +12,7 @@ const FILES = Object.freeze({
   }),
 });
 const LATIN_FILE = 'latin-spellings.tsv';
-const LATIN_TRAPS = 'latin-long-s-traps.tsv';
+const LONG_S_TRAPS = Object.freeze({ la: 'latin-long-s-traps.tsv', fr: 'french-long-s-traps.tsv' });
 
 /** The word lists, as they appear in a form's `origin`. */
 export const LIST_NAMES = Object.freeze([...Object.values(FILES).flatMap((f) => Object.keys(f.lists)), 'latin']);
@@ -117,16 +117,18 @@ export const longSKept = (word) => word.replace(/s(?=\p{L})/gu, 'ſ');
 /** The same word with ae and oe set as one letter each, which the full text keeps apart from two. */
 export const withLigatures = (word) => word.replaceAll('ae', 'æ').replaceAll('oe', 'œ').replaceAll('Ae', 'Æ').replaceAll('Oe', 'Œ');
 
-let latinTraps;
+const longSTraps = new Map();
 
 /**
- * The f-forms of all `forms`, without those that are Latin words themselves (fero for sero).
- * @param {string[]} forms  printed strings of one Latin word
+ * The f-forms of all `forms`, without those that are words of the language themselves (fero for sero).
+ * @param {string[]} forms  printed strings of one word
+ * @param {'la'|'fr'} language
  * @returns {string[]}
  */
-export function latinLongSForms(forms) {
-  latinTraps ??= readTable(LATIN_TRAPS);
-  const made = forms.map((form) => [form, form.toLowerCase()]).filter(([, lower]) => longSAsF(lower) !== lower && !latinTraps.has(longSAsF(lower)))
+export function longSMisread(forms, language) {
+  if (!longSTraps.has(language)) longSTraps.set(language, readTable(LONG_S_TRAPS[language]));
+  const words = longSTraps.get(language);
+  const made = forms.map((form) => [form, form.toLowerCase()]).filter(([, lower]) => longSAsF(lower) !== lower && !words.has(longSAsF(lower)))
     .map(([form, lower]) => (isUpper(form) ? capitalise(longSAsF(lower)) : longSAsF(lower)));
   return [...new Set(made)];
 }

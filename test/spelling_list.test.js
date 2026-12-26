@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { latinHeadwords, latinLongSForms, latinSpellings, longSAsF, listedSpellings } from '../src/lib/spelling_list.js';
+import { latinHeadwords, latinSpellings, longSAsF, longSMisread, listedSpellings } from '../src/lib/spelling_list.js';
 
 const formsOf = (term) => listedSpellings(term).forms.map((f) => f.form);
 const linesOf = (name) => readFileSync(new URL(`../src/data/${name}`, import.meta.url), 'utf8').trimEnd().split('\n');
@@ -204,9 +204,13 @@ test('an ending of several Latin words names all of them, also one that the list
 
 test('OCR reads every s but a final one as f, and no such form is a Latin word itself', () => {
   assert.equal(longSAsF('possessionibus'), 'poffeffionibus');
-  assert.deepEqual(latinLongSForms(['possessio', 'causis', 'aqua', 'aquis']), ['poffeffio', 'caufis']);
-  assert.deepEqual(latinLongSForms(['Sanctus']), ['Fanctus'], 'a capital does not hide the misread letter: search folds case');
-  assert.deepEqual(latinLongSForms(['sero', 'saxo', 'fides']), []);
+  assert.deepEqual(longSMisread(['possessio', 'causis', 'aqua', 'aquis'], 'la'), ['poffeffio', 'caufis']);
+  assert.deepEqual(longSMisread(['Sanctus'], 'la'), ['Fanctus'], 'a capital does not hide the misread letter: search folds case');
+  assert.deepEqual(
+    longSMisread(['question', 'sorte', 'ferment', 'serment', 'seroit', 'saint', 'chose', 'assuré'], 'fr'), ['queftion', 'chofe', 'affuré'],
+    'forte, ferment, feroit and faint are words; chofe is one for bumblebees only',
+  );
+  assert.deepEqual(longSMisread(['sero', 'saxo', 'fides'], 'la'), []);
 });
 
 test('an unknown French or Latin word gives nothing', () => {

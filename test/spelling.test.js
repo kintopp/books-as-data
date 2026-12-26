@@ -829,13 +829,23 @@ test('French and Latin have the ſ-forms before 1850 only, and those whose f-for
   const early = (await run({ term: 'raison', word_language: 'fr' }, 1805)).structured;
   assert.ok(early.suggested_query.split('|').includes('raiſon'));
   const late = (await run({ term: 'raison', word_language: 'fr' }, 1853)).structured;
-  assert.ok(!late.forms.some((f) => f.rules.includes('long_s')));
+  assert.ok(!late.forms.some((f) => /long_s/.test(f.rules.join())));
   stub.restore();
   unionBackend({ quaestio: 90, quæſtio: 80, sors: 100, ſorte: 30, forte: 900 }, 'Latein');
   const words = async (term, year) => (await run({ term, word_language: 'la' }, year)).structured.suggested_query.split('|');
   assert.ok((await words('quaestio', 1806)).includes('quæſtio'));
   const sors = await words('sors', 1807);
   assert.ok(sors.includes('ſorte') && !sors.includes('forte'));
+});
+
+test('a French word has its f-forms as one entry, its plural with it, and none that is another word', async () => {
+  unionBackend({ question: 100, queftion: 60, queftions: 30, sorte: 100, forte: 900, ſorte: 40 }, 'Französisch');
+  const { structured, text } = await run({ term: 'question', word_language: 'fr' }, 1808);
+  const misread = structured.forms.filter((f) => f.rules.includes('ocr_long_s'));
+  assert.deepEqual(misread.map((f) => [f.form, f.inflections, f.records_added, f.outcome]), [['queftion', ['queftions'], 90, 'keep']]);
+  assert.match(text, /ocr_long_s are misreadings by the OCR/);
+  const words = (await run({ term: 'sorte', word_language: 'fr' }, 1809)).structured.suggested_query.split('|');
+  assert.ok(words.includes('ſorte') && !words.includes('forte'));
 });
 
 test('a Latin spelling that only a rule makes is checked', async () => {

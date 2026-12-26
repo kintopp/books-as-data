@@ -3,7 +3,7 @@
 
 import { germanLongS, ruleForms, tzAsSz } from './spelling_rules.js';
 import { frenchRuleForms } from './spelling_rules_fr.js';
-import { latinHeadwords, latinLongSForms, latinSpellings, listedSpellings, longSKept, withLigatures } from './spelling_list.js';
+import { latinHeadwords, latinSpellings, listedSpellings, longSKept, longSMisread, withLigatures } from './spelling_list.js';
 import { SPELLING_LONG_S_BEFORE, SPELLING_MAX_RULE_FORMS, SPELLING_OCR_SURE_LETTERS } from '../config.js';
 
 /**
@@ -33,17 +33,19 @@ const ofOcr = (forms, rule) => [
 
 const changed = (forms, change) => [...new Set(forms.map(change).filter((f, i) => f !== forms[i]))];
 
-// The forms that need no look at their passages, with the ſ that the OCR kept, as one entry. ſ makes no
-// other word, so the entry needs none either.
-function withLongS(word, used, { suggestions, traps, ...rest }, change) {
+// The searched forms and those that need no look at their passages. A misreading is no form that the page can have.
+function printedForms(word, used, { suggestions, traps }) {
   const doubted = new Set(suggestions.filter((s) => s.listed?.ambiguous).flatMap((s) => s.forms));
   const isSure = (s) => s.listed?.sure || (s.group === 'respell' && !s.pastCap
     && !s.forms.some((f) => doubted.has(f) || traps.has(f.toLowerCase())));
-  // A misreading is no form the page can have.
-  const printed = suggestions.filter((s) => isSure(s) && !s.rules.some((r) => r.startsWith('ocr_'))).flatMap((s) => s.forms);
-  const forms = changed([word, ...used, ...printed], change);
+  return [word, ...used, ...suggestions.filter((s) => isSure(s) && !s.rules.some((r) => r.startsWith('ocr_'))).flatMap((s) => s.forms)];
+}
+
+// With the ſ that the OCR kept, all as one entry. ſ makes no other word, so it needs no look either.
+function withLongS(printed, found, change) {
+  const forms = changed(printed, change);
   const kept = { forms, origin: ['rule'], rules: ['long_s'], group: 'respell', listed: null, pastCap: false };
-  return { suggestions: forms.length ? [...suggestions, kept] : suggestions, traps, ...rest };
+  return forms.length ? { ...found, suggestions: [...found.suggestions, kept] } : found;
 }
 
 function german(term, _yearFrom, used) {
@@ -54,7 +56,7 @@ function german(term, _yearFrom, used) {
     traps: list.traps, listed: list.forms.length > 0, headwords: [],
   };
   // At any date: Fraktur kept the long s to the end.
-  return withLongS(term, used.filter((f) => !misread.includes(f)), found, germanLongS);
+  return withLongS(printedForms(term, used.filter((f) => !misread.includes(f)), found), found, germanLongS);
 }
 
 // Wikisource has the old plurals under the modern plural only, so that is looked up too. When
@@ -69,7 +71,10 @@ function french(term, yearFrom, used) {
   };
   const old = [...ofList(list), ...plurals.flatMap(ofPlural)];
   const found = { suggestions: [...ofRules(ruled), ...old], traps: list.traps, listed: old.length > 0, headwords: [] };
-  return yearFrom >= SPELLING_LONG_S_BEFORE ? found : withLongS(term, used, found, longSKept);
+  if (yearFrom >= SPELLING_LONG_S_BEFORE) return found;
+  const printed = printedForms(term, used, found);
+  const misread = ofOcr(longSMisread(printed, 'fr'), 'ocr_long_s');
+  return withLongS(printed, { ...found, suggestions: [...found.suggestions, ...misread] }, longSKept);
 }
 
 const ligated = (forms) => changed(forms, withLigatures);
@@ -80,7 +85,7 @@ const ligated = (forms) => changed(forms, withLigatures);
 function latinPrint(spellings, yearFrom) {
   const sure = spellings.filter((s) => s.sure).flatMap((s) => s.forms);
   const ligatures = ligated(sure);
-  const longS = yearFrom >= SPELLING_LONG_S_BEFORE ? [] : latinLongSForms(sure);
+  const longS = yearFrom >= SPELLING_LONG_S_BEFORE ? [] : longSMisread(sure, 'la');
   return [
     ...(ligatures.length ? [{ forms: ligatures, origin: ['rule'], rules: ['ligature'], group: 'respell', listed: null, pastCap: false }] : []),
     ...ofOcr([...longS, ...ligated(longS)], 'ocr_long_s'),
@@ -105,7 +110,7 @@ function latin(term, yearFrom, used) {
     pastCap: i >= SPELLING_MAX_RULE_FORMS,
   }));
   const found = { suggestions: [...suggestions, ...latinPrint(spellings, yearFrom)], traps: new Set(), listed: suggestions.length > 0, headwords };
-  return yearFrom >= SPELLING_LONG_S_BEFORE || !found.listed ? found : withLongS(term, used, found, longSKept);
+  return yearFrom >= SPELLING_LONG_S_BEFORE || !found.listed ? found : withLongS(printedForms(term, used, found), found, longSKept);
 }
 
 export const SPELLING_LANGUAGES = Object.freeze({
