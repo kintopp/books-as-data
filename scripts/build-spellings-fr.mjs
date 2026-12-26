@@ -105,9 +105,13 @@ function editDistance(a, b) {
 }
 const textsNeeded = (lemma, form) => Math.min(...[lemma, ...frenchPlurals(lemma)]
   .map((w) => TEXTS_BY_DISTANCE[editDistance(skeleton(w), skeleton(form))] ?? Infinity));
-const share = (lemma, form) => (pairs.get(lemma).all.get(form)?.uses ?? 0) / printed.get(form).uses;
+// The share of a modern word's uses that are not `lemma`'s, from which a rule that makes it needs a look.
+const MIN_OTHER_SHARE = 0.1;
+const share = (lemma, form) => (pairs.get(lemma)?.all.get(form)?.uses ?? 0) / printed.get(form).uses;
 const lemmasOf = new Map();
+const printedFor = new Map();
 for (const [lemma, { all }] of pairs) {
+  for (const [f, e] of all) printedFor.set(f, [...printedFor.get(f) ?? [], [lemma, e]]);
   for (const [f, e] of all) if (e.uses > (lemmasOf.get(f)?.uses ?? 0)) lemmasOf.set(f, { lemma, uses: e.uses });
 }
 const mainLemma = (form) => lemmasOf.get(form)?.lemma;
@@ -123,23 +127,33 @@ const pct = (lemma, form) => Math.min(Math.floor(share(lemma, form) * 100), isCo
 const lem17 = [];
 const traps = [];
 let count = 0;
-for (const lemma of [...pairs.keys()].sort(byText)) {
-  const kept = !modern.has(lemma) ? [] : [...pairs.get(lemma).tagged]
+for (const lemma of [...new Set([...pairs.keys(), ...modern])].filter(fits).sort(byText)) {
+  const kept = !modern.has(lemma) || !pairs.has(lemma) ? [] : [...pairs.get(lemma).tagged]
     .filter(([f, e]) => f !== lemma && !modern.has(f) && e.texts.size >= textsNeeded(lemma, f) && share(lemma, f) >= MIN_SHARE)
     .sort((a, b) => b[1].texts.size - a[1].texts.size || b[1].uses - a[1].uses || byText(a[0], b[0]));
   count += kept.length;
   if (kept.length) lem17.push([lemma, ...kept.map(([f, e]) => `${f}:${e.texts.size}:${pct(lemma, f)}`)].join('\t'));
   if (!modern.has(lemma)) continue;
   // LEM17 gives attachés and attachans to the verb: no other word for someone who asks for attaché.
-  const own = new Set([lemma, mainLemma(lemma)]);
+  const own = new Set([lemma, mainLemma(lemma), ...mainLemma(lemma)?.split('|') ?? []]);
   const isOther = (f) => (printed.get(f)?.texts.size ?? 0) >= MIN_TEXTS && share(lemma, f) < MIN_SHARE && !own.has(mainLemma(f))
     && !(wiki.get(lemma)?.has(f) && isContested(mainLemma(f), f));
+  // Prés, printed for près more often than not, is still a word of its own today.
+  const isOtherToday = (f) => {
+    if (!modern.has(f) || !printed.has(f)) return false;
+    const other = [...printedFor.get(f)].filter(([l]) => !l.startsWith('@') && !l.split('|').some((x) => own.has(x)));
+    return new Set(other.flatMap(([, e]) => [...e.texts])).size >= MIN_TEXTS
+      && other.reduce((n, [, e]) => n + e.uses, 0) >= printed.get(f).uses * MIN_OTHER_SHARE;
+  };
   // The plural of mai is mostly the word mais, whose own spellings are then other words too.
   const plurals = frenchPlurals(lemma);
   const otherPlurals = plurals.filter(isOther);
   for (const p of plurals) if (!otherPlurals.includes(p)) own.add(mainLemma(p));
   const { forms, overflow } = frenchRuleForms(lemma);
-  const other = [...forms, ...overflow].map((f) => f.form).filter((f) => otherPlurals.includes(f) || (!plurals.includes(f) && isOther(f)));
+  // LEM17's shares say nothing of a word that it lacks (romand), but romans is another word all the same.
+  const isTrap = (f) => (pairs.has(lemma) ? otherPlurals.includes(f.form) || (!plurals.includes(f.form) && (isOther(f.form) || isOtherToday(f.form)))
+    : f.group === 'respell' && !plurals.includes(f.form) && isOtherToday(f.form));
+  const other = [...forms, ...overflow].filter(isTrap).map((f) => f.form);
   if (other.length) traps.push([lemma, ...other].join('\t'));
 }
 save('french-lem17.tsv', lem17);

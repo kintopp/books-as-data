@@ -678,6 +678,14 @@ test('a spelling that the two French lists file under different words is checked
   assert.equal(hardly.guere.outcome, 'keep');
 });
 
+test('an accent rule that makes another modern word is checked', async () => {
+  const totals = { 'prés -près': 700, 'pres -près': 900, 'romans -romand': 800, 'siécle -siècle': 500 };
+  install({ totals, langs: asFrench(totals) });
+  for (const [term, form, outcome] of [['près', 'prés', 'check'], ['près', 'pres', 'keep'], ['romand', 'romans', 'check'], ['siècle', 'siécle', 'keep']]) {
+    assert.equal(byForm((await run({ term, word_language: 'fr' }, 1792)).structured)[form].outcome, outcome, `${term} > ${form}`);
+  }
+});
+
 test('a candidate that differs from a known form only in capitals is one form', async () => {
   install({ totals: { 'heirath -Heirat': 31760 } });
   const { structured } = await run({ term: 'Heirat', candidates: ['heirath'] }, 1786);

@@ -9,10 +9,13 @@ apprêté	apreté
 argent	argens
 asclépiade	asclepiades
 assisté	assistés
+asséner	assener
+asséné	assené
 aveuglément	aveuglement
 aîné	aînés
 aïeul	ayeuls
 bai	bois
+baissons	boissons
 bal	baux
 barri	bari
 bestial	bestiaux
@@ -20,17 +23,24 @@ bille	bile
 botté	boté
 bouillie	bouillies
 brillante	brillantes
+brize	brise	brises
+brizes	brises
 bâilla	bailla
 bâiller	bailler
 bât	bat
+béal	beaux
 béant	beant
 bénigne	benignes
 cabri	cabris
+cadrant	cadrans
+cadrants	cadrans
 calcédoine	calcedoine
 capitale	capitales
 cartier	cartiers
 cella	cela
 cendré	cendrés
+charlatant	charlatans
+chient	chiens
 châsse	chasse
 chétive	chetive	chetives
 cirrus	cirus
@@ -47,6 +57,7 @@ cottes	cotes
 coulée	coulées
 cour	cours
 courant	courants
+courtisant	courtisans
 couver	couvers
 croît	croit
 crête	crete
@@ -54,12 +65,14 @@ cuite	cuites
 césar	césars
 césars	cesars
 côte	cote	cotes
+côté	coté
 cœurs	coeurs
 dais	dois
 dan	dans
 de	des
 devin	devins
 die	dies
+diffèrent	différent	différents
 différend	différens	differens
 différent	different
 do	dos
@@ -68,30 +81,40 @@ dormant	dormans
 du	dus
 dès	des
 dé	dés
+débout	debout
 déca	deca
+défèrent	déférent
 dégoutter	dégouter	degouter
 démenti	démentis
 déni	dénis	denis
 dénier	denier	deniers
+dépend	dépens
+dépends	dépens
 déserte	desertes
 désordonné	desordonné	desordonnés
 dévers	devers
+dévient	devient	deviens
+déviez	deviez
+dévions	devions
 dû	du
 effarouché	effarouchés
 endormie	endormies
 enduit	enduits
 entassé	entassés
 entre	entres
+entretient	entretiens
 errant	errants
 espièglerie	espiéglerie
 este	estes
 estime	estimes
 estrade	estrades
 eu	eux
+excèdent	excédent
 excédant	excedant
 excédent	excedent
 fais	fois
 faisan	faisans
+faisant	faisans
 faisceau	faisceaux
 faîte	faite	faites
 feinte	feintes
@@ -100,6 +123,7 @@ fi	fis
 fil	fils
 fille	file	files
 flore	flores
+florès	flores
 foi	foix	fois
 foncière	fonciere
 fondé	fondés
@@ -109,6 +133,8 @@ fortuné	fortunés
 foulque	foulques
 fourrière	fourriere
 frai	frais
+féra	fera	feras
+féras	feras
 galle	gale	galles	gales
 gamma	gama
 garanti	garantis
@@ -116,9 +142,13 @@ gaule	gaules
 gaze	gases
 gaîne	gaine
 gent	gens
+gents	gens
 gille	gilles
 goûteux	gouteux
 graisse	groisses
+grévé	grevé
+gueuze	gueuse	gueuses
+gueuzes	gueuses
 guère	gueres
 génois	genois
 gêne	gênes	genes
@@ -129,12 +159,14 @@ habitant	habitans
 han	hans
 hellène	helene
 hermès	hermes
+historient	historiens
 hou	houx
 humain	humains
 héro	héros
 héros	heros
 important	importans
 inde	indes
+indiffèrent	indifférent	indifférents
 indigne	indignes
 infortuné	infortunés
 irais	irois
@@ -146,6 +178,7 @@ lai	lois
 lasse	lasses
 laïque	laïques
 li	lis
+lient	liens
 lise	lises
 loche	loches
 luzerne	luserne
@@ -156,6 +189,7 @@ lé	lés
 ma	mas
 mai	mais	mois
 maintien	maintiens
+maintient	maintiens
 mais	mois
 malle	male
 man	mans
@@ -192,7 +226,10 @@ ou	ous
 ouïe	ouyes
 pacte	pactes
 paire	paires
+paissons	poissons
 par	pars
+paraisse	paroisse	paroisses
+paraisses	paroisses
 pari	paris
 paré	parés
 patente	patentes
@@ -207,18 +244,22 @@ piquante	piquantes
 pire	pires
 plain	plains
 plant	plans
+plants	plans
 po	pos
 portée	portées
 prion	prions
 prisée	prisées
 prostitué	prostitués
 protégé	protegé	protégés
+près	prés
 pré	prés
+précèdent	précédent
 pu	pus
 puant	puans
 putt	put
 puy	puys
 pâte	pate
+pèze	pèse
 pénétrante	penetrante	pénétrantes
 pêche	peche
 pêcher	pecher
@@ -227,11 +268,24 @@ quelle	queles
 qui	quis
 rafraîchissant	rafraichissant	rafraîchissans
 rai	rois
+raméal	rameaux
+raméaux	rameaux
 ratte	rate
 relégué	relegué
 renne	rennes
+repend	repens
+repends	repens
 ri	ris
+rient	riens
 rochelais	rochelois
+romand	romans
+romands	romans
+réforme	reforme
+réformés	reformés
+répartie	reparties
+réparties	reparties
+répartit	repartit
+réprouvez	reprouvez
 réprouvé	reprouvé
 rêver	revers
 sacre	sacres
@@ -253,12 +307,19 @@ sortie	sorties
 sortilège	sortiléges
 sou	sous
 soutien	soutiens
+soutient	soutiens
 soûlée	soulée
 spéculative	spéculatives
 su	sus
 suffisante	suffisantes
 sur	surs
+suspend	suspens
+suspends	suspens
+sécrète	secrète	secrètes
+sécrètes	secrètes
 séné	sené
+sériez	seriez
+sérions	serions
 sûr	sur
 sœurs	soeurs
 ta	tas
@@ -275,7 +336,11 @@ tournai	tournois
 traité	traités
 transi	transis
 tâche	tache	taches
+tél	tel	tels
 ténu	tenu	tenus
+ténue	tenue	tenues
+ténues	tenues
+ténus	tenus
 uni	unis
 val	vaux
 valais	valois
@@ -292,9 +357,13 @@ vitupère	vitupere
 vénus	venus
 véronais	véronois
 vœux	voeux
+âge	age
 âpre	apres
+ès	es
+égo	ego
 étai	étais	étois
 étendue	étendues
+évènements	événements
 œillet	oeillets
 œuvre	œuvres
 œuvres	oeuvres
