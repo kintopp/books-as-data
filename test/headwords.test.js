@@ -53,11 +53,11 @@ const SELECTIONS = [
   },
   {
     term: 'Mais',
-    adelung: entries('Mais', 'Mehr', 'Meiß'),
+    adelung: entries('Mais', 'Mehr', 'Mein', 'Meiß'),
     campe: entries('Maisdieb', 'Türkenkorn', 'Weizen'),
     idiotikon: entries('Meis N.', 'Meiss', 'Meiss'),
     forms: [['Meiß', ['adelung']], ...idiotikon('Meis', 'Meiss')],
-    words: ['Mehr', 'Türkenkorn', 'Weizen'],
+    words: ['Mehr', 'Mein', 'Türkenkorn', 'Weizen'],
   },
   {
     term: 'Heirat',

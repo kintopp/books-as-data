@@ -74,8 +74,12 @@ export function selectDictionaryForms(term, { idiotikon, adelung, campe }) {
       const w = headword(lemma);
       if (!w || w.toLowerCase() === termLower) continue;
       if (bare(w) !== termBare && bare(w).includes(termBare)) continue; // a compound or an inflection
-      const distance = levenshtein(spellingKey(w), termKey);
-      add(distance <= maxDistance ? near : words, w, source, url, distance);
+      const key = spellingKey(w);
+      const distance = levenshtein(key, termKey);
+      // In a four-letter word, a replaced letter usually makes another word (Mais, Mein);
+      // an added or dropped one can still be a spelling (Arzt, Aerzt).
+      const limit = termKey.length === 4 && key.length === 4 ? 0 : maxDistance;
+      add(distance <= limit ? near : words, w, source, url, distance);
     }
   }
 
