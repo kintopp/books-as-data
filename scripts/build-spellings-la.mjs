@@ -114,30 +114,41 @@ async function readTexts(dir, until, folds) {
 
 const ENDINGS = Object.fromEntries(Object.entries({
   n1: 'a ae am arum as is', n2: 'us i o um orum os is e', n2n: 'um i o a orum is', n4: 'us ui um u uum ibus', n5: 'es ei em e erum ebus',
-  n6: 'us a um i ae o am os as orum arum is e', n7: 'is e i em es ia ium ibus', n3: 'is i em e es um ibus a ium ia',
+  n6: 'us a um i ae o am os as orum arum is e', n7: 'is e i em es ia ium ibus', n3: 'is i em e es um ibus ium', n3n: 'is i e a um ibus', n3i: 'is i ia ium ibus',
 }).map(([k, v]) => [k, v.split(' ')]));
-// Third declension: how the dictionary form ends, and how its stem then does.
+// Third declension: how the dictionary form ends, and how its stem then may.
 const STEMS = [
   ['io', 'ion'], ['tas', 'tat'], ['tudo', 'tudin'], ['go', 'gin'], ['do', 'din'], ['or', 'or'], ['ns', 'nt'], ['rs', 'rt'], ['ex', 'ic', 'eg'],
   ['ix', 'ic', 'ig'], ['ax', 'ac'], ['ox', 'oc'], ['ux', 'uc', 'ug'], ['men', 'min'], ['us', 'or', 'er', 'ut', 'ur'], ['is', '', 'id'],
   ['es', '', 'it', 'et'], ['er', 'er', 'r'], ['ps', 'p'], ['al', 'al'], ['ar', 'ar'], ['o', 'on', 'in'], ['ma', 'mat'], ['as', 'at', 'ad'],
   ['os', 'ot', 'or'], ['ys', 'y'], ['el', 'el'], ['ur', 'ur', 'or'],
 ];
-function decline(word, category) {
+// How far a form is known to belong to its word: by a stem picked from several, by an
+// ending the word seldom takes, or plainly.
+const [GUESSED, SELDOM, PLAIN] = [0, 1, 2];
+const addForm = (forms, form, grade) => forms.set(form, Math.max(grade, forms.get(form) ?? GUESSED));
+
+// pattern (class, stem, ending) -> [form, grade]. The same pattern in two spellings of a word is the same form.
+function decline(word, category, gender) {
   const k = category.startsWith('n2n') ? 'n2n' : category.slice(0, 2);
-  const forms = new Set([word]);
-  const add = (stem, kind) => ENDINGS[kind].forEach((e) => forms.add(stem + e));
+  const forms = new Map([['', [word, PLAIN]]]);
+  const add = (stems, kind) => stems.forEach((stem, i) => ENDINGS[kind].forEach((e) => {
+    const seldom = kind === 'n3' && e === 'ium';
+    forms.set([kind, word.slice(-2), i, e].join(), [stem + e, stems.length > 1 ? GUESSED : seldom ? SELDOM : PLAIN]);
+  }));
   const cut = (n) => word.slice(0, -n);
-  if (k === 'n1' && word.endsWith('a')) add(cut(1), k);
-  else if ((k === 'n2' || k === 'n6') && word.endsWith('us')) add(cut(2), k);
-  else if ((k === 'n2' || k === 'n6') && word.endsWith('er')) { add(word, k); add(`${cut(2)}r`, k); }
-  else if (k === 'n2n' && word.endsWith('um')) add(cut(2), k);
-  else if (k === 'n4' && word.endsWith('us')) add(cut(2), k);
-  else if (k === 'n5' && word.endsWith('es')) add(cut(2), k);
-  else if (k === 'n7' && word.endsWith('is')) add(cut(2), k);
+  if (k === 'n1' && word.endsWith('a')) add([cut(1)], k);
+  else if ((k === 'n2' || k === 'n6') && word.endsWith('us')) add([cut(2)], k);
+  else if ((k === 'n2' || k === 'n6') && word.endsWith('er')) add([word, `${cut(2)}r`], k);
+  else if (k === 'n2n' && word.endsWith('um')) add([cut(2)], k);
+  else if (k === 'n4' && word.endsWith('us')) add([cut(2)], k);
+  else if (k === 'n5' && word.endsWith('es')) add([cut(2)], k);
+  else if (k === 'n7' && word.endsWith('is')) add([cut(2)], k);
   else if (k === 'n3' || k === 'n7') {
     const [end, ...stems] = STEMS.find(([e]) => word.endsWith(e)) ?? [];
-    if (end) for (const s of stems) add(cut(end.length) + s, 'n3');
+    const neuter = /^a[lr]$/.test(end) ? 'n3i' : 'n3n';
+    const kind = k === 'n7' ? 'n7' : gender === 'n' ? neuter : 'n3';
+    if (end) add(stems.map((s) => cut(end.length) + s), kind);
   }
   return forms;
 }
@@ -152,9 +163,9 @@ function readLila(file) {
         spellings.get(id).add(latinKey(w));
       }
     } else if (line.startsWith('INSERT INTO `lemma`')) {
-      for (const [, id, category, label, pos] of line.matchAll(
-        /\((\d+),(?:NULL|'([^']*)'),(?:NULL|'[^']*'),(?:NULL|'[^']*'),(?:NULL|'[^']*'),'((?:[^'\\]|\\.)*)',(?:NULL|'[^']*'),'(\w+)','[^']*',\d+\)/g,
-      )) lemmas.push({ id, category: category ?? '', head: latinKey(label), pos });
+      for (const [, id, category, gender, label, pos] of line.matchAll(
+        /\((\d+),(?:NULL|'([^']*)'),(?:NULL|'([^']*)'),(?:NULL|'[^']*'),(?:NULL|'[^']*'),'((?:[^'\\]|\\.)*)',(?:NULL|'[^']*'),'(\w+)','[^']*',\d+\)/g,
+      )) lemmas.push({ id, category: category ?? '', gender, head: latinKey(label), pos });
     }
   }
   const plain = (w) => /^[a-z]+$/.test(w);
@@ -166,9 +177,9 @@ function readLila(file) {
 // ---- Whitaker's Words ---------------------------------------------------------------
 
 function readWhitaker(dir) {
-  const inflections = { N: [], ADJ: [], V: [], VPAR: [] };
+  const inflections = { N: [], ADJ: [], PRON: [], V: [], VPAR: [] };
   // How many fields follow the declension before the stem number.
-  const tags = { N: 3, ADJ: 4, V: 5, VPAR: 6 };
+  const tags = { N: 3, ADJ: 4, PRON: 3, V: 5, VPAR: 6 };
   for (const line of readFileSync(join(dir, 'INFLECTS.LAT'), 'latin1').split('\n')) {
     const p = line.split('--')[0].trim().split(/\s+/);
     if (!(p[0] in tags)) continue;
@@ -182,9 +193,9 @@ function readWhitaker(dir) {
     const stems = [0, 19, 38, 57].map((i) => line.slice(i, i + 19).trim()).map((s) => (s === 'zzz' ? '' : s));
     const [pos, decl, variant, kind] = line.slice(76).trim().split(/\s+/);
     if (!stems[0] || !pos) continue;
-    const forms = new Set();
+    const forms = new Map();
     let head;
-    for (const t of { N: ['N'], ADJ: ['ADJ'], V: ['V', 'VPAR'] }[pos] ?? []) {
+    for (const t of { N: ['N'], ADJ: ['ADJ'], PRON: ['PRON'], V: ['V', 'VPAR'] }[pos] ?? []) {
       for (const x of inflections[t]) {
         if ((x.decl !== decl && x.decl !== '0') || (x.variant !== variant && x.variant !== '0')) continue;
         let { stem } = x;
@@ -197,12 +208,12 @@ function readWhitaker(dir) {
         }
         if (!stems[stem - 1]) continue;
         const form = latinKey(stems[stem - 1] + x.ending);
-        forms.add(form);
+        addForm(forms, form, x.common ? PLAIN : SELDOM);
         const nominative = x.tag[0] === 'NOM' && x.tag[1] === 'S' && (pos === 'N' ? x.common : 'MCX'.includes(x.tag[2]) && x.tag[3] === (kind === 'X' ? 'POS' : kind));
-        if (pos !== 'V' && nominative) head ??= form;
+        if ((pos === 'N' || pos === 'ADJ') && nominative) head ??= form;
       }
     }
-    if (!forms.size) stems.filter(Boolean).forEach((s) => forms.add(latinKey(s)));
+    if (!forms.size) stems.filter(Boolean).forEach((s) => addForm(forms, latinKey(s), PLAIN));
     entries.push({ head: head ?? latinKey(stems[0]), pos, forms, meaning: line.slice(110).trim() });
   }
   return entries;
@@ -252,34 +263,56 @@ async function main() {
   const words = new Map();
   const wordOf = (cls, head) => {
     const id = `${cls} ${head}`;
-    if (!words.has(id)) words.set(id, { cls, head, own: new Set([head]), listed: new Map(), entry: false });
+    if (!words.has(id)) words.set(id, { cls, head, own: new Map([[head, PLAIN]]), listed: new Map(), entry: false });
     return words.get(id);
   };
   const addAll = (set, forms) => { for (const f of forms) set.add(f); };
+  const addForms = (into, forms) => { for (const [f, grade] of forms) addForm(into, f, grade); };
   const listed = (word, spelling, forms) => {
     if (spelling === word.head) return;
-    if (!word.listed.has(spelling)) word.listed.set(spelling, new Set([spelling]));
-    addAll(word.listed.get(spelling), forms);
+    if (!word.listed.has(spelling)) word.listed.set(spelling, new Map([[spelling, PLAIN]]));
+    addForms(word.listed.get(spelling), forms);
   };
   const CLASS = { NOUN: 'N', ADJ: 'A', N: 'N' };
+  const inWhitaker = new Map();
+  for (const e of whitaker) {
+    if (e.pos !== 'N' && e.pos !== 'ADJ') continue;
+    e.cls = e.pos === 'N' ? 'N' : 'A';
+    const id = `${e.cls} ${e.head}`;
+    if (!inWhitaker.has(id)) inWhitaker.set(id, new Map());
+    addForms(inWhitaker.get(id), e.forms);
+  }
+  // Whitaker names the stems of a word. LiLa gives its class only, so a spelling that Whitaker
+  // lacks follows one that he has, and of several possible stems none is sure without that.
+  const declineLila = (l) => {
+    const cls = CLASS[l.pos];
+    const patterns = new Map([...l.spellings].map((s) => [s, decline(s, l.category, l.gender)]));
+    const attested = new Map();
+    for (const [s, forms] of patterns) {
+      const known = inWhitaker.get(`${cls} ${s}`);
+      for (const [pattern, [form]] of known ? forms : []) if (known.has(form)) addForm(attested, pattern, known.get(form));
+    }
+    return new Map([...patterns].map(([s, forms]) => [s, inWhitaker.get(`${cls} ${s}`)
+      ?? new Map([...forms].map(([pattern, [form, grade]]) => [form, attested.get(pattern) ?? grade]))]));
+  };
   for (const l of lila) {
     if (!(l.pos === 'NOUN' || l.pos === 'ADJ')) continue;
+    const declined = declineLila(l);
     // Each spelling can be asked for, and then has the others as its variants.
     for (const head of l.spellings) {
       const word = wordOf(CLASS[l.pos], head);
       word.entry ||= head === l.head;
-      addAll(word.own, decline(head, l.category));
-      for (const s of l.spellings) listed(word, s, decline(s, l.category));
+      addForms(word.own, declined.get(head));
+      for (const s of l.spellings) listed(word, s, declined.get(s));
     }
   }
   const byFold = new Map();
   const byHead = new Map();
   for (const e of whitaker) {
-    if (e.pos !== 'N' && e.pos !== 'ADJ') continue;
-    e.cls = e.pos === 'N' ? 'N' : 'A';
+    if (!e.cls) continue;
     const word = wordOf(e.cls, e.head);
     word.entry = true;
-    addAll(word.own, e.forms);
+    addForms(word.own, e.forms);
     byHead.set(e.head, [...byHead.get(e.head) ?? [], e.meaning]);
     const id = `${e.cls} ${fold(e.head)}`;
     byFold.set(id, [...byFold.get(id) ?? [], e]);
@@ -296,7 +329,7 @@ async function main() {
   const sure = (a, b) => Math.min(a.length, b.length) >= MIN_SURE_LETTERS && !twoWords(a, b) && (regular(a) === regular(b) || confirmed(a, b));
 
   const folds = new Set();
-  for (const w of words.values()) for (const set of [w.own, ...w.listed.values()]) for (const f of set) folds.add(fold(f));
+  for (const w of words.values()) for (const forms of [w.own, ...w.listed.values()]) for (const f of forms.keys()) folds.add(fold(f));
   console.error(`${words.size} words, ${folds.size} folded forms; reading the texts …`);
   const { byKey, texts } = await readTexts(positionals[2], Number(opts.until), [...folds]);
   const usesOf = (form) => byKey.get(form)?.uses ?? 0;
@@ -308,8 +341,8 @@ async function main() {
     if (!owners.has(form)) owners.set(form, new Set());
     owners.get(form).add(head);
   };
-  for (const w of words.values()) for (const f of w.own) own(f, w.head);
-  for (const e of whitaker) for (const f of e.forms) own(f, e.head);
+  for (const w of words.values()) for (const [f, grade] of w.own) if (grade !== GUESSED) own(f, w.head);
+  for (const e of whitaker) for (const f of e.forms.keys()) own(f, e.head);
   for (const l of lila) for (const s of l.spellings) own(s, l.head);
 
   // How common a word is: its dictionary form, or the forms that can only be its own.
@@ -328,10 +361,10 @@ async function main() {
     const respellings = w.head.length < MIN_RULE_LETTERS ? [] : [...ruleSpellings(w.head)];
     // A listed spelling that a rule makes too declines like the word itself (hyems, hyeme).
     for (const respell of respellings) {
-      const set = w.listed.get(respell(w.head));
-      if (set) addAll(set, [...w.own].map(respell).filter(Boolean));
+      const forms = w.listed.get(respell(w.head));
+      if (forms) addForms(forms, [...w.own].map(([f, grade]) => [respell(f), grade]).filter(([f]) => f));
     }
-    const taken = new Set(w.own);
+    const taken = new Set(w.own.keys());
     const cluster = new Set([w.head, ...w.listed.keys()]);
     const groups = [];
     const addGroup = (mark, forms) => {
@@ -346,27 +379,37 @@ async function main() {
     // with the forms that are its alone.
     const mine = weightOf(w.head);
     const rival = (h) => h !== w.head && (w.own.has(h) ? alone.get(h) ?? 0 : weightOf(h)) > mine;
-    const foreign = new Set([...w.own].filter((f) => f !== w.head && [...owners.get(f) ?? []].some(rival)));
-    addGroup('=', w.own.difference(foreign));
+    // Oratorium is a seldom form of orator, and a plain one of oratorius.
+    const doubted = (forms, isRival) => new Set([...forms].filter(([f, grade]) => grade === GUESSED
+      || [...owners.get(f) ?? []].some((h) => isRival(h) || (grade === SELDOM && !cluster.has(h)))).map(([f]) => f));
+    const foreign = doubted(w.own, rival);
+    foreign.delete(w.head);
+    const certain = new Set(w.own.keys()).difference(foreign);
+    addGroup('=', certain);
     addGroup('=?', foreign);
     const unclaimed = (forms) => [...forms].filter((f) => !taken.has(f));
     // Coeli can be caelus as well as caelum, but so can caeli: no new doubt. Annus for anus is one,
     // and so is coeli for caeles, whose own caeli is already caelum's.
     const headFold = fold(w.head);
-    const shared = new Set([...w.own.difference(foreign)].flatMap((f) => [...owners.get(f) ?? []].map(fold)));
+    const shared = new Set([...certain].flatMap((f) => [...owners.get(f) ?? []].map(fold)));
     const otherShare = (forms) => {
       const uses = forms.reduce((n, f) => n + usesOf(f), 0);
       const other = forms.filter((f) => [...owners.get(f) ?? []].some((h) => !cluster.has(h) && (fold(h) === headFold || !shared.has(fold(h)))));
       return other.reduce((n, f) => n + usesOf(f), 0) / (uses || 1);
     };
-    for (const [spelling, set] of w.listed) {
-      const forms = unclaimed(set);
+    for (const [spelling, declined] of w.listed) {
+      const forms = unclaimed(declined.keys());
       addAll(taken, forms);
-      addGroup(otherShare(forms) <= MAX_OTHER_SHARE && sure(w.head, spelling) ? 'l' : 'l?', forms);
+      const doubtful = doubted(declined, () => false);
+      const plain = forms.filter((f) => !doubtful.has(f));
+      if (otherShare(plain) <= MAX_OTHER_SHARE && sure(w.head, spelling)) {
+        addGroup('l', plain);
+        addGroup('l?', forms.filter((f) => doubtful.has(f)));
+      } else addGroup('l?', forms);
     }
-    const ownUses = [...w.own].reduce((n, f) => n + usesOf(f), 0);
+    const ownUses = [...w.own.keys()].reduce((n, f) => n + usesOf(f), 0);
     for (const respell of respellings) {
-      const forms = unclaimed(new Set([...w.own].map(respell).filter(Boolean)));
+      const forms = unclaimed(new Set([...w.own.keys()].map(respell).filter(Boolean)));
       const seen = forms.filter((f) => byKey.has(f));
       if ((seen.length < MIN_RULE_ENDINGS && !seen.includes(respell(w.head))) || twoWords(w.head, respell(w.head))) continue;
       if (seen.reduce((n, f) => n + usesOf(f), 0) < ownUses * MIN_RULE_SHARE) continue;

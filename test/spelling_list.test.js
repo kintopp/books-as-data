@@ -77,6 +77,7 @@ test('a Latin spelling that is another word, or that only a rule makes, is not s
   const unsure = (term, form) => latinSpellings(term).find((g) => g.forms.includes(form))?.sure === false;
   assert.ok(unsure('anus', 'annus'));
   assert.ok(unsure('caecus', 'coecus'));
+  assert.ok(unsure('hilum', 'illum'), 'a pronoun is another word too');
   assert.ok(!latinSpellings('palma').some((g) => g.sure && g.forms.includes('parma')));
 });
 
@@ -85,6 +86,25 @@ test('an ending that belongs to a commoner word is not sure', () => {
   for (const other of ['literis', 'litera', 'litis', 'lite']) assert.ok(!sure('litus').includes(other), other);
   assert.ok(['litora', 'litore'].every((f) => sure('litus').includes(f)));
   assert.ok(['lacrimas', 'lacrimis'].every((f) => sure('lacrima').includes(f)), 'the verb lacrimare is rarer');
+});
+
+test('a Latin word is sure of the endings it takes, and of no other word built on its stem', () => {
+  const sure = (term) => latinSpellings(term).filter((g) => g.sure).flatMap((g) => g.forms);
+  for (const [term, own, others] of [
+    ['ager', ['agri', 'agro', 'agrum', 'agris'], ['agere', 'agre']],
+    ['rex', ['regis', 'regem', 'reges', 'regibus'], ['regia', 'regium', 'rica']],
+    ['pater', ['patris', 'patrem', 'patres'], ['patria', 'patere', 'patrium']],
+    ['miles', ['militis', 'milites'], ['militia', 'milem']],
+    ['orator', ['oratoris', 'oratorem'], ['oratoria', 'oratorium']],
+    ['iudex', ['judicis', 'judicem'], ['judicium', 'judicia', 'iudicium']],
+    ['mos', ['moris', 'mores', 'moribus'], ['mota', 'motis']],
+    ['corpus', ['corporis', 'corpora'], []],
+    ['chirurgus', ['chirurgi', 'chirurgum'], []],
+  ]) {
+    const forms = sure(term);
+    assert.deepEqual(own.filter((f) => !forms.includes(f)), [], `${term}: its own endings`);
+    assert.deepEqual(others.filter((f) => forms.includes(f)), [], `${term}: another word's forms`);
+  }
 });
 
 test('an unknown French or Latin word gives nothing', () => {
