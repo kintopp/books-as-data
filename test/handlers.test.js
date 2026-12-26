@@ -145,8 +145,8 @@ test('search: an unknown filter value explains a zero alone, without the spellin
 });
 
 test('search: a zero under a stored filter value keeps the spelling hint and does not blame the filter', async () => {
-  serveIndex(['Rätoromanisch'], 0);
-  const w = await warningsOf({ query: 'Heirat', filters: { language: ['Rätoromanisch'] } });
+  serveIndex(['Niederdeutsch'], 0);
+  const w = await warningsOf({ query: 'Heirat', filters: { language: ['Niederdeutsch'] } });
   assert.equal(w.length, 1, w.join(' | '));
   assert.match(w[0], /No records for this single word/);
 });

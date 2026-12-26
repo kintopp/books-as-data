@@ -255,9 +255,10 @@ export function detectVocabularyWarnings(args, total, check) {
 const SPELLING_SCOPES = new Set(['all', 'fulltext', 'title', 'subject']);
 
 /**
- * Point a search for one bare word at the period spellings. A zero always gets the
- * warning; a search with hits only while it can still reach German before 1850. It
- * does not try to detect German: the model judges the language. A query that already
+ * Point a search for one bare word at the period spellings, unless its language
+ * narrowing leaves out German. A zero then gets the warning; a search with hits only
+ * while it can still reach German before 1850. It does not try to detect German in
+ * the word itself: the model judges that. A query that already
  * ORs several words gets nothing, since a hint on every such search would be ignored.
  * Nor does a zero that an unknown filter value (`check`) already explains.
  */
@@ -265,10 +266,11 @@ export function detectSpellingWarnings(args, total, check) {
   if (check?.emptied) return [];
   if (!/^\p{L}{2,}$/u.test(String(args?.query ?? '').trim())) return [];
   if (!SPELLING_SCOPES.has(args?.scope)) return [];
+  const isGerman = (l) => SPELLING_GERMAN_RE.test(l);
+  const languages = args.filters?.language ?? [];
+  if ((languages.length && !languages.some(isGerman)) || args.exclude?.language?.some(isGerman)) return [];
   if (total > 0) {
-    const isGerman = (l) => SPELLING_GERMAN_RE.test(l);
-    if (args.year_from >= 1850 || !(args.filters?.language ?? []).every(isGerman)
-      || args.exclude?.language?.some(isGerman)) return [];
+    if (args.year_from >= 1850 || !languages.every(isGerman)) return [];
     return [
       'Period spellings may find more records: pre-1900 German spells many words differently. ' +
       'Search again with the period spellings you know OR-ed in; for a thorough search, ' +

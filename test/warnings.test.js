@@ -404,6 +404,15 @@ test('a zero for one bare word warns in every spelling-relevant scope', () => {
 test('a narrowed zero for one bare word still warns', () => {
   const args = { query: 'Heirat', scope: 'all', full_text_only: true, year_from: 1750, filters: { language: ['Deutsch'] } };
   assert.deepEqual(detectSpellingWarnings(args, 0), [SPELLING_WARNING]);
+  assert.deepEqual(detectSpellingWarnings({ ...args, filters: { language: ['Deutsch', 'Latein'] } }, 0), [SPELLING_WARNING]);
+});
+
+test('a zero in a search that cannot reach German gets no German spelling advice', () => {
+  const base = { query: 'enfants', scope: 'all' };
+  for (const args of [
+    { ...base, filters: { language: ['Französisch'] } }, { ...base, filters: { language: ['Französisch', 'Latein'] } },
+    { ...base, exclude: { language: ['Deutsch'] } },
+  ]) assert.deepEqual(detectSpellingWarnings(args, 0), [], JSON.stringify(args));
 });
 
 test('one bare word with hits gets the hint while the search can reach German before 1850', () => {
