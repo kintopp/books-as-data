@@ -246,11 +246,14 @@ export async function runSpellingVariants(args, { signal, report = noop } = {}) 
       const forms = s.forms.filter((f) => !inBase(f) && (s.forms.length === 1 || !isCovered(f)));
       if (!forms.length) continue;
       const e = entryFor(forms.find((f) => byLower.has(f.toLowerCase())) ?? forms[0]);
-      e.forms = [...new Set([e.form, ...e.forms, ...forms])];
+      const has = new Set(e.forms.map((f) => f.toLowerCase()));
+      e.forms.push(...forms.filter((f) => !has.has(f.toLowerCase())));
       for (const o of s.origin) if (!e.origin.includes(o)) e.origin.push(o);
       if (s.rules.length && !e.rules.length) e.rules = s.rules;
       e.group ??= s.group;
-      if (s.listed && !e.listed?.sure) e.listed = s.listed;
+      if (s.listed) {
+        e.listed = { sure: s.listed.sure || Boolean(e.listed?.sure), ambiguous: s.listed.ambiguous || Boolean(e.listed?.ambiguous) };
+      }
       if (s.pastCap) pastCap.add(e);
     }
     for (const { form, sources, url } of found.forms) {

@@ -119,10 +119,14 @@ for (const lemma of [...pairs.keys()].sort(byText)) {
   if (kept.length) lem17.push([lemma, ...kept.map(([f, e]) => `${f}:${e.texts.size}:${Math.floor(share(lemma, f) * 100)}`)].join('\t'));
   if (!modern.has(lemma)) continue;
   // LEM17 gives attachés and attachans to the verb: no other word for someone who asks for attaché.
-  const own = new Set([lemma, ...frenchPlurals(lemma)].map(mainLemma));
+  const own = new Set([lemma, mainLemma(lemma)]);
+  const isOther = (f) => (printed.get(f)?.texts.size ?? 0) >= MIN_TEXTS && share(lemma, f) < MIN_SHARE && !own.has(mainLemma(f));
+  // The plural of mai is mostly the word mais, whose own spellings are then other words too.
+  const plurals = frenchPlurals(lemma);
+  const otherPlurals = plurals.filter(isOther);
+  for (const p of plurals) if (!otherPlurals.includes(p)) own.add(mainLemma(p));
   const { forms, overflow } = frenchRuleForms(lemma);
-  const other = [...forms, ...overflow].filter((f) => f.rules.join() !== 'plural').map((f) => f.form)
-    .filter((f) => (printed.get(f)?.texts.size ?? 0) >= MIN_TEXTS && share(lemma, f) < MIN_SHARE && !own.has(mainLemma(f)));
+  const other = [...forms, ...overflow].map((f) => f.form).filter((f) => otherPlurals.includes(f) || (!plurals.includes(f) && isOther(f)));
   if (other.length) traps.push([lemma, ...other].join('\t'));
 }
 save('french-lem17.tsv', lem17);

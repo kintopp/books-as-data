@@ -29,12 +29,17 @@ function german(term) {
   return { suggestions: [...ofRules(ruleForms(term)), ...ofList(list)], traps: list.traps, listed: list.forms.length > 0 };
 }
 
-// The list has the old plurals under the modern plural only, so that is looked up too.
+// Wikisource has the old plurals under the modern plural only, so that is looked up too. When
+// that plural is mostly another word (mais for mai), so are its spellings.
 function french(term) {
   const ruled = frenchRuleForms(term);
   const plurals = ruled.forms.filter((f) => f.rules.join() === 'plural');
   const list = listedSpellings(term, 'fr');
-  const old = [...ofList(list), ...plurals.flatMap((p) => ofList(listedSpellings(p.form, 'fr'), ['plural']))];
+  const ofPlural = ({ form }) => {
+    const entries = ofList(listedSpellings(form, 'fr'), ['plural']);
+    return list.traps.has(form.toLowerCase()) ? entries.map((e) => ({ ...e, listed: { sure: false, ambiguous: true } })) : entries;
+  };
+  const old = [...ofList(list), ...plurals.flatMap(ofPlural)];
   return { suggestions: [...ofRules(ruled), ...old], traps: list.traps, listed: old.length > 0 };
 }
 

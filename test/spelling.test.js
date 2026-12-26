@@ -645,6 +645,38 @@ test('a spelling only Wikisource lists is checked, one with counts in LEM17 is k
   assert.deepEqual([f.sauoir.outcome, f.sauoir.flags], ['check', ['not_rule_derived']]);
 });
 
+test('a French plural that is mostly another word is checked, and so are its old spellings', async () => {
+  const totals = {
+    'mais -mai': 90000, 'fils -fil': 80000, 'fois -foi': 70000, 'foys -foi': 600, 'foy -foi': 9000, 'enfants -enfant': 900,
+  };
+  install({ totals, langs: asFrench(totals) });
+  for (const [term, form, outcome] of [
+    ['mai', 'mais', 'check'], ['fil', 'fils', 'check'], ['foi', 'fois', 'check'], ['foi', 'foys', 'check'],
+    ['foi', 'foy', 'keep'], ['enfant', 'enfants', 'keep'],
+  ]) {
+    const { structured } = await run({ term, word_language: 'fr' }, 1784);
+    assert.equal(byForm(structured)[form].outcome, outcome, `${term} > ${form}`);
+    assert.equal(structured.suggested_query.split('|').includes(form), outcome === 'keep', `${term} > ${form}`);
+  }
+});
+
+test('a form that LEM17 finds to be often another word is checked, though Wikisource lists it too', async () => {
+  const totals = { 'regne -règne': 700, 'regle -règle': 700 };
+  install({ totals, langs: asFrench(totals) });
+  for (const [term, form] of [['règne', 'regne'], ['règle', 'regle']]) {
+    const f = byForm((await run({ term, word_language: 'fr' }, 1785)).structured)[form];
+    assert.deepEqual([f.outcome, f.flags], ['check', ['rule_can_change_word']], form);
+  }
+});
+
+test('a candidate that differs from a known form only in capitals is one form', async () => {
+  install({ totals: { 'heirath -Heirat': 31760 } });
+  const { structured } = await run({ term: 'Heirat', candidates: ['heirath'] }, 1786);
+  const f = byForm(structured);
+  assert.deepEqual([f.heirath.inflections, f.heirath.records_added], [[], 31760]);
+  assert.equal(structured.suggested_query, 'Heirat|heirath');
+});
+
 // Answers an OR query by the words in it, as a union without overlap.
 const unionBackend = (records, language) => {
   const total = (query) => query.split(/ -/)[0].split('|').reduce((n, w) => n + (records[w] ?? 0), 0);
