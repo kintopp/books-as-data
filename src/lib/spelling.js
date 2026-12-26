@@ -482,6 +482,9 @@ export function buildSpellingText(s) {
   if (s.forms.some((f) => f.rules.includes('ocr_long_s'))) {
     lines.push('Forms marked ocr_long_s are misreadings by the OCR (a printed long s read as f), not period spellings: search with them, but quote the word with s.');
   }
+  if (s.forms.some((f) => f.rules.includes('ocr_tz'))) {
+    lines.push('Forms marked ocr_tz are misreadings by the OCR (a printed tz read as ß), not period spellings: search with them, but quote the word with tz.');
+  }
   if (s.no_records.length) lines.push(`Add no records: ${s.no_records.join(', ')}`);
   if (s.omitted_forms.length) {
     const items = s.omitted_forms.map((o) => `${o.form} (${o.records_added == null ? 'not counted' : `+${fmt(o.records_added)}`}, ${o.origin.join('+')})`);

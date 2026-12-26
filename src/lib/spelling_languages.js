@@ -1,10 +1,10 @@
 // What sgbr_spelling_variants does differently per language of the word: how the language is
 // called in the facet, whether the outside dictionaries cover it, and where its forms come from.
 
-import { ruleForms } from './spelling_rules.js';
+import { ruleForms, tzAsSz } from './spelling_rules.js';
 import { frenchRuleForms } from './spelling_rules_fr.js';
-import { latinHeadwords, latinLongSForms, latinSpellings, listedSpellings } from './spelling_list.js';
-import { SPELLING_LONG_S_BEFORE, SPELLING_LONG_S_SURE_LETTERS, SPELLING_MAX_RULE_FORMS } from '../config.js';
+import { latinHeadwords, latinLongSForms, latinSpellings, listedSpellings, withLigatures } from './spelling_list.js';
+import { SPELLING_LONG_S_BEFORE, SPELLING_MAX_RULE_FORMS, SPELLING_OCR_SURE_LETTERS } from '../config.js';
 
 /**
  * @typedef {object} Suggestion
@@ -26,9 +26,15 @@ const ofRules = ({ forms, overflow }) => [
 const ofList = ({ forms }, rules = []) => forms.map(({ form, origin, sure, ambiguous }) => (
   { forms: [form], origin: [origin], rules, group: null, listed: { sure, ambiguous } }));
 
+const ofOcr = (forms, rule) => [
+  [forms.filter((f) => f.length >= SPELLING_OCR_SURE_LETTERS), 'respell'], [forms.filter((f) => f.length < SPELLING_OCR_SURE_LETTERS), 'change'],
+].filter(([group]) => group.length)
+  .map(([group, kind]) => ({ forms: group, origin: ['rule'], rules: [rule], group: kind, listed: null, pastCap: false }));
+
 function german(term) {
   const list = listedSpellings(term);
-  return { suggestions: [...ofRules(ruleForms(term)), ...ofList(list)], traps: list.traps, listed: list.forms.length > 0, headwords: [] };
+  const misread = [tzAsSz(term)].filter((form) => form !== term);
+  return { suggestions: [...ofRules(ruleForms(term)), ...ofList(list), ...ofOcr(misread, 'ocr_tz')], traps: list.traps, listed: list.forms.length > 0, headwords: [] };
 }
 
 // Wikisource has the old plurals under the modern plural only, so that is looked up too. When
@@ -45,14 +51,19 @@ function french(term) {
   return { suggestions: [...ofRules(ruled), ...old], traps: list.traps, listed: old.length > 0, headwords: [] };
 }
 
-// OCR misreadings, not spellings. One entry for the whole word, so that they cost one count; the
-// short ones, often a piece of another word, are apart since they have to be read.
-function longS(spellings, yearFrom) {
-  if (yearFrom >= SPELLING_LONG_S_BEFORE) return [];
-  const forms = latinLongSForms(spellings.filter((s) => s.sure).flatMap((s) => s.forms));
-  const isLong = (f) => f.length >= SPELLING_LONG_S_SURE_LETTERS;
-  return [[forms.filter(isLong), 'respell'], [forms.filter((f) => !isLong(f)), 'change']].filter(([group]) => group.length)
-    .map(([group, kind]) => ({ forms: group, origin: ['rule'], rules: ['ocr_long_s'], group: kind, listed: null, pastCap: false }));
+const ligated = (forms) => forms.map(withLigatures).filter((f, i) => f !== forms[i]);
+
+// What the printed page and its OCR make of the sure forms, one entry each for the whole word, so that
+// they cost one count. Books of before 1800 mostly have both at once (quæftio), so the f-forms come
+// with the ligature too.
+function latinPrint(spellings, yearFrom) {
+  const sure = spellings.filter((s) => s.sure).flatMap((s) => s.forms);
+  const ligatures = ligated(sure);
+  const longS = yearFrom >= SPELLING_LONG_S_BEFORE ? [] : latinLongSForms(sure);
+  return [
+    ...(ligatures.length ? [{ forms: ligatures, origin: ['rule'], rules: ['ligature'], group: 'respell', listed: null, pastCap: false }] : []),
+    ...ofOcr([...longS, ...ligated(longS)], 'ocr_long_s'),
+  ];
 }
 
 // One entry per spelling, its endings with it: counted one by one they would be about twenty
@@ -72,7 +83,7 @@ function latin(term, yearFrom) {
     listed: kind === 'rule' ? null : { sure, ambiguous: false },
     pastCap: i >= SPELLING_MAX_RULE_FORMS,
   }));
-  return { suggestions: [...suggestions, ...longS(spellings, yearFrom)], traps: new Set(), listed: suggestions.length > 0, headwords };
+  return { suggestions: [...suggestions, ...latinPrint(spellings, yearFrom)], traps: new Set(), listed: suggestions.length > 0, headwords };
 }
 
 export const SPELLING_LANGUAGES = Object.freeze({

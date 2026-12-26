@@ -34,6 +34,12 @@ export const RULES = Object.freeze([
   rule('s_ss', 'change', new RegExp(`(?<=[${V}])s(?=[${V}]|$)`, 'g'), 'ss'),
 ]);
 
+/**
+ * A lower-case word as the OCR mostly gives its Fraktur tz: Geseß for Gesetz. No spelling, so it is
+ * not in RULES and never combines with them.
+ */
+export const tzAsSz = (word) => word.replaceAll('tz', 'ß');
+
 const apply = (r, word) => word.replace(r.re, r.to);
 
 /**

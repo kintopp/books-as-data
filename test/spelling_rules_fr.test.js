@@ -15,6 +15,7 @@ const GOLDEN = [
   ['français', [['françois', 'ais_ois']]],
   ['connaissance', [['connoissance', 'ai_oi_stem'], ['conaissance', 'undouble'], ['conoissance', 'ai_oi_stem+undouble']]],
   ['cœur', [['coeur', 'lig_oe']]],
+  ['coeur', [['cœur', 'oe_lig']]],
   ['temps', [['tems', 'mps_ms']]],
   ['hiver', []],
   ['théâtre', [['theâtre', 'acute_none_nonfinal'], ['théatre', 'circ_none'], ['theatre', 'acute_none_nonfinal+circ_none']]],

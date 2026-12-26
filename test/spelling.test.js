@@ -775,6 +775,31 @@ test('the f that OCR reads for a long s is one more Latin entry, named as a misr
   assert.doesNotMatch(late.text, /ocr_long_s/);
 });
 
+test('the ligature is a Latin entry of its own at any date, and the f-forms come with it too', async () => {
+  unionBackend({ quaestio: 100, quæstio: 300, quaeftio: 500, quæftio: 900 }, 'Latein');
+  const { structured, text } = await run({ term: 'quaestio', word_language: 'la' }, 1798);
+  const by = (rule) => structured.forms.filter((f) => f.rules.includes(rule)).map((f) => [f.records_added, f.outcome]);
+  assert.deepEqual(by('ligature'), [[300, 'keep']]);
+  assert.deepEqual(by('ocr_long_s'), [[1400, 'keep']]);
+  assert.equal(structured.combined.records, 1800);
+  assert.match(text, /quæftio/);
+
+  const late = (await run({ term: 'quaestio', word_language: 'la' }, 1851)).structured;
+  assert.ok(late.suggested_query.split('|').includes('quæstio'));
+  assert.ok(!late.suggested_query.includes('f'));
+});
+
+test('the ß that OCR reads for a German tz is named as a misreading, and checked where it is another word', async () => {
+  unionBackend({ Gesetz: 100, Geseß: 70, Schutz: 100, Schuß: 90 }, 'Deutsch');
+  const { structured, text } = await run({ term: 'Gesetz' }, 1799);
+  const misread = byForm(structured).Geseß;
+  assert.deepEqual([misread.rules, misread.records_added, misread.outcome], [['ocr_tz'], 70, 'keep']);
+  assert.match(text, /ocr_tz are misreadings by the OCR/);
+
+  const other = await run({ term: 'Schutz' }, 1801);
+  assert.equal(byForm(other.structured).Schuß.outcome, 'check');
+});
+
 test('a Latin spelling that only a rule makes is checked', async () => {
   unionBackend({ caecus: 900, coecus: 400, coeca: 100 }, 'Latein');
   const { structured } = await run({ term: 'caecus', word_language: 'la' }, 1786);

@@ -599,6 +599,9 @@ function resultNotes(verbCfg, data) {
     if (data.forms.some((f) => f.rules.includes('ocr_long_s'))) {
       notes.push('ocr_long_s forms are OCR misreadings (long s read as f), not period spellings');
     }
+    if (data.forms.some((f) => f.rules.includes('ocr_tz'))) {
+      notes.push('ocr_tz forms are OCR misreadings (tz read as ß), not period spellings');
+    }
     if (data.incomplete) {
       notes.push('incomplete — some counts or passages failed or ran out of time (count_failed forms are unmeasured)');
     }

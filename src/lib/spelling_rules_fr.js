@@ -14,6 +14,8 @@ const RULES = Object.freeze([
   rule('grave_none', 'respell', /è/g, 'e'),
   rule('nts_ns', 'respell', /(?<=[ae])nts$/, 'ns'),
   rule('lig_oe', 'respell', /œ/g, 'oe'),
+  // For a term typed oeuvre, coeur, foetus; not poete or moelle, which never had the ligature.
+  rule('oe_lig', 'respell', /^oe|oe(?=u)|(?<=^f)oe(?=t)/g, 'œ'),
   rule('mps_ms', 'respell', /mps$/, 'ms'),
   rule('acute_none_first', 'respell', /^é/, 'e'),
   // The final é stays: without it, marché would become the verb marche.

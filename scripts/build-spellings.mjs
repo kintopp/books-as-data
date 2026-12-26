@@ -12,7 +12,7 @@ import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
-import { ruleForms } from '../src/lib/spelling_rules.js';
+import { ruleForms, tzAsSz } from '../src/lib/spelling_rules.js';
 import { SPELLING_TERM_MIN_LEN, SPELLING_TERM_MAX_LEN } from '../src/config.js';
 
 const MIN_TEXTS = 3;
@@ -215,8 +215,8 @@ async function main() {
     }
     if (!wordFits || Math.max(...[...forms.values()].map((e) => e.texts)) < MIN_TEXTS) continue;
     const { forms: ruled, overflow } = ruleForms(m);
-    const other = [...ruled, ...overflow].map((f) => f.form)
-      .filter((o) => (printed.get(o)?.texts ?? 0) >= MIN_TEXTS && share(o) < MIN_SHARE);
+    const other = [...new Set([...[...ruled, ...overflow].map((f) => f.form), tzAsSz(m)])]
+      .filter((o) => o !== m && o.length >= SPELLING_TERM_MIN_LEN && (printed.get(o)?.texts ?? 0) >= MIN_TEXTS && share(o) < MIN_SHARE);
     if (other.length) traps.push([m, ...other].join('\t'));
   }
 
