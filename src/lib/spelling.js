@@ -246,6 +246,8 @@ export async function runSpellingVariants(args, { signal, report = noop } = {}) 
       const forms = s.forms.filter((f) => !inBase(f) && (s.forms.length === 1 || !isCovered(f)));
       if (!forms.length) continue;
       const e = entryFor(forms.find((f) => byLower.has(f.toLowerCase())) ?? forms[0]);
+      // Two candidates that are endings of one spelling belong to its one entry.
+      for (const f of forms) if (byLower.get(f.toLowerCase()) !== e) byLower.delete(f.toLowerCase());
       const has = new Set(e.forms.map((f) => f.toLowerCase()));
       e.forms.push(...forms.filter((f) => !has.has(f.toLowerCase())));
       for (const o of s.origin) if (!e.origin.includes(o)) e.origin.push(o);
