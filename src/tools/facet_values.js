@@ -16,7 +16,7 @@ import { checkFilterValues } from '../lib/filter_check.js';
 import { withTool } from '../lib/tool.js';
 import { ToolError } from '../lib/errors.js';
 import {
-  filtersSchema, excludeSchema, appliedFiltersSchema, narrowingFrom, enrichmentDims,
+  filtersSchema, misplacedFilterError, excludeSchema, appliedFiltersSchema, narrowingFrom, enrichmentDims,
   assertRanges, rangeInputs, FILTER_VALUES_HINT,
 } from './filter-schema.js';
 import {
@@ -52,7 +52,7 @@ const inputSchema = z.object({
   ),
   size: z.number().int().min(1).max(MAX_FACET_SIZE).default(DEFAULT_FACET_SIZE)
     .describe(`Max number of values to return, the most frequent first (max ${MAX_FACET_SIZE}). Ignored for "year", which always returns the full per-year distribution in chronological order.`),
-}).strict();
+}, { error: misplacedFilterError }).strict();
 
 const description =
   'Read sgbr_guide before your first search. ' +

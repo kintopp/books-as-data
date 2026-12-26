@@ -20,7 +20,7 @@ import { checkFilterValues } from '../lib/filter_check.js';
 import { withTool } from '../lib/tool.js';
 import { ToolError } from '../lib/errors.js';
 import {
-  filtersSchema, excludeSchema, appliedFiltersSchema, narrowingFrom, enrichmentDims,
+  filtersSchema, misplacedFilterError, excludeSchema, appliedFiltersSchema, narrowingFrom, enrichmentDims,
   assertRanges, rangeInputs, FILTER_VALUES_HINT,
 } from './filter-schema.js';
 import {
@@ -60,7 +60,7 @@ const inputSchema = z.object({
     .describe(`Max number of row values, the most frequent first (max ${MAX_CROSSTAB_AXIS_SIZE}).`),
   breakdown_size: z.number().int().min(1).max(MAX_CROSSTAB_AXIS_SIZE).default(DEFAULT_CROSSTAB_AXIS_SIZE)
     .describe(`Max number of column values, the most frequent first (max ${MAX_CROSSTAB_AXIS_SIZE}).`),
-}).strict();
+}, { error: misplacedFilterError }).strict();
 
 const description =
   'Cross-tabulate two dimensions into one exact grid of record counts. ' +

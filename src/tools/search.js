@@ -11,7 +11,7 @@ import { checkFilterValues } from '../lib/filter_check.js';
 import { withTool } from '../lib/tool.js';
 import { ToolError } from '../lib/errors.js';
 import {
-  filtersSchema, excludeSchema, appliedFiltersSchema, narrowingFrom, enrichmentDims,
+  filtersSchema, misplacedFilterError, excludeSchema, appliedFiltersSchema, narrowingFrom, enrichmentDims,
   assertRanges, rangeInputs, FILTER_VALUES_HINT,
 } from './filter-schema.js';
 import {
@@ -62,7 +62,7 @@ const inputSchema = z.object({
   page: z.number().int().min(1).default(1).describe('1-based page number.'),
   page_size: z.number().int().min(1).max(MAX_PAGE_SIZE).default(DEFAULT_PAGE_SIZE)
     .describe(`Results per page (max ${MAX_PAGE_SIZE}).`),
-}).strict();
+}, { error: misplacedFilterError }).strict();
 
 // Output contract for structuredContent. We declare it and echo the applied
 // filters as `applied_filters`, so a client can round-trip a result → tweak one

@@ -82,6 +82,15 @@ for (const dim of FILTER_DIMENSIONS) {
 }
 export const filtersSchema = z.object(filterProps).strict();
 
+/** Error map for a narrowing tool's input object: says where a filter dimension given at the top level belongs. */
+export const misplacedFilterError = (issue) => {
+  const dims = issue.code === 'unrecognized_keys' ? issue.keys.filter((k) => FILTER_DIMENSIONS.includes(k)) : [];
+  if (!dims.length) return undefined; // zod's own message
+  const others = issue.keys.filter((k) => !dims.includes(k));
+  return `Put ${dims.map((d) => `\`${d}\``).join(', ')} inside \`filters\`, e.g. {"filters": {"${dims[0]}": ["<value>"]}}.`
+    + (others.length ? ` Unrecognized: ${others.map((k) => `"${k}"`).join(', ')}.` : '');
+};
+
 // `exclude` takes the same dimension → values shape as `filters`, as one map (a
 // dimension enum + one value schema) instead of seventeen properties, since
 // `filters` already lists every dimension with its label. The stale-value caveat

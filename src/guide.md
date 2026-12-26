@@ -67,6 +67,9 @@ is cheaper and more informative than paging through search results.
 - The user has no query box or filters in this chat. Do not give them a query to
   run or settings to choose: name the spellings you searched, and offer to rerun or
   change the search yourself.
+- When the user asks for everything on a word or subject, search all fields (the
+  default `scope`), not only titles. Use the title hits as the list of books
+  mainly about it.
 - Describe a large result from its counts, not its first hits. Before offering to
   read a book or quote from it, check that its full text is available.
 
@@ -242,6 +245,13 @@ far more records than `Heirat` alone.
   and *z*→*tz* (Zwek/Zweck, Gesez/Gesetz), *-niß*/*-nuß*→*-nis* (Gefängniß/Gefängnis),
   *eu*→*ei* (Heurath/Heirat), an inserted *e* (Arzeney/Arznei), *ß*→*ss*
   (Straße/Strasse), Latinised names (Jacobus/Jakob).
+- **OR the endings too, for each spelling.** The index matches whole words, so
+  `Lawine|Lauine` misses *Lawinen* and *Lauinen*, and `Welschkorn` misses
+  *Welschkorns*. A stem (`Lawine*`) finds all the endings, but use one only when no
+  other word begins with it: `Lauin*` also finds the town of *Lauingen*, and
+  `Gefangn*` (for *Gefangniß*, prison) mostly finds *Gefangnen*, prisoners. To see
+  what a stem brings in, exclude the forms you know
+  (`Lauin* -Lauine -Lauinen`) and read some of the hits.
 - Spellings of the same word can be OR-ed freely. A different word of the period
   (*Blattern* for *Pocken*, *Ehe* for *Heirat*) or a shift that can make another
   word (*eu*, *ä*→*e*, *s*→*ss*: Feier/Feuer; ss/ß between vowels: Masse/Maße)
