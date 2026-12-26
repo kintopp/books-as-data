@@ -562,10 +562,13 @@ claim no broader than the data supports:
   number, a band for a running head) — quote from the image, cite the `viewer_url`
   with the confirmed `?page=N`. When you have only an offset (no searchable
   phrase), follow topic `citing_pages`.
-- **A corpus to download** → hand the user filter settings plus each volume's
-  `digital.ocr_zip_url` (its whole OCR) or `scans_zip_url` (its page images)
-  from `sgbr_get_record` — anonymous downloads that answer a GET only (a HEAD
-  request 404s). Don't read a corpus through `sgbr_get_fulltext`.
+- **A corpus to download** → give the user each volume's `digital.ocr_zip_url`
+  (its whole OCR) or `scans_zip_url` (its page images) from `sgbr_get_record` —
+  anonymous downloads that answer a GET only (a HEAD request 404s). Don't read a
+  corpus through `sgbr_get_fulltext`.
+- **Searching again** → offer to rerun or change the search yourself. The user has
+  no query box or filters in this chat, so never tell them to set a language or
+  years, or hand them a query to run.
 - **Dissertation history**: `filters: { genre: ["Hochschulschrift"] }` plus a
   topic query is a strong axis for the history of universities and
   scholarship.
