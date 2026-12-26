@@ -33,6 +33,7 @@
 import { clashCause, narrowsDimension } from './applied.js';
 import { ToolError } from './errors.js';
 import { listedSpellings } from './spelling_list.js';
+import { germanLongS } from './spelling_rules.js';
 import {
   SPELLING_GERMAN_RE, SPELLING_GERMAN_VALUE, SPELLING_HINT_MAX_FORMS, SPELLING_HINT_SHORT_LEN,
   AVAILABILITY_FULLTEXT_VALUES, FACET_DIMENSIONS, FULLTEXT_ONLY_DIMENSION, TYPICAL_PAGE_LONG_EDGE,
@@ -253,11 +254,15 @@ export function detectVocabularyWarnings(args, total, check) {
   ];
 }
 
-// The word OR-ed with its commonest printed spellings, or null when the list has none.
-function printedQuery(word) {
+// The word OR-ed with its commonest printed spellings, or null when the list has none. Where full text is
+// searched, one form with the long s comes with them, the word's own if it has one: more add next to nothing.
+function printedQuery(word, scope) {
   const forms = listedSpellings(word).forms.filter((f) => !f.rare || word.length > SPELLING_HINT_SHORT_LEN)
     .slice(0, SPELLING_HINT_MAX_FORMS).map((f) => f.form);
-  return forms.length ? [word, ...forms].join('|') : null;
+  if (!forms.length) return null;
+  const all = [word, ...forms];
+  const longS = scope === 'all' || scope === 'fulltext' ? all.map(germanLongS).filter((f, i) => f !== all[i]).slice(0, 1) : [];
+  return [...all, ...longS].join('|');
 }
 
 const SPELLING_SCOPES = new Set(['all', 'fulltext', 'title', 'subject']);
@@ -282,7 +287,7 @@ export function detectSpellingWarnings(args, total, check) {
   if ((languages.length && !languages.some(isGerman)) || args.exclude?.language?.includes(SPELLING_GERMAN_VALUE)) return [];
   if (total > 0) {
     if (args.year_from >= 1850 || !languages.every(isGerman)) return [];
-    const query = printedQuery(word);
+    const query = printedQuery(word, args.scope);
     if (query) {
       return [
         `Period spellings may find more records. German books of 1700–1899 also print this word as in: ${query} ` +
@@ -296,7 +301,7 @@ export function detectSpellingWarnings(args, total, check) {
       'sgbr_spelling_variants then finds further ones. Skip both if the user has asked for the modern word alone.',
     ];
   }
-  const query = printedQuery(word);
+  const query = printedQuery(word, args.scope);
   if (query) {
     return [
       'No records for this single word, which is not proof of absence: the index does no spelling normalisation, ' +

@@ -451,10 +451,17 @@ test('a word the list knows gets a ready query with its printed spellings', () =
 
 test('the ready query has six printed spellings at most, and none that only a rule makes', () => {
   const queryFor = (query) => /as in: (\S+) /.exec(detectSpellingWarnings({ query, scope: 'all' }, 3)[0])[1].split('|');
-  assert.equal(queryFor('Erkenntnis').length, 7);
+  assert.equal(queryFor('Erkenntnis').filter((f) => !f.includes('ſ')).length, 7);
   assert.ok(!queryFor('Masse').includes('Maße'));
   assert.ok(!queryFor('Heirat').includes('Heyrat'));
   assert.equal(queryFor('Strasse')[1], 'Straße');
+});
+
+test('the ready query has one form with the long s, where full text is searched', () => {
+  const longS = (query, scope) => /as in: (\S+) /.exec(detectSpellingWarnings({ query, scope }, 3)[0])[1].split('|').filter((f) => f.includes('ſ'));
+  for (const scope of ['all', 'fulltext']) assert.deepEqual(longS('Wissenschaft', scope), ['Wiſſenſchaft'], scope);
+  for (const scope of ['title', 'subject']) assert.deepEqual(longS('Wissenschaft', scope), [], scope);
+  assert.deepEqual(longS('Heirat', 'all'), []);
 });
 
 test('a short word gets no spelling that only a few texts print', () => {
