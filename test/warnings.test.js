@@ -457,6 +457,12 @@ test('the ready query has six printed spellings at most, and none that only a ru
   assert.equal(queryFor('Strasse')[1], 'Straße');
 });
 
+test('a short word gets no spelling that only a few texts print', () => {
+  // Goht is geht, and siehn is sehen: three or four texts, and no better form.
+  for (const query of ['Gott', 'Sinn']) assert.deepEqual(detectSpellingWarnings({ query, scope: 'all' }, 3), [SPELLING_HINT], query);
+  assert.match(detectSpellingWarnings({ query: 'Tal', scope: 'all' }, 3)[0], /as in: Tal\|Thal/);
+});
+
 test('no spelling warning on a zero for anything but a single bare word', () => {
   const none = [
     [{ query: 'Heirat Basel', scope: 'all' }, 0],

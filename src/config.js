@@ -215,6 +215,8 @@ export const SPELLING_MAX_OUTSIDE_FORMS = 10;
 export const SPELLING_LIST_SURE_TEXTS = 5;
 export const SPELLING_LIST_SURE_PCT = 80;
 export const SPELLING_HINT_MAX_FORMS = 6;
+// Up to this length a rare listed form is too often another word (Goht under Gott) to be put in the hint's ready query.
+export const SPELLING_HINT_SHORT_LEN = 5;
 export const SPELLING_MAX_DICTIONARY_WORDS = 20;
 export const SPELLING_DEFAULT_MAX_FORMS = 15;
 export const SPELLING_MAX_MAX_FORMS = 25;

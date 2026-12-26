@@ -48,9 +48,9 @@ const capitalise = (form) => form.charAt(0).toUpperCase() + form.slice(1);
  * A German word without a line of its own is looked up as its ss/ß twin, which is then a form too:
  * Strasse gives Straße and its spellings. Masse and Maße each have a line, so neither gives the other.
  *
- * @returns {{forms: {form: string, origin: string, sure: boolean, ambiguous: boolean}[], traps: Set<string>}}
+ * @returns {{forms: {form: string, origin: string, sure: boolean, ambiguous: boolean, rare: boolean}[], traps: Set<string>}}
  *   `sure`: common enough, and rarely another word; never true of a list without counts.
- *   `ambiguous`: often another word. `traps`: lower-case rule-made forms that mostly are another word.
+ *   `ambiguous`: often another word. `rare`: counted in few texts. `traps`: lower-case rule-made forms that mostly are another word.
  */
 export function listedSpellings(term, language = 'de') {
   const { lists, traps, twins } = load(language);
@@ -62,9 +62,13 @@ export function listedSpellings(term, language = 'de') {
   const forms = lists.flatMap(({ origin, words }) => (words.get(key)?.split('\t') ?? []).filter(Boolean).map((field) => {
     const [form, texts, pct] = field.split(':');
     const ambiguous = Number(pct) < SPELLING_LIST_SURE_PCT;
-    return { form, origin, sure: !ambiguous && Number(texts) >= SPELLING_LIST_SURE_TEXTS, ambiguous };
+    return {
+      form, origin, ambiguous,
+      sure: !ambiguous && Number(texts) >= SPELLING_LIST_SURE_TEXTS,
+      rare: Number(texts) < SPELLING_LIST_SURE_TEXTS,
+    };
   }));
-  if (key !== lower) forms.unshift({ form: key, origin: lists[0].origin, sure: true, ambiguous: false });
+  if (key !== lower) forms.unshift({ form: key, origin: lists[0].origin, sure: true, ambiguous: false, rare: false });
   return {
     forms: forms.filter((f) => f.form !== lower).map((f) => ({ ...f, form: cased(f.form) })),
     traps: new Set(traps.get(key)?.split('\t')),

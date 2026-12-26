@@ -34,7 +34,7 @@ import { clashCause, narrowsDimension } from './applied.js';
 import { ToolError } from './errors.js';
 import { listedSpellings } from './spelling_list.js';
 import {
-  SPELLING_GERMAN_RE, SPELLING_GERMAN_VALUE, SPELLING_HINT_MAX_FORMS,
+  SPELLING_GERMAN_RE, SPELLING_GERMAN_VALUE, SPELLING_HINT_MAX_FORMS, SPELLING_HINT_SHORT_LEN,
   AVAILABILITY_FULLTEXT_VALUES, FACET_DIMENSIONS, FULLTEXT_ONLY_DIMENSION, TYPICAL_PAGE_LONG_EDGE,
 } from '../config.js';
 
@@ -255,7 +255,8 @@ export function detectVocabularyWarnings(args, total, check) {
 
 // The word OR-ed with its commonest printed spellings, or null when the list has none.
 function printedQuery(word) {
-  const forms = listedSpellings(word).forms.slice(0, SPELLING_HINT_MAX_FORMS).map((f) => f.form);
+  const forms = listedSpellings(word).forms.filter((f) => !f.rare || word.length > SPELLING_HINT_SHORT_LEN)
+    .slice(0, SPELLING_HINT_MAX_FORMS).map((f) => f.form);
   return forms.length ? [word, ...forms].join('|') : null;
 }
 
