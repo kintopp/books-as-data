@@ -22,7 +22,7 @@ states.
 | Tool | Reach for it when |
 |---|---|
 | `sgbr_search` | The workhorse. An empty query + filters/year range is the idiomatic way to browse a slice. |
-| `sgbr_spelling_variants` | After a search on a German word, when the user wants everything: finds further period spellings and checks what they add. |
+| `sgbr_spelling_variants` | After a search on a German, French or Latin word, when the user wants everything: finds further period spellings and checks what they add. |
 | `sgbr_facet_values` | Survey *before* searching: what languages/libraries/years/genres does a query touch? |
 | `sgbr_facet_breakdown` | Two dimensions at once — reach for it before any manual fan-out. |
 | `sgbr_autocomplete` | Turning a half-remembered word into **search phrases**. Not filter values — for those use `sgbr_facet_values` (topic `historic_spelling`, author names). |
@@ -252,7 +252,9 @@ far more records than `Heirat` alone.
   as `used_forms`. It looks for further forms by spelling rules, in a list of
   printed spellings (`dtak`) and in dictionaries (the Idiotikon for Swiss German,
   Adelung and Campe), and counts only what they add. Never call it before that
-  search, and list in `used_forms` only what the search held. Put a form you have not searched, or doubt, in
+  search, and list in `used_forms` only what the search held. Its counts follow
+  years, `language` and `scope` only: under a library, genre or other filter, the
+  forms add fewer records than it says. Put a form you have not searched, or doubt, in
   `candidates`. A single word is sent to the two outside services that host these
   dictionaries, the Idiotikon and the Wörterbuchnetz; the other forms are not.
   Tell the user so before the call, without waiting for an answer, and name the
