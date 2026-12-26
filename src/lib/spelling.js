@@ -449,7 +449,7 @@ export function buildSpellingText(s) {
     newFormsLine(s.all_new, wordLang),
   ];
   if (applied.word_language === 'la' && !s.in_word_lists) {
-    lines.push(`"${s.term}" is not in the Latin word list, which holds nouns and adjectives by their dictionary form (lacrima, not lacrimae): no spelling was tried for it.`);
+    lines.push(`"${s.term}" is not in the Latin word list, which holds nouns and adjectives by their dictionary form (lacrima, not lacrimae): ${s.all_new.forms ? 'only the forms you gave were tried' : 'no spelling was tried for it'}.`);
   }
   const keep = s.forms.filter((f) => f.outcome === 'keep');
   const check = s.forms.filter((f) => f.outcome === 'check');

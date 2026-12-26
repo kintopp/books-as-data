@@ -748,6 +748,14 @@ test('used Latin forms and stems leave the entries, and a candidate joins the en
   assert.deepEqual([entry.form, entry.origin], ['lachryma', ['model', 'latin']]);
 });
 
+test('two candidates of one Latin spelling are one entry, counted once', async () => {
+  unionBackend({ lacrima: 1700, lachryma: 60, lachrymae: 40 }, 'Latein');
+  const { structured } = await run({ term: 'lacrima', word_language: 'la', candidates: ['lachryma', 'lachrymae'] }, 1794);
+  const holding = structured.forms.filter((f) => [f.form, ...f.inflections].some((w) => /^lachryma/.test(w)));
+  assert.equal(holding.length, 1);
+  assert.deepEqual([holding[0].records_added, holding[0].outcome, holding[0].origin], [100, 'keep', ['model', 'latin']]);
+});
+
 test('a Latin spelling that only a rule makes is checked', async () => {
   unionBackend({ caecus: 900, coecus: 400, coeca: 100 }, 'Latein');
   const { structured } = await run({ term: 'caecus', word_language: 'la' }, 1786);
@@ -781,6 +789,10 @@ test('a word the lists do not know is called unknown, in both channels', async (
   const { structured, text } = await run({ term: 'lacrimae', word_language: 'la' }, 1789);
   assert.equal(structured.in_word_lists, false);
   assert.match(text, /not in the Latin word list.*nouns and adjectives.*dictionary form/);
+  assert.match(text, /no spelling was tried for it\./);
+  const own = await run({ term: 'lacrimae', word_language: 'la', candidates: ['lacrymae'] }, 1795);
+  assert.match(own.text, /only the forms you gave were tried\./);
+  assert.doesNotMatch(own.text, /no spelling was tried/);
   assert.equal((await run({ term: 'lacrima', word_language: 'la' }, 1790)).structured.in_word_lists, true);
 });
 
