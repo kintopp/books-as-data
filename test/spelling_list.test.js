@@ -156,6 +156,21 @@ test('a Latin ending leads back to its dictionary form, and never by an ending t
   assert.deepEqual(latinHeadwords('Lacrimis'), ['Lacrima']);
   assert.deepEqual(latinHeadwords('agere'), []);
   assert.deepEqual(latinHeadwords('lacrima'), [], 'a dictionary form is looked up as it is');
+  assert.deepEqual(['filiam', 'dominam', 'synodum', 'foliis', 'primis', 'salvatoris'].map((w) => latinHeadwords(w)[0]),
+    ['filia', 'domina', 'synodus', 'folium', 'primus', 'saluator']);
+  assert.ok(['filiam', 'dominam'].every((w) => latinHeadwords(w).length === 1));
+});
+
+test('an ending of several Latin words names all of them, also one that the list doubts', () => {
+  for (const [term, heads] of [
+    ['testatorum', ['testator', 'testatus']], ['peccatorum', ['peccator', 'peccatum']], ['rei', ['res', 'reus']],
+    ['Artis', ['Ars', 'Artus']], ['belli', ['bellis', 'bellum', 'bellus']], ['contractam', ['contracta', 'contractus']],
+  ]) assert.deepEqual(latinHeadwords(term), heads);
+  for (const [term, head] of [['deum', 'deus'], ['jura', 'ius'], ['dogmatum', 'dogma']]) {
+    assert.deepEqual(latinHeadwords(term), [head]);
+    assert.ok(latinSpellings(term).length, `${term} keeps its own line`);
+  }
+  assert.deepEqual(latinSpellings('rei'), [], 'names are no spellings');
 });
 
 test('an unknown French or Latin word gives nothing', () => {
@@ -167,7 +182,7 @@ test('an unknown French or Latin word gives nothing', () => {
 
 test('every line of the French and Latin lists is well formed', () => {
   const fr = '[a-zàâäçéèêëîïôöùûüÿœæ]{2,40}';
-  const la = '(?:l\\??|r|=\\??):[a-z]*:[a-z]*(?:,[a-z]*)*';
+  const la = '(?:l\\??|r|=\\?|=|>):[a-z]*:[a-z]*(?:,[a-z]*)*';
   const wellFormed = {
     'french-wikisource.tsv': new RegExp(`^${fr}(?:\\t${fr})+$`),
     'french-lem17.tsv': new RegExp(`^${fr}(?:\\t${fr}:\\d+:(?:[5-9]\\d|100))+$`),

@@ -39,6 +39,10 @@ const MIN_RULE_ENDINGS = 4;
 const MIN_RULE_LETTERS = 4;
 // From this share of its uses on that another word could claim, a spelling needs a look.
 const MAX_OTHER_SHARE = 0.2;
+// A word rarer than this share of the likeliest one is not named for an ending that both take.
+const MIN_RIVAL_SHARE = 0.02;
+// The texts are scientific and use the words of law and church (reus, testator) far less than other books.
+const MIN_LAW_CHURCH_SHARE = 0.002;
 // Of two nouns of one dictionary form (frons: leaf, forehead) one is taken to be meant only if its own
 // endings are this many times as common. Between a noun and an adjective (contractus) it is the noun,
 // unless the adjective is that much commoner (distinctus).
@@ -221,6 +225,8 @@ function readWhitaker(dir) {
   for (const line of readFileSync(join(dir, 'DICTLINE.GEN'), 'latin1').split('\n')) {
     const stems = [0, 19, 38, 57].map((i) => line.slice(i, i + 19).trim()).map((s) => (s === 'zzz' ? '' : s));
     const [pos, decl, variant, kind] = line.slice(76).trim().split(/\s+/);
+    // Age, area, region, frequency, source: the area is L for law, E for the church.
+    const lawOrChurch = /^. [LE] /.test(line.slice(100));
     if (!stems[0] || !pos) continue;
     const forms = new Map();
     let head;
@@ -244,7 +250,7 @@ function readWhitaker(dir) {
       }
     }
     if (!forms.size) stems.filter(Boolean).forEach((s) => addForm(forms, latinKey(s), PLAIN));
-    entries.push({ head: head ?? latinKey(stems[0]), pos, forms, meaning: line.slice(110).trim() });
+    entries.push({ head: head ?? latinKey(stems[0]), pos, forms, lawOrChurch, meaning: line.slice(110).trim() });
   }
   return entries;
 }
@@ -550,7 +556,48 @@ async function main() {
       return fresh.length ? [written({ mark, strings: fresh })] : [];
     });
   };
-  const out = [...lines].sort(([a], [b]) => (a < b ? -1 : 1)).map(([head, groups]) => [head, ...merge(groups)].join('\t'));
+  const table = new Map([...lines].map(([head, groups]) => [head, merge(groups)]));
+
+  // An ending of several words names them all: whoever asks for rei may mean res or reus.
+  const [sureOf, plainOf] = [new Map(), new Map()];
+  const gradeOf = (head, form) => Math.max(...['N', 'A'].map((cls) => words.get(`${cls} ${head}`)?.own.get(form) ?? GUESSED));
+  for (const [head, fields] of table) {
+    for (const [mark, stem, endings] of fields.map((f) => f.split(':')).filter(([m]) => m.startsWith('='))) {
+      for (const form of new Set(endings.split(',').map((e) => latinKey(stem + e)))) {
+        // Igne can be called the vocative of ignus, but nobody means that.
+        if (mark === '=?' && (gradeOf(head, form) !== PLAIN || cedes(head, form) || form === head.replace(/us$/, 'e'))) continue;
+        const of = mark === '=' || inDoubt.get(head)?.some((d) => d.rivalled && d.forms.has(form)) ? sureOf : plainOf;
+        of.set(form, (of.get(form) ?? new Set()).add(head));
+      }
+    }
+  }
+  const takes = (head, form) => gradeOf(head, form) > GUESSED && !cedes(head, form);
+  const lawOrChurch = new Set(whitaker.filter((e) => e.lawOrChurch).map((e) => e.head));
+  const ownForms = (head) => ['N', 'A'].flatMap((cls) => [...words.get(`${cls} ${head}`)?.own.keys() ?? []]);
+  // The uses of `a` in forms that `b` does not take, for each use of `b`.
+  const beside = (a, b) => {
+    const [ofA, ofB] = [new Set(ownForms(a)), new Set(ownForms(b))];
+    const sum = (forms) => [...forms].reduce((n, f) => n + usesOf(f), 0);
+    return sum(ofA.difference(ofB)) / (sum(ofB) || 1);
+  };
+  const named = new Map();
+  for (const [form, sureHeads] of sureOf) {
+    const weigh = (h) => ([...sureHeads].some((s) => s !== h && takes(s, h)) ? alone.get(h) ?? 0 : weightOf(h));
+    const most = Math.max(...[...sureHeads].map(weigh));
+    // A word with a line of its own is looked up as it is, so only a likelier reading is worth a word.
+    const rivals = table.has(form) ? [] : [...plainOf.get(form) ?? []].filter((h) => !sureHeads.has(h) && weigh(h) >= most * (lawOrChurch.has(h) ? MIN_LAW_CHURCH_SHARE : MIN_RIVAL_SHARE));
+    const heads = [...sureHeads, ...rivals];
+    // Primum is itself a form of primus: one word. Folium is one of folius too, but hardly anything else is.
+    // Bellum and bellus are two words.
+    const within = (h, x) => x !== h && takes(x, h) && !takes(h, x);
+    const apart = heads.filter((h) => !heads.some((x) => (within(h, x) && sureHeads.has(x) && beside(x, h) >= MIN_RIVAL_SHARE && !twoWords(x, h))
+      || (within(x, h) && beside(h, x) < MIN_RIVAL_SHARE)));
+    const found = apart.filter((h) => h !== form).sort();
+    if (table.has(form) ? found.length : sureHeads.size !== 1 || found.length !== 1 || !sureHeads.has(found[0])) named.set(form, found);
+  }
+  for (const [form, heads] of named) if (heads.length) table.set(form, [...table.get(form) ?? [], `>::${heads.join(',')}`]);
+
+  const out = [...table].sort(([a], [b]) => (a < b ? -1 : 1)).map(([head, fields]) => [head, ...fields].join('\t'));
   writeFileSync(join(opts.out, 'latin-spellings.tsv'), `${out.join('\n')}\n`);
   console.error(`${texts} texts: ${count} old spellings; ${lines.size} words`);
 }

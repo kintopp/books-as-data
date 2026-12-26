@@ -306,8 +306,10 @@ far more records than `Heirat` alone.
   with `word_language` `fr` or `la` and the dictionary form as `term`. For French it
   adds the plural and the old plurals. For Latin, each spelling is one entry with
   its endings in `inflections`, all counted and searched together; nouns and
-  adjectives only. A form that several words share is not looked up: `headwords`
-  lists them, so call again with the one you mean. An entry marked `endings` holds the term's own endings that you
+  adjectives only. A form that several words share (*rei*: *res* or *reus*) is not
+  looked up: `headwords` lists them, so call again with the one you mean. When
+  `headwords` begins with your own term, that was looked up, but the others may be
+  meant (*deum*: *deus*). An entry marked `endings` holds the term's own endings that you
   did not search. No search hint points to French or Latin spellings.
 - **A title-scoped hit may not show your phrase in its displayed title.**
   `search.title` also indexes variant and uniform titles, so

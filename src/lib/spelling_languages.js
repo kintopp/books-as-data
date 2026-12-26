@@ -16,7 +16,8 @@ import { SPELLING_MAX_RULE_FORMS } from '../config.js';
  * @property {boolean} [pastCap]
  */
 // Each `suggest` returns { suggestions, traps, listed, headwords }: `listed` says whether a word list has the term,
-// `headwords` names the dictionary forms of a term that is an ending of theirs.
+// `headwords` names the dictionary forms of a term that is an ending of theirs: the one it was looked up
+// under, or all it can be, itself first if it is one.
 
 const ofRules = ({ forms, overflow }) => [
   ...forms.map((f) => ({ ...f, pastCap: false })), ...overflow.map((f) => ({ ...f, pastCap: true })),
@@ -46,10 +47,14 @@ function french(term) {
 
 // One entry per spelling, its endings with it: counted one by one they would be about twenty
 // requests for a word.
-// An ending is looked up under its dictionary form, unless it can be of several.
+// An ending is looked up under its dictionary form, unless it can be of several. A term with a line of
+// its own is looked up as it is.
 function latin(term) {
-  const headwords = latinHeadwords(term);
-  const suggestions = latinSpellings(headwords.length === 1 ? headwords[0] : term).map(({ forms, kind, sure }, i) => ({
+  const others = latinHeadwords(term);
+  const own = latinSpellings(term);
+  const headwords = own.length && others.length ? [term, ...others] : others;
+  const spellings = !own.length && others.length === 1 ? latinSpellings(others[0]) : own;
+  const suggestions = spellings.map(({ forms, kind, sure }, i) => ({
     forms,
     origin: [kind === 'rule' ? 'rule' : 'latin'],
     rules: { own: ['endings'], rule: ['one_letter'] }[kind] ?? [],

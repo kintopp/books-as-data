@@ -586,7 +586,9 @@ function resultNotes(verbCfg, data) {
     if (data.sources.some((s) => s.status === 'skipped')) {
       notes.push(`dictionaries not consulted: they ${data.applied.word_language === 'de' ? 'take a single word only' : 'cover German only'}`);
     }
-    if (data.in_word_lists && data.headwords.length) {
+    if (data.in_word_lists && data.headwords.length > 1) {
+      notes.push(`looked up as a word of its own; can also be a form of ${data.headwords.slice(1).join(' or ')}`);
+    } else if (data.in_word_lists && data.headwords.length) {
       notes.push(`looked up under its dictionary form "${data.headwords[0]}"`);
     } else if (data.headwords.length) {
       notes.push(`can be a form of ${data.headwords.join(' or ')}: ask for one of them`);

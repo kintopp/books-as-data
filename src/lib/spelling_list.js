@@ -80,6 +80,12 @@ export const latinKey = (word) => word.normalize('NFD').replace(/\p{M}/gu, '').t
   .replaceAll('æ', 'ae').replaceAll('œ', 'oe').replaceAll('j', 'i').replaceAll('v', 'u');
 
 let latin;
+// Marks the dictionary forms that the word at the start of the line can be an ending of.
+const NAMES = '>';
+const latinGroups = (key) => {
+  latin ??= readTable(LATIN_FILE);
+  return latin.get(key)?.split('\t') ?? [];
+};
 
 /**
  * The Latin list's spellings of `term` (a dictionary form), each with its endings as printed.
@@ -89,10 +95,8 @@ let latin;
  * @returns {{forms: string[], kind: 'own'|'listed'|'rule', sure: boolean}[]} the commonest form first
  */
 export function latinSpellings(term) {
-  latin ??= readTable(LATIN_FILE);
   const word = term.normalize('NFC');
-  const line = latin.get(latinKey(word));
-  return (line ? line.split('\t') : []).map((group) => {
+  return latinGroups(latinKey(word)).filter((group) => !group.startsWith(NAMES)).map((group) => {
     const [mark, stem, endings] = group.split(':');
     const forms = endings.split(',').map((e) => stem + e);
     return {
@@ -106,23 +110,25 @@ export function latinSpellings(term) {
 let latinIndex;
 
 /**
- * The dictionary forms that a Latin `term` without a line of its own is an ending of, sorted. Only
- * endings that are surely the word's own count: agere would else lead to ager.
+ * The dictionary forms that a Latin `term` can be an ending of, sorted. For a term that has spellings
+ * of its own these are other, likelier readings (deus for deum). The list names them where there are
+ * several; else only an ending that is surely the word's own counts: agere would else lead to ager.
  * @returns {string[]}
  */
 export function latinHeadwords(term) {
-  latin ??= readTable(LATIN_FILE);
   const word = term.normalize('NFC');
   const key = latinKey(word);
-  if (latin.has(key)) return [];
+  const groups = latinGroups(key);
+  const names = groups.find((group) => group.startsWith(NAMES));
   if (!latinIndex) {
     latinIndex = new Map();
     for (const [head, line] of latin) {
       const [mark, stem, endings] = line.split('\t', 1)[0].split(':');
       for (const form of mark === '=' ? new Set(endings.split(',').map((e) => latinKey(stem + e))) : []) {
-        if (!latin.has(form)) latinIndex.set(form, [...latinIndex.get(form) ?? [], head]);
+        if (!latin.has(form)) latinIndex.set(form, head);
       }
     }
   }
-  return (latinIndex.get(key) ?? []).toSorted().map((h) => (isUpper(word) ? capitalise(h) : h));
+  const heads = names ? names.split(':')[2].split(',') : groups.length ? [] : [latinIndex.get(key)].filter(Boolean);
+  return heads.map((h) => (isUpper(word) ? capitalise(h) : h));
 }

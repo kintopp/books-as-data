@@ -807,11 +807,19 @@ test('an inflected Latin word is looked up under its dictionary form, and both c
 });
 
 test('an inflected form of several Latin words names them and picks none', async () => {
-  unionBackend({ primis: 300, primum: 900 }, 'Latein');
-  const { structured, text } = await run({ term: 'primis', word_language: 'la' }, 1797);
-  assert.deepEqual([structured.in_word_lists, structured.headwords], [false, ['primum', 'primus']]);
-  assert.equal(structured.suggested_query, 'primis');
-  assert.match(text, /form of "primum" or "primus".*one of them as `term`/);
+  unionBackend({ rei: 300, rerum: 900 }, 'Latein');
+  const { structured, text } = await run({ term: 'rei', word_language: 'la' }, 1797);
+  assert.deepEqual([structured.in_word_lists, structured.headwords], [false, ['res', 'reus']]);
+  assert.equal(structured.suggested_query, 'rei');
+  assert.match(text, /form of "res" or "reus".*one of them as `term`/);
+});
+
+test('a Latin word that is also an ending of a likelier one is looked up as it is, and names that one', async () => {
+  unionBackend({ deum: 300, deus: 900 }, 'Latein');
+  const { structured, text } = await run({ term: 'deum', word_language: 'la' }, 1798);
+  assert.deepEqual([structured.in_word_lists, structured.headwords], [true, ['deum', 'deus']]);
+  assert.match(text, /"deum" was looked up as a word of its own.*form of "deus"/);
+  assert.doesNotMatch(text, /its dictionary form/);
 });
 
 test('an entry without passages does not cost a search for every ending', async () => {

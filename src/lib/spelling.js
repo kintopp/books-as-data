@@ -449,7 +449,9 @@ export function buildSpellingText(s) {
     + `${pct(baseline.language_share) ? `, ${pct(baseline.language_share)}` : ''}.`,
     newFormsLine(s.all_new, wordLang),
   ];
-  if (s.in_word_lists && s.headwords.length) {
+  if (s.in_word_lists && s.headwords.length > 1) {
+    lines.push(`"${s.term}" was looked up as a word of its own. It can also be a form of ${s.headwords.slice(1).map((h) => `"${h}"`).join(' or ')}: if that is meant, call again with it as \`term\`.`);
+  } else if (s.in_word_lists && s.headwords.length) {
     lines.push(`"${s.term}" was looked up under "${s.headwords[0]}", its dictionary form.`);
   } else if (s.headwords.length) {
     lines.push(`"${s.term}" can be a form of ${s.headwords.map((h) => `"${h}"`).join(' or ')}: call again with one of them as \`term\` for its spellings.`);
