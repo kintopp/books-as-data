@@ -1,4 +1,4 @@
-// The sgbr_spelling_variants pipeline: collects further spellings from rules and
+// The sgbr_spelling_variants pipeline: collects further spellings from rules, the word list and
 // dictionaries, counts what each adds beyond the forms already searched, measures its
 // German share and fetches passages for the forms that need a human look. Backend traffic is bounded per call (deadline,
 // concurrency) and across calls (shared limiter, count cache).
@@ -13,6 +13,7 @@ import { createAsyncCache } from './cache.js';
 import { createLimiter, mapPool, throwIfAborted } from './async.js';
 import { authFingerprint } from './auth.js';
 import { ruleForms } from './spelling_rules.js';
+import { listedSpellings } from './spelling_list.js';
 import { selectDictionaryForms } from './headwords.js';
 import {
   SPELLING_COMMON_MIN_ADDED, SPELLING_GERMAN_SHARE_MIN, SPELLING_MAX_RARE_FORMS, SPELLING_COMMON_SAMPLES,
@@ -194,7 +195,7 @@ export async function runSpellingVariants(args, { signal, report = noop } = {}) 
     throwIfAborted(signal);
     const found = selectDictionaryForms(term, Object.fromEntries(lookups.map((l) => [l.name, l.entries])));
 
-    // 1b. Candidates: the model's, then the rules', then the dictionaries'.
+    // 1b. Candidates: the model's, then the rules', the word list's and the dictionaries'.
     const byLower = new Map();
     const inBase = (form) => base.has(form.toLowerCase());
     // Every record of such a form was found by a used stem, so it can add nothing.
@@ -202,19 +203,26 @@ export async function runSpellingVariants(args, { signal, report = noop } = {}) 
     const entryFor = (form) => {
       const lower = form.toLowerCase();
       if (!byLower.has(lower)) {
-        byLower.set(lower, { form, origin: [], rules: [], links: [], group: null, added: null, share: null, flags: [], samples: null });
+        byLower.set(lower, { form, origin: [], rules: [], links: [], group: null, listed: null, added: null, share: null, flags: [], samples: null });
       }
       return byLower.get(lower);
     };
     for (const form of candidates) entryFor(form).origin = ['model'];
-    // A form that adds nothing is reported unless only the rules made it.
-    const listedAtZero = (e) => e.origin.some((o) => o !== 'rule');
+    // A form that adds nothing is reported unless only the rules or the word list gave it.
+    const reportedAtZero = (e) => e.origin.some((o) => o !== 'rule' && o !== 'dtak');
     const { forms: ruled, overflow } = ruleForms(term);
     for (const rf of [...ruled, ...overflow]) {
       if (inBase(rf.form)) continue;
       const e = entryFor(rf.form);
       e.origin.push('rule');
       Object.assign(e, { rules: rf.rules, group: rf.group });
+    }
+    const list = listedSpellings(term);
+    for (const listed of list.forms) {
+      if (inBase(listed.form)) continue;
+      const e = entryFor(listed.form);
+      e.origin.push('dtak');
+      e.listed = listed;
     }
     for (const { form, sources, url } of found.forms) {
       if (inBase(form)) continue;
@@ -223,14 +231,14 @@ export async function runSpellingVariants(args, { signal, report = noop } = {}) 
       if (url) e.links.push(url);
     }
     const all = [...byLower.values()].filter((e) => !isCovered(e.form));
-    const coveredForms = [...byLower.values()].filter((e) => isCovered(e.form) && listedAtZero(e)).map((e) => e.form);
+    const coveredForms = [...byLower.values()].filter((e) => isCovered(e.form) && reportedAtZero(e)).map((e) => e.form);
     // Counted before the limits: what each dictionary offered beyond the first search.
     const sources = lookups.map(({ name, status }) => ({
       name, status, forms: all.filter((e) => e.origin.includes(name)).length,
     }));
-    const outsideOnly = all.filter((e) => !e.origin.includes('model') && !e.origin.includes('rule'));
+    const outsideOnly = all.filter((e) => e.origin.every((o) => DICTIONARY_NAMES.includes(o)));
     const pastCap = new Set(overflow.map((rf) => rf.form.toLowerCase()));
-    const uncountedRules = all.filter((e) => !listedAtZero(e) && pastCap.has(e.form.toLowerCase()));
+    const uncountedRules = all.filter((e) => e.origin.every((o) => o === 'rule') && pastCap.has(e.form.toLowerCase()));
     const uncounted = new Set([...uncountedRules, ...outsideOnly.slice(SPELLING_MAX_OUTSIDE_FORMS)]);
     const entries = all.filter((e) => !uncounted.has(e));
     entries.forEach((e, i) => { e.idx = i; });
@@ -271,7 +279,7 @@ export async function runSpellingVariants(args, { signal, report = noop } = {}) 
         suggested_query: baseQuery,
         combined: { records: baseline, gain_pct: baseline === null ? null : 0 },
         forms: [],
-        no_records: [...entries.filter(listedAtZero).map((e) => e.form), ...coveredForms],
+        no_records: [...entries.filter(reportedAtZero).map((e) => e.form), ...coveredForms],
         omitted_forms: notCounted,
       });
     }
@@ -285,9 +293,10 @@ export async function runSpellingVariants(args, { signal, report = noop } = {}) 
     report(1, 4);
 
     // 3. Sort and limit
-    const noRecords = entries.filter((e) => e.added === 0 && listedAtZero(e)).map((e) => e.form);
+    const noRecords = entries.filter((e) => e.added === 0 && reportedAtZero(e)).map((e) => e.form);
+    const known = (e) => e.origin.includes('rule') || e.origin.includes('dtak');
     const common = entries.filter((e) => e.added >= SPELLING_COMMON_MIN_ADDED).sort((a, b) =>
-      (b.origin.includes('rule') - a.origin.includes('rule')) || (b.added - a.added) || cmpForm(a, b));
+      (known(b) - known(a)) || (b.added - a.added) || cmpForm(a, b));
     const rare = entries.filter((e) => e.added > 0 && e.added < SPELLING_COMMON_MIN_ADDED)
       .sort((a, b) => (b.added - a.added) || cmpForm(a, b));
     const failedForms = entries.filter((e) => e.added === null).sort((a, b) =>
@@ -316,8 +325,11 @@ export async function runSpellingVariants(args, { signal, report = noop } = {}) 
 
     // 6 (first half). Classify, so that step 5 knows which forms need passages.
     for (const e of measured) {
-      if (!e.origin.includes('rule')) e.flags.push('not_rule_derived');
-      if (e.group === 'change') e.flags.push('rule_can_change_word');
+      const isRule = e.origin.includes('rule');
+      const sure = e.listed?.sure;
+      if (!isRule && !sure) e.flags.push('not_rule_derived');
+      const otherWord = list.traps.has(e.form.toLowerCase()) || e.listed?.ambiguous;
+      if (isRule && !sure && (e.group === 'change' || otherWord)) e.flags.push('rule_can_change_word');
       if (e.share < SPELLING_GERMAN_SHARE_MIN) e.flags.push('foreign_language');
     }
     for (const e of keptRare) e.flags.push('rare');
@@ -372,11 +384,14 @@ const fmt = (n) => (n == null ? 'not measured' : n.toLocaleString('en-US'));
 const pct = (share) => (share == null ? null : `${Math.round(share * 100)}% German`);
 
 function originLabel(f) {
-  return f.origin.map((o) => (o === 'rule' && f.rules.length ? `rule: ${f.rules.join('+')}` : o)).join(', ');
+  return f.origin.map((o) => {
+    if (o === 'dtak') return 'word list dtak';
+    return o === 'rule' && f.rules.length ? `rule: ${f.rules.join('+')}` : o;
+  }).join(', ');
 }
 
 function newFormsLine({ forms, records_added: added }) {
-  if (!forms) return 'New forms tried: none; the rules and dictionaries gave no form beyond the base search.';
+  if (!forms) return 'New forms tried: none; the rules, the word list and the dictionaries gave no form beyond the base search.';
   if (added === 0) return `New forms tried: ${forms}. None adds a record beyond the base search.`;
   if (added === null) return `New forms tried: ${forms}; what they add together was not measured.`;
   return `New forms tried: ${forms}, adding ${fmt(added)} records together.`;

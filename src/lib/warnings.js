@@ -32,8 +32,9 @@
 
 import { clashCause, narrowsDimension } from './applied.js';
 import { ToolError } from './errors.js';
+import { listedSpellings } from './spelling_list.js';
 import {
-  SPELLING_GERMAN_RE,
+  SPELLING_GERMAN_RE, SPELLING_HINT_MAX_FORMS,
   AVAILABILITY_FULLTEXT_VALUES, FACET_DIMENSIONS, FULLTEXT_ONLY_DIMENSION, TYPICAL_PAGE_LONG_EDGE,
 } from '../config.js';
 
@@ -252,6 +253,12 @@ export function detectVocabularyWarnings(args, total, check) {
   ];
 }
 
+// The word OR-ed with its commonest printed spellings, or null when the list has none.
+function printedQuery(word) {
+  const forms = listedSpellings(word).forms.slice(0, SPELLING_HINT_MAX_FORMS).map((f) => f.form);
+  return forms.length ? [word, ...forms].join('|') : null;
+}
+
 const SPELLING_SCOPES = new Set(['all', 'fulltext', 'title', 'subject']);
 
 /**
@@ -261,20 +268,40 @@ const SPELLING_SCOPES = new Set(['all', 'fulltext', 'title', 'subject']);
  * the word itself: the model judges that. A query that already
  * ORs several words gets nothing, since a hint on every such search would be ignored.
  * Nor does a zero that an unknown filter value (`check`) already explains.
+ * When the word list knows the word, the text carries a ready query. Forms that only the
+ * rules make stay out of it: nobody has seen those in print.
  */
 export function detectSpellingWarnings(args, total, check) {
   if (check?.emptied) return [];
-  if (!/^\p{L}{2,}$/u.test(String(args?.query ?? '').trim())) return [];
+  const word = String(args?.query ?? '').trim();
+  if (!/^\p{L}{2,}$/u.test(word)) return [];
   if (!SPELLING_SCOPES.has(args?.scope)) return [];
   const isGerman = (l) => SPELLING_GERMAN_RE.test(l);
   const languages = args.filters?.language ?? [];
   if ((languages.length && !languages.some(isGerman)) || args.exclude?.language?.some(isGerman)) return [];
   if (total > 0) {
     if (args.year_from >= 1850 || !languages.every(isGerman)) return [];
+    const query = printedQuery(word);
+    if (query) {
+      return [
+        `Period spellings may find more records. German books of 1700–1899 also print this word as in: ${query} ` +
+        '— search again with that query, leaving out any form with another meaning; for a thorough search, ' +
+        'sgbr_spelling_variants then finds further ones. Skip both if the user has asked for the modern word alone.',
+      ];
+    }
     return [
       'Period spellings may find more records: pre-1900 German spells many words differently. ' +
       'Search again with the period spellings you know OR-ed in; for a thorough search, ' +
       'sgbr_spelling_variants then finds further ones. Skip both if the user has asked for the modern word alone.',
+    ];
+  }
+  const query = printedQuery(word);
+  if (query) {
+    return [
+      'No records for this single word, which is not proof of absence: the index does no spelling normalisation, ' +
+      `and German books of 1700–1899 also print this word as in: ${query} ` +
+      '— search with that query, leaving out any form with another meaning, before concluding the collection lacks it. ' +
+      'If that finds little, sgbr_spelling_variants looks for further spellings.',
     ];
   }
   return [

@@ -137,3 +137,15 @@ test('the mcpb build omits optional deps and ships no scripts/ payload', () => {
   assert.ok(!payloadDirs.includes('scripts'),
     'the bundle payload must not ship scripts/ while optional deps are omitted (the CLI would be unloadable)');
 });
+
+// Silent if broken: a list without its notice still works, and breaks its licence.
+test('the word lists ship with their licence notice in the tarball and the bundle', () => {
+  const data = readdirSync(resolve(ROOT, 'src/data'));
+  const notice = readFileSync(resolve(ROOT, 'src/data/NOTICE.md'), 'utf8');
+  assert.match(notice, /CC BY-SA 4\.0/);
+  for (const file of data.filter((f) => f.endsWith('.tsv'))) assert.ok(notice.includes(`\`${file}\``), `NOTICE.md does not name ${file}`);
+  assert.ok(pkg.files.includes('src/'), 'npm ships all of src/');
+  const build = readFileSync(resolve(ROOT, 'scripts/build-mcpb.mjs'), 'utf8');
+  assert.match(build, /const PAYLOAD_DIRS = \[[^\]]*'src'/);
+  assert.ok(!/const PAYLOAD_EXCLUDE = \[[^\]]*src\/data/.test(build), 'the bundle leaves out part of src/data');
+});

@@ -29,6 +29,7 @@ const BINS = Object.entries(pkg.bin ?? {});
 // and wire order is already pinned against manifest.json by test/cache_hints.test.js.
 const manifest = JSON.parse(readFileSync(join(ROOT, 'manifest.json'), 'utf8'));
 const MANIFEST_TOOLS = manifest.tools.map((t) => t.name).sort();
+const WORD_LIST_FILES = readdirSync(join(ROOT, 'src/data')).filter((f) => !f.startsWith('.')).map((f) => `src/data/${f}`);
 
 let failures = 0;
 const check = async (label, fn) => {
@@ -60,6 +61,9 @@ try {
       const rel = entry.replace(/^\.\//, '');
       assert(shipped.includes(rel), `${rel} (bin ${name}) missing from the tarball`);
     }
+  });
+  await check('the tarball ships the word lists and their licence notice', () => {
+    for (const f of WORD_LIST_FILES) assert(shipped.includes(f), `${f} missing from the tarball`);
   });
   await check('the tarball ships no test or dev files', () => {
     const stray = shipped.filter((f) => f.startsWith('test/') || f.endsWith('.test.js'));
@@ -128,6 +132,7 @@ try {
       const listing = execFileSync('unzip', ['-Z1', bundle], { encoding: 'utf8' });
       const entries = listing.split('\n').filter(Boolean);
       assert(entries.some((e) => e.startsWith('src/')), 'no src/ in the bundle payload');
+      for (const f of WORD_LIST_FILES) assert(entries.includes(f), `${f} missing from the bundle`);
       assert(!entries.some((e) => e.startsWith('scripts/')),
         'scripts/ leaked into the bundle — the optionalDependency is no longer safe to omit');
       assert(!entries.includes('src/http.js'),

@@ -211,6 +211,10 @@ export const SPELLING_MAX_RULE_FORMS = 14;
 export const SPELLING_MAX_CANDIDATES = 10;
 export const SPELLING_MAX_USED_FORMS = 40;
 export const SPELLING_MAX_OUTSIDE_FORMS = 10;
+// A form of the word list is used without a look at its passages from this many texts and this share of its uses on.
+export const SPELLING_LIST_SURE_TEXTS = 5;
+export const SPELLING_LIST_SURE_PCT = 80;
+export const SPELLING_HINT_MAX_FORMS = 6;
 export const SPELLING_MAX_DICTIONARY_WORDS = 20;
 export const SPELLING_DEFAULT_MAX_FORMS = 15;
 export const SPELLING_MAX_MAX_FORMS = 25;

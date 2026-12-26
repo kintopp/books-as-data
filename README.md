@@ -69,7 +69,7 @@ All eleven tools are read-only and return both a human-readable summary (`conten
 | [`sgbr_autocomplete`](docs/tools.md#sgbr_autocomplete) | Type-ahead title / author / subject suggestions to turn a partial term into search phrases for `sgbr_search`. |
 | [`sgbr_get_page_ocr`](docs/tools.md#sgbr_get_page_ocr) | Fetches one page's OCR text plus its layout regions (block / line / word boxes) from IIIF hOCR, each with pixel `bbox_px` and a percent `region_pct` that feeds straight into `sgbr_inspect_image` to crop and visually verify that exact spot. |
 | [`sgbr_locate_text`](docs/tools.md#sgbr_locate_text) | Finds which page(s) of a scanned book contain a phrase, in one scan volume — asking the platform's IIIF content search first and falling back to a page-by-page scan of the normalised OCR — returning a page, a context snippet, and line/word regions (`bbox_px` + `region_pct`) per hit; also lists sibling volumes for multivolume works. |
-| [`sgbr_spelling_variants`](docs/tools.md#sgbr_spelling_variants) | Finds further period spellings of a German word after a first search, from spelling rules and two outside dictionary services (Schweizerisches Idiotikon; Adelung and Campe at the Wörterbuchnetz), counts what each adds, and returns passages for the ones that need a look. |
+| [`sgbr_spelling_variants`](docs/tools.md#sgbr_spelling_variants) | Finds further period spellings of a German word after a first search, from spelling rules, a list of printed spellings and two outside dictionary services (Schweizerisches Idiotikon; Adelung and Campe at the Wörterbuchnetz), counts what each adds, and returns passages for the ones that need a look. |
 | [`sgbr_guide`](docs/tools.md#sgbr_guide) | Serves the research guidance for the other tools, one topic per call, e.g. the collection, query-syntax traps, historic spelling, OCR, facets, citing pages, fold-out plates. A model reads it before its first search; it comes from the server, so it is always current. |
 
 See [tool descriptions and parameters](docs/tools.md) for the description of each individual tool and its full parameter list.
@@ -109,6 +109,8 @@ Cite the books and pages you report separately, as records of the [*Books as Dat
 ## License
 
 [MIT](./LICENSE) © 2026 University of Basel. The licence covers the code, not the Books as Data records, scans and full texts it queries.
+
+The lists of printed German spellings in [`src/data/`](src/data/NOTICE.md) are adapted from [DTAK-transnormer-basic](https://huggingface.co/datasets/textplus-bbaw/dtak-transnormer-basic-v1) (Yannic Bracke, Berlin-Brandenburg Academy of Sciences and Humanities) and are licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 
 Those are governed by the platform's [Terms of Use](https://books-as-data.ch/en/terms-of-use) and by the rights statement each record carries:
 

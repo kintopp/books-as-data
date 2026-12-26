@@ -16,7 +16,7 @@ const description =
   'Never call it before you have searched: first run sgbr_search with the spellings you know OR-ed, then ' +
   'pass exactly those as `used_forms`, and forms you have not searched or doubt as `candidates`. ' +
   'Use it when the user wants everything; an overview does not need it. It adds ' +
-  'forms from spelling rules and looks the word up in outside dictionaries. Before calling, tell the user that the word ' +
+  'forms from spelling rules and a word list (dtak), and looks the word up in outside dictionaries. Before calling, tell the user that the word ' +
   'will be sent to two outside services, the Idiotikon and the Woerterbuchnetz (Adelung, Campe); name them in your report too. ' +
   '`keep` forms are already in `suggested_query`. `check` forms come with passages: read them before adding the form. A fitting word from `dictionary_words` or ' +
   '`omitted_forms` can go back in as a candidate. Then run `suggested_query`, plus the `check` forms ' +

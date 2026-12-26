@@ -119,7 +119,7 @@ env var) is the source of truth for the Claude Desktop bundle.
 `npm run build:mcpb` (`scripts/build-mcpb.mjs`) stages `src/`, the plugins'
 `assets/logo.png` at the manifest's `icon` path, and a **production-only** `npm ci --omit=dev --omit=optional` into a temp dir and packs it
 → `dist/books-as-data.mcpb`
-(fat, ~2.4 MB, no devDeps; the repo's own `node_modules` is never touched). The
+(fat, ~3 MB, no devDeps; the repo's own `node_modules` is never touched). The
 `mcpb` CLI is a devDependency (`@anthropic-ai/mcpb`, local `node_modules/.bin`
 preferred — no global install needed); CI runs the bundle build.
 `package.json` pins `"overrides": { "tmp": "^0.2.7" }` to force a patched `tmp` into
@@ -420,6 +420,13 @@ tool → shaper):
   header, a blocked port, an `onOk` bug) or an undici request rejection fails at
   once. Clients pass only their fetch options, an `onOk` body extractor, and a
   `makeError` factory.
+- **`src/data/`** — the word lists behind `sgbr_spelling_variants` and the search hint,
+  adapted from DTAK-transnormer-basic, so **CC BY-SA 4.0, not MIT** (`NOTICE.md` there must
+  ship with them). Generated: never edit them by hand. `scripts/build-spellings.mjs` rebuilds
+  them from a local download (command in its header), and must be rerun after a change to
+  `src/lib/spelling_rules.js`, since `german-rule-traps.tsv` is computed from the rules. After a
+  change to its filters, read a random 200 pairs before shipping; over 5% wrong is too many.
+  `src/lib/spelling_list.js` reads them on first use, one file pair per language.
 - **`src/lib/*.js`** — shapers plus shared helpers. `vision.js` (the
   `sgbr_inspect_image` delivery-size solver) is deliberately separate from
   `image.js`: a vision encoder's billing rules and the mediaserver's URL grammar

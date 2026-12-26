@@ -251,8 +251,8 @@ src/
                       response shaping), ocr.js (hOCR → layout regions + asset
                       URLs), locate.js (normalize/match + locate shaping),
                       spelling.js (the spelling-variants pipeline),
-                      spelling_rules.js, headwords.js (dictionary entries →
-                      forms);
+                      spelling_rules.js, spelling_list.js (lookup in the word
+                      lists), headwords.js (dictionary entries → forms);
                       plumbing: http.js (the one fetch/timeout/retry loop every
                       client shares), tool.js (withTool handler wrapper),
                       resolve.js (id → scan_id resolution), cache.js
@@ -265,6 +265,8 @@ src/
                       checks), caller.js (the hosted caller's IP, sent as
                       X-Forwarded-For), egress.js (the hosts the server
                       may contact), async.js, prune.js, applied.js
+  data/               printed German spellings (from DTAK, CC BY-SA 4.0; see
+                      its NOTICE.md), made by scripts/build-spellings.mjs
   tools/              search.js, get_record.js, facet_values.js,
                       facet_breakdown.js, get_fulltext.js, autocomplete.js,
                       inspect_image.js, get_page_ocr.js, locate_text.js,

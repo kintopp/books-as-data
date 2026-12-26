@@ -7,7 +7,7 @@ import { ruleForms } from '../src/lib/spelling_rules.js';
 // [term, [form, rule ids joined by "+"]…]
 const GOLDEN = [
   ['Heirat', [['Heirath', 't_th'], ['Heyrat', 'ei_ey'], ['Heurat', 'ei_eu'], ['Heyrath', 't_th+ei_ey'], ['Heurath', 't_th+ei_eu']]],
-  ['Gefängnis', [['Gefängniß', 'nis_nisz'], ['Gefängnuß', 'nis_nusz'], ['Gefengnis', 'ae_e'], ['Gefängniss', 's_ss'],
+  ['Gefängnis', [['Gefängniß', 'nis_nisz'], ['Gefängnuß', 'nis_nusz'], ['Gefengnis', 'ae_e'], ['Gefängniss', 'nis_nisz+sz_ss'],
     ['Gefengniß', 'nis_nisz+ae_e'], ['Gefengnuß', 'nis_nusz+ae_e'], ['Gefengniss', 'ae_e+s_ss']]],
   ['Pocken', []],
   ['Lawine', []],
@@ -21,7 +21,11 @@ const GOLDEN = [
   ['Feier', [['Feyer', 'ei_ey'], ['Feuer', 'ei_eu']]],
   ['Ähre', [['Ehre', 'ae_e']]],
   ['Tür', [['Thür', 't_th'], ['Tuer', 'uuml_ue'], ['Thuer', 't_th+uuml_ue']]],
-  ['Masse', [['Maße', 'ss_sz']]],
+  ['Masse', [['Maße', 'ss_sz_mid']]],
+  ['Maße', [['Masse', 'sz_ss']]],
+  ['Straße', [['Strasse', 'sz_ss']]],
+  ['Schloss', [['Schloß', 'ss_sz']]],
+  ['Zeugnis', [['Zeugniß', 'nis_nisz'], ['Zeugnuß', 'nis_nusz'], ['Zeugniss', 'nis_nisz+sz_ss']]],
   ['Haken', [['Hacken', 'k_ck']]],
   ['Tor', [['Thor', 't_th']]],
   ['Tat', [['That', 't_th']]],
@@ -42,8 +46,8 @@ test('ruleForms caps at 14 forms and reports the rest as overflow, in order', ()
   assert.deepEqual([forms[0].form, forms[0].rules], ['Kreysarzneyteylmasse', ['ei_ey']]);
   assert.deepEqual([forms[13].form, forms[13].rules], ['Creissarzneiteilmasse', ['k_c', 's_ss']]);
   assert.deepEqual(overflow.map((f) => f.form), [
-    'Kreisartzneiteilmaße', 'Kreusartzneuteulmasse', 'Kreissartzneiteilmasse',
-    'Kreusarzneuteulmaße', 'Kreissarzneiteilmaße', 'Kreussarzneuteulmasse',
+    'Kreusartzneuteulmasse', 'Kreisartzneiteilmaße', 'Kreissartzneiteilmasse',
+    'Kreusarzneuteulmaße', 'Kreussarzneuteulmasse', 'Kreissarzneiteilmaße',
   ]);
 });
 
@@ -57,4 +61,7 @@ test('a form is "change" when any rule behind it can change the word', () => {
   assert.equal(group('Heirat', 'Heyrath'), 'respell');
   assert.equal(group('Mais', 'Mays'), 'respell');
   assert.equal(group('Mais', 'Maiss'), 'change');
+  assert.equal(group('Schloss', 'Schloß'), 'respell');
+  assert.equal(group('Masse', 'Maße'), 'change');
+  assert.equal(group('Gefängnis', 'Gefängniss'), 'respell', 'a respelling reaches it too');
 });

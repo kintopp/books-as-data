@@ -29,7 +29,7 @@ export const spellingInputSchema = z.object({
   ),
   candidates: z.array(word).max(SPELLING_MAX_CANDIDATES).default([]).describe(
     'Forms you want checked: doubtful ones, used or not, and words from `dictionary_words`. '
-    + 'The tool adds rule and dictionary forms itself.',
+    + 'The tool adds rule, word-list and dictionary forms itself.',
   ),
   year_from: yearSchema.default(SPELLING_DEFAULT_YEAR_FROM).describe('First publication year counted.'),
   year_to: yearSchema.default(SPELLING_DEFAULT_YEAR_TO).describe('Last publication year counted.'),
@@ -43,7 +43,7 @@ export const spellingInputSchema = z.object({
   ),
 }).strict();
 
-const origin = z.array(z.enum(['model', 'rule', ...DICTIONARY_NAMES]));
+const origin = z.array(z.enum(['model', 'rule', 'dtak', ...DICTIONARY_NAMES]));
 
 const sample = z.object({
   id: z.string(), year: z.string().nullable(), rank: z.number().int(),

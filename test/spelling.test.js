@@ -92,11 +92,12 @@ async function run(args, year, opts) {
   return result;
 }
 
+// Heurat is a form that only a rule makes; Heirath, Heyrath and Heurath are in the word list too.
 const HEIRAT = {
   totals: {
     Heirat: 7874,
     'Heirath -Heirat': 31760,
-    'Heurath -Heirat': 5015,
+    'Heurat -Heirat': 5015,
     'Ehe -Heirat': 179706,
     'Tuer -Heirat': 400,
     'Hüroot -Heirat': 2,
@@ -105,15 +106,15 @@ const HEIRAT = {
   langs: {
     Heirat: [['Deutsch', 7600]],
     'Heirath -Heirat': [['Deutsch', 31123], ['Latein', 600]],
-    'Heurath -Heirat': [['Deutsch', 4714]],
+    'Heurat -Heirat': [['Deutsch', 4714]],
     'Ehe -Heirat': [['Deutsch', 170000]],
     'Tuer -Heirat': [['Französisch', 384], ['Deutsch', 16]],
   },
   hits: (vars) => {
-    if (vars.query === 'Heurath') {
+    if (vars.query === 'Heurat') {
       return searchPayload([
-        rec('id-heu-1', 'Heurath der Alten', '1810', ['der <em>Heurath</em> der Alten']),
-        rec('id-heu-2', 'Zweiter Titel', '1811', ['noch eine <em>Heurath</em>']),
+        rec('id-heu-1', 'Heurat der Alten', '1810', ['der <em>Heurat</em> der Alten']),
+        rec('id-heu-2', 'Zweiter Titel', '1811', ['noch eine <em>Heurat</em>']),
       ], { totalCount: 5015 });
     }
     if (vars.query === 'Hüroot -Heirat') {
@@ -159,10 +160,10 @@ test('each form gets its outcome, flags and passages', async () => {
   assert.equal(f.Heirath.records_added, 31760);
   assert.equal(f.Heirath.german_share, 0.98);
 
-  assert.equal(f.Heurath.outcome, 'check');
-  assert.deepEqual(f.Heurath.flags, ['rule_can_change_word']);
-  assert.deepEqual(f.Heurath.samples.map((s) => [s.id, s.rank, s.source]), [['id-heu-1', 1253, 'snippet'], ['id-heu-2', 1254, 'snippet']]);
-  assert.equal(f.Heurath.samples[0].year, '1810');
+  assert.equal(f.Heurat.outcome, 'check');
+  assert.deepEqual(f.Heurat.flags, ['rule_can_change_word']);
+  assert.deepEqual(f.Heurat.samples.map((s) => [s.id, s.rank, s.source]), [['id-heu-1', 1253, 'snippet'], ['id-heu-2', 1254, 'snippet']]);
+  assert.equal(f.Heurat.samples[0].year, '1810');
 
   assert.deepEqual(f.Ehe.flags, ['not_rule_derived']);
   assert.equal(f.Ehe.records_added, 179706);
@@ -211,7 +212,7 @@ test('limits move forms to omitted_forms, with rule forms ahead of model forms',
   assert.deepEqual(common.map((x) => x.form), ['Heirath'], 'the rule form outranks the larger model form');
   const omitted = Object.fromEntries(structured.omitted_forms.map((o) => [o.form, o.records_added]));
   assert.equal(omitted.Ehe, 179706);
-  assert.equal(omitted.Heurath, 5015);
+  assert.equal(omitted.Heurat, 5015);
   assert.equal(omitted.Rarformi, 1, 'the ninth rare form is left out');
   assert.equal(structured.forms.filter((x) => x.flags.includes('rare')).length, 8);
 });
@@ -328,12 +329,12 @@ test('a passage search that fails leaves samples null and the result incomplete'
   install({
     ...HEIRAT,
     hits: (vars) => {
-      if (vars.query === 'Heurath') return { errors: [{ message: 'boom' }] };
+      if (vars.query === 'Heurat') return { errors: [{ message: 'boom' }] };
       return HEIRAT.hits(vars);
     },
   });
   const { structured } = await run({ term: 'Heirat' }, 1714);
-  assert.equal(byForm(structured).Heurath.samples, null);
+  assert.equal(byForm(structured).Heurat.samples, null);
   assert.equal(structured.incomplete, true);
 });
 
@@ -363,7 +364,7 @@ test('only the term leaves for the dictionaries', async () => {
 
 test('gains are measured beyond the used forms, which are never checked again', async () => {
   const calls = install({
-    totals: { 'Heirat|Heyrath|Heirath|"Ehe Bund"': 50_000, 'Heurath -Heirat -"Ehe Bund" -Heirath -Heyrath': 900 },
+    totals: { 'Heirat|Heyrath|Heirath|"Ehe Bund"': 50_000, 'Heurat -Heirat -"Ehe Bund" -Heirath -Heyrath': 900 },
   });
   const { structured, text } = await run({
     term: 'Heirat', used_forms: ['Heyrath', 'Heirath', 'heirath', 'Heirat', 'Ehe-Bund'],
@@ -372,7 +373,7 @@ test('gains are measured beyond the used forms, which are never checked again', 
   assert.equal(structured.baseline.query, 'Heirat|Heyrath|Heirath|"Ehe Bund"');
   assert.equal(structured.baseline.records, 50_000);
   const f = byForm(structured);
-  assert.equal(f.Heurath.records_added, 900);
+  assert.equal(f.Heurat.records_added, 900);
   assert.ok(!queriesOf(calls).some((q) => /^(Heirath|Heyrath|"Ehe Bund") /.test(q ?? '')), 'no used form is counted again');
   const exclusions = queriesOf(calls).filter((q) => q?.includes(' -'));
   assert.ok(exclusions.length > 0);
@@ -394,7 +395,7 @@ test('a used stem goes out bare', async () => {
   const calls = install({ totals: { 'Heirat|Heirat*': 900 } });
   await run({ term: 'Heirat', used_forms: ['Heirat*'] }, 1719);
   assert.ok(queriesOf(calls).includes('Heirat|Heirat*'));
-  assert.ok(queriesOf(calls).includes('Heurath -Heirat -Heirat*'));
+  assert.ok(queriesOf(calls).includes('Heurat -Heirat -Heirat*'));
 });
 
 test('a form a used stem covers is not counted, and is reported as adding nothing', async () => {
@@ -514,17 +515,17 @@ test('the eleventh form known only from a dictionary is listed uncounted', async
 
 test('a dictionary neither clears a form for use nor holds a rule form back', async () => {
   const calls = install({
-    totals: { 'Meis -Mais': 5000, 'Mays -Mais': 300 },
-    dictionaries: { idiotikon: ['Meis', 'Mays'] },
+    totals: { 'Leeb -Laib': 5000, 'Layb -Laib': 300 },
+    dictionaries: { idiotikon: ['Leeb', 'Layb'] },
   });
-  const { structured, text } = await run({ term: 'Mais' }, 1726);
+  const { structured, text } = await run({ term: 'Laib' }, 1726);
   assertLookedUp(calls);
   const f = byForm(structured);
-  assert.equal(f.Meis.german_share, 1);
-  assert.deepEqual([f.Meis.outcome, f.Meis.flags, f.Meis.origin], ['check', ['not_rule_derived'], ['idiotikon']]);
-  assert.deepEqual([f.Mays.outcome, f.Mays.flags, f.Mays.origin], ['keep', [], ['rule', 'idiotikon']]);
-  assert.deepEqual(f.Mays.links, ['https://digital.idiotikon.ch/p/lem/Mays']);
-  assert.ok(text.includes(f.Meis.links[0]) && text.includes(f.Mays.links[0]));
+  assert.equal(f.Leeb.german_share, 1);
+  assert.deepEqual([f.Leeb.outcome, f.Leeb.flags, f.Leeb.origin], ['check', ['not_rule_derived'], ['idiotikon']]);
+  assert.deepEqual([f.Layb.outcome, f.Layb.flags, f.Layb.origin], ['keep', [], ['rule', 'idiotikon']]);
+  assert.deepEqual(f.Layb.links, ['https://digital.idiotikon.ch/p/lem/Layb']);
+  assert.ok(text.includes(f.Leeb.links[0]) && text.includes(f.Layb.links[0]));
 });
 
 test('a failed count of all new forms does not stop the call', async () => {
@@ -550,4 +551,56 @@ test('a trailing * is accepted in used_forms only, and no other operator anywher
     assert.ok(!ok({ used_forms: [bad] }), `used_forms: ${bad}`);
     assert.ok(!ok({ candidates: [bad] }), `candidates: ${bad}`);
   }
+});
+
+test('a form the word list is sure of is kept, whichever rule makes it or none', async () => {
+  install({
+    totals: { 'Heurath -Heirat': 5015, 'Haaken -Haken': 40, 'Haacken -Haken': 30, 'Spange -Haken': 9000 },
+    langs: { 'Haacken -Haken': [['Niederländisch', 30]] },
+  });
+  const heirat = byForm((await run({ term: 'Heirat' }, 1733)).structured);
+  assert.deepEqual([heirat.Heurath.outcome, heirat.Heurath.flags, heirat.Heurath.origin], ['keep', [], ['rule', 'dtak']]);
+
+  const ranked = (await run({ term: 'Haken', candidates: ['Spange'], max_forms: 1 }, 1738)).structured;
+  assert.deepEqual(ranked.forms.map((x) => x.form), ['Haaken'], 'it outranks a larger model form');
+
+  const { structured, text } = await run({ term: 'Haken' }, 1733);
+  const f = byForm(structured);
+  assert.deepEqual([f.Haaken.outcome, f.Haaken.flags, f.Haaken.origin], ['keep', [], ['dtak']]);
+  assert.deepEqual([f.Haacken.outcome, f.Haacken.flags], ['check', ['foreign_language']], 'the language check still applies');
+  assert.match(text, /keep {3}Haaken {3}\+40 added, 100% German {3}\[word list dtak\]/);
+});
+
+test('a rule form that mostly means another word is checked, in both directions of ß and ss', async () => {
+  install({ totals: { 'Hacken -Haken': 700, 'Masse -Maße': 700, 'Maße -Masse': 700, 'Consens -Konsens': 700 } });
+  // Consens is in the word list, but under 80% of its uses mean this word.
+  for (const [term, form] of [['Haken', 'Hacken'], ['Maße', 'Masse'], ['Masse', 'Maße'], ['Konsens', 'Consens']]) {
+    const f = byForm((await run({ term }, 1734)).structured)[form];
+    assert.deepEqual([f.outcome, f.flags], ['check', ['rule_can_change_word']], form);
+  }
+});
+
+test('a list form with few texts or often another word is checked unless a rule makes it', async () => {
+  install({ totals: { 'Thir -Tier': 50, 'Bärn -Bern': 50, 'Reyse -Reise': 50 } });
+  const formOf = async (term, form) => byForm((await run({ term }, 1735)).structured)[form];
+  assert.deepEqual((await formOf('Tier', 'Thir')).flags, ['not_rule_derived']);
+  assert.deepEqual((await formOf('Bern', 'Bärn')).flags, ['not_rule_derived']);
+  assert.equal((await formOf('Reise', 'Reyse')).outcome, 'keep');
+});
+
+test('a word typed the Swiss way gets the ß word and its spellings', async () => {
+  install({ totals: { 'Straße -Strasse': 900, 'Strase -Strasse': 12 } });
+  const f = byForm((await run({ term: 'Strasse' }, 1736)).structured);
+  assert.equal(f['Straße'].outcome, 'keep');
+  assert.equal(f.Strase.outcome, 'keep');
+});
+
+test('list forms neither use up the dictionaries\' places nor are reported when they add nothing', async () => {
+  const names = Array.from({ length: 10 }, (_, i) => `Jetza${'abcdefghij'[i]}`);
+  const calls = install({ totals: { 'Jetzo -Jetzt': 100 }, dictionaries: { idiotikon: names } });
+  const { structured } = await run({ term: 'Jetzt' }, 1737);
+  assertLookedUp(calls);
+  assert.equal(byForm(structured).Jetzo.outcome, 'keep');
+  assert.deepEqual(structured.omitted_forms, []);
+  assert.deepEqual(structured.no_records, names);
 });

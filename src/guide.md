@@ -235,17 +235,23 @@ far more records than `Heirat` alone.
 - Typical shifts: *th*→*t* (Thal/Tal, Heirath/Heirat), *ey*→*ei* (Arzney/Arznei),
   *C*→*K* (Carte/Karte), *ck*→*k*, *-niß*/*-nuß*→*-nis* (Gefängniß/Gefängnis),
   *eu*→*ei* (Heurath/Heirat), an inserted *e* (Arzeney/Arznei), *ß*→*ss*
-  (Maße/Masse), Latinised names (Jacobus/Jakob).
+  (Straße/Strasse), Latinised names (Jacobus/Jakob).
 - Spellings of the same word can be OR-ed freely. A different word of the period
   (*Blattern* for *Pocken*, *Ehe* for *Heirat*) or a shift that can make another
-  word (*eu*, *ä*→*e*, *s*→*ss*: Feier/Feuer) needs a look at its hits first.
+  word (*eu*, *ä*→*e*, *s*→*ss*: Feier/Feuer; ss/ß between vowels: Masse/Maße)
+  needs a look at its hits first.
+- A search for one bare word may come back with a warning that holds a ready
+  query. Its spellings were printed in German books of 1700–1899. Leave out any
+  that also has another meaning you do not want (*Thor* is gate and fool). The
+  list behind it has gaps, dialect forms above all: a word without such a query
+  may still have other spellings.
 - First search with the spellings you know, OR-ed. For an overview that is
   usually enough. When the user wants everything, or a dialect or early form is
   likely, call `sgbr_spelling_variants` with the word, and the forms you searched
-  as `used_forms`. It looks for further forms by spelling rules and in
-  dictionaries (the Idiotikon for Swiss German, Adelung and Campe), and counts
-  only what they add. Never call it before that search, and list in `used_forms`
-  only what the search held. Put a form you have not searched, or doubt, in
+  as `used_forms`. It looks for further forms by spelling rules, in a list of
+  printed spellings (`dtak`) and in dictionaries (the Idiotikon for Swiss German,
+  Adelung and Campe), and counts only what they add. Never call it before that
+  search, and list in `used_forms` only what the search held. Put a form you have not searched, or doubt, in
   `candidates`. A single word is sent to the two outside services that host these
   dictionaries, the Idiotikon and the Wörterbuchnetz; the other forms are not.
   Tell the user so before the call, without waiting for an answer, and name the
