@@ -111,6 +111,9 @@ export function latinSpellings(term) {
 /** A lower-case word as OCR gives it from roman type: every s but a final one was printed ſ and is read as f. */
 export const longSAsF = (word) => word.replace(/s(?!$)/g, 'f');
 
+/** The same word where the OCR kept the ſ. */
+export const longSKept = (word) => word.replace(/s(?=\p{L})/gu, 'ſ');
+
 /** The same word with ae and oe set as one letter each, which the full text keeps apart from two. */
 export const withLigatures = (word) => word.replaceAll('ae', 'æ').replaceAll('oe', 'œ').replaceAll('Ae', 'Æ').replaceAll('Oe', 'Œ');
 

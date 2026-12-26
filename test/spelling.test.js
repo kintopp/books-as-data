@@ -800,6 +800,44 @@ test('the ß that OCR reads for a German tz is named as a misreading, and checke
   assert.equal(byForm(other.structured).Schuß.outcome, 'check');
 });
 
+test('the ſ that the OCR kept is one entry for the sure and the used forms, in German at any date', async () => {
+  unionBackend({ Verfassung: 100, Verfassungen: 50, Verfaſſung: 40, Verfaſſungen: 20 }, 'Deutsch');
+  const { structured, text } = await run({ term: 'Verfassung', used_forms: ['Verfassungen'] }, 1852);
+  const kept = structured.forms.filter((f) => f.rules.includes('long_s'));
+  assert.deepEqual(kept.map((f) => [f.form, f.records_added, f.outcome]), [['Verfaſſung', 60, 'keep']]);
+  assert.ok(kept[0].inflections.includes('Verfaſſungen'));
+  assert.equal(structured.combined.records, 210);
+  assert.match(text, /long_s have the long s/);
+});
+
+test('the ſ-forms of a doubtful form are not used', async () => {
+  unionBackend({ Wiese: 100, Wieſe: 40, Wieſſe: 30 }, 'Deutsch');
+  const { structured } = await run({ term: 'Wiese' }, 1803);
+  const words = structured.suggested_query.split('|');
+  assert.ok(words.includes('Wieſe') && !words.includes('Wieſſe'));
+});
+
+test('a used misreading of tz does not turn the ſ-forms into misreadings', async () => {
+  unionBackend({ Gesetz: 100, Geseß: 70, Geſetz: 60, Geſeß: 20 }, 'Deutsch');
+  const { structured } = await run({ term: 'Gesetz', used_forms: ['Geseß'] }, 1804);
+  const ruleOf = (w) => structured.forms.find((f) => [f.form, ...f.inflections].includes(w)).rules;
+  assert.deepEqual([ruleOf('Geſetz'), ruleOf('Geſeß')], [['long_s'], ['ocr_tz']]);
+});
+
+test('French and Latin have the ſ-forms before 1850 only, and those whose f-form is another word too', async () => {
+  unionBackend({ raison: 100, raiſon: 40 }, 'Französisch');
+  const early = (await run({ term: 'raison', word_language: 'fr' }, 1805)).structured;
+  assert.ok(early.suggested_query.split('|').includes('raiſon'));
+  const late = (await run({ term: 'raison', word_language: 'fr' }, 1853)).structured;
+  assert.ok(!late.forms.some((f) => f.rules.includes('long_s')));
+  stub.restore();
+  unionBackend({ quaestio: 90, quæſtio: 80, sors: 100, ſorte: 30, forte: 900 }, 'Latein');
+  const words = async (term, year) => (await run({ term, word_language: 'la' }, year)).structured.suggested_query.split('|');
+  assert.ok((await words('quaestio', 1806)).includes('quæſtio'));
+  const sors = await words('sors', 1807);
+  assert.ok(sors.includes('ſorte') && !sors.includes('forte'));
+});
+
 test('a Latin spelling that only a rule makes is checked', async () => {
   unionBackend({ caecus: 900, coecus: 400, coeca: 100 }, 'Latein');
   const { structured } = await run({ term: 'caecus', word_language: 'la' }, 1786);

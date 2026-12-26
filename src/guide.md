@@ -328,7 +328,10 @@ far more records than `Heirat` alone.
   did not search. An entry marked `ocr_long_s` holds the word as the OCR misreads it
   (*poffeffio* for *possessio*, or with the ligature, *quæftio*): search with it, but
   never report it as a period spelling. The same goes for `ocr_tz` in German (*Geseß*
-  for *Gesetz*). An entry marked `ligature` holds the word with *æ* or *œ*. No search hint points to French or Latin spellings.
+  for *Gesetz*). An entry marked `ligature` holds the word with *æ* or *œ*, and
+  one marked `long_s`, in all three languages, the word with the printed ſ
+  (*Verfaſſung*); neither is another spelling. The latter covers the forms in
+  `used_forms` too, so search a German word's endings first. No search hint points to French or Latin spellings.
 - **A title-scoped hit may not show your phrase in its displayed title.**
   `search.title` also indexes variant and uniform titles, so
   `"Alemannische Gedichte"` (scope `title`) returns an item shown as

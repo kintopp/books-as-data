@@ -2,7 +2,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ruleForms } from '../src/lib/spelling_rules.js';
+import { germanLongS, ruleForms } from '../src/lib/spelling_rules.js';
 
 // [term, [form, rule ids joined by "+"]…]
 const GOLDEN = [
@@ -69,4 +69,13 @@ test('a form is "change" when any rule behind it can change the word', () => {
   assert.equal(group('Schloss', 'Schloß'), 'respell');
   assert.equal(group('Masse', 'Maße'), 'change');
   assert.equal(group('Gefängnis', 'Gefängniss'), 'respell', 'a respelling reaches it too');
+});
+
+test('the long s stands where Fraktur has it, and not at the end of a part of the word', () => {
+  const pairs = {
+    Verfassung: 'Verfaſſung', Wissenschaft: 'Wiſſenſchaft', Gastmahl: 'Gaſtmahl', Geschichtsbuch: 'Geſchichtsbuch',
+    Kriegsdienst: 'Kriegsdienſt', Aussicht: 'Ausſicht', ausser: 'auſſer', Krankheitsstoff: 'Krankheitsſtoff',
+    Weisheit: 'Weisheit', Schweiz: 'Schweiz', Haus: 'Haus',
+  };
+  assert.deepEqual(Object.fromEntries(Object.keys(pairs).map((w) => [w, germanLongS(w)])), pairs);
 });

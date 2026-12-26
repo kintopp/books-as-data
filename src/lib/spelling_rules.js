@@ -40,6 +40,12 @@ export const RULES = Object.freeze([
  */
 export const tzAsSz = (word) => word.replaceAll('tz', 'ß');
 
+/**
+ * A German word with the long s of Fraktur, where the OCR kept it: Verfaſſung. An s that ends a part of
+ * the word is round (Geſchichtsbuch, Ausſicht); the letter after it mostly tells.
+ */
+export const germanLongS = (word) => word.replace(/(?<=[Aa]u)ss(?!e[nr])|ss(?=[cpt])/g, 'sſ').replace(/s(?=[aeiouäöüycpst])/g, 'ſ');
+
 const apply = (r, word) => word.replace(r.re, r.to);
 
 /**
