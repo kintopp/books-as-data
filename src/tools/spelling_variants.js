@@ -31,7 +31,7 @@ const summarise = (s) => ({
   records_added: s.all_new.records_added,
   suggested_records: s.combined.records,
   forms: s.forms.map((f) => ({
-    form: f.form, origin: f.origin.join('+'), added: f.records_added, german: f.german_share, outcome: f.outcome,
+    form: f.form, origin: f.origin.join('+'), added: f.records_added, german: f.language_share, outcome: f.outcome,
     ...(f.flags.length && { flags: f.flags }),
   })),
   no_records: s.no_records,

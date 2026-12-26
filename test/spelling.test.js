@@ -158,7 +158,7 @@ test('each form gets its outcome, flags and passages', async () => {
   assert.deepEqual(f.Heirath.flags, []);
   assert.deepEqual(f.Heirath.samples, []);
   assert.equal(f.Heirath.records_added, 31760);
-  assert.equal(f.Heirath.german_share, 0.98);
+  assert.equal(f.Heirath.language_share, 0.98);
 
   assert.equal(f.Heurat.outcome, 'check');
   assert.deepEqual(f.Heurat.flags, ['rule_can_change_word']);
@@ -169,7 +169,7 @@ test('each form gets its outcome, flags and passages', async () => {
   assert.equal(f.Ehe.records_added, 179706);
 
   assert.deepEqual(f.Tuer.flags, ['not_rule_derived', 'foreign_language']);
-  assert.equal(f.Tuer.german_share, 0.04);
+  assert.equal(f.Tuer.language_share, 0.04);
 
   assert.deepEqual(f['Hüroot'].flags, ['rare']);
   assert.deepEqual(f['Hüroot'].samples.map((s) => [s.id, s.rank, s.source, s.snippet]), [
@@ -179,7 +179,7 @@ test('each form gets its outcome, flags and passages', async () => {
 
   assert.deepEqual(structured.no_records, ['Heyraht']);
   assert.ok(!Object.hasOwn(f, 'Heyrat'), 'a rule form with no added record is dropped silently');
-  assert.deepEqual(structured.baseline, { query: 'Heirat', records: 7874, german_share: 0.97 });
+  assert.deepEqual(structured.baseline, { query: 'Heirat', records: 7874, language_share: 0.97 });
 });
 
 test('the suggested query holds the term and the keep forms only, and is counted as written', async () => {
@@ -252,7 +252,7 @@ test('the German share is capped at 1 when a record carries two German values', 
     langs: { 'Heirath -Heirat': [['Deutsch', 90], ['Schweizerdeutsch', 90]] },
   });
   const { structured } = await run({ term: 'Heirat' }, 1710);
-  assert.equal(byForm(structured).Heirath.german_share, 1);
+  assert.equal(byForm(structured).Heirath.language_share, 1);
 });
 
 // A fetch wrapper that never answers one query but still honours an abort.
@@ -521,7 +521,7 @@ test('a dictionary neither clears a form for use nor holds a rule form back', as
   const { structured, text } = await run({ term: 'Laib' }, 1726);
   assertLookedUp(calls);
   const f = byForm(structured);
-  assert.equal(f.Leeb.german_share, 1);
+  assert.equal(f.Leeb.language_share, 1);
   assert.deepEqual([f.Leeb.outcome, f.Leeb.flags, f.Leeb.origin], ['check', ['not_rule_derived'], ['idiotikon']]);
   assert.deepEqual([f.Layb.outcome, f.Layb.flags, f.Layb.origin], ['keep', [], ['rule', 'idiotikon']]);
   assert.deepEqual(f.Layb.links, ['https://digital.idiotikon.ch/p/lem/Layb']);

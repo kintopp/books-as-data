@@ -261,7 +261,7 @@ export async function runSpellingVariants(args, { signal, report = noop } = {}) 
       const structured = {
         term,
         applied: { used_forms: used, year_from: yearFrom, year_to: yearTo, scope, language },
-        baseline: { query: baseQuery, records: baseline, german_share: null },
+        baseline: { query: baseQuery, records: baseline, language_share: null },
         all_new: { forms: entries.length, records_added: allAdded },
         ...rest,
         dictionary_words: dictionaryWords,
@@ -360,7 +360,7 @@ export async function runSpellingVariants(args, { signal, report = noop } = {}) 
       rules: e.rules,
       links: e.links,
       records_added: e.added,
-      german_share: e.share,
+      language_share: e.share,
       flags: e.flags,
       outcome: e.flags.length ? 'check' : 'keep',
       samples: e.samples,
@@ -368,7 +368,7 @@ export async function runSpellingVariants(args, { signal, report = noop } = {}) 
     const gain = combined == null || baseline == null || baseline === 0
       ? null : Math.round(((combined - baseline) / baseline) * 100);
     return result({
-      baseline: { query: baseQuery, records: baseline, german_share: baselineShare },
+      baseline: { query: baseQuery, records: baseline, language_share: baselineShare },
       suggested_query: suggestedQuery,
       combined: { records: combined, gain_pct: gain },
       forms: [...measured, ...keptRare, ...failedForms].map(outForm),
@@ -405,7 +405,7 @@ export function buildSpellingText(s) {
   const lines = [
     `Spelling variants of "${s.term}" beyond the base search (${baseline.query}; ${applied.year_from}–${applied.year_to}, `
     + `scope ${applied.scope}${lang}): ${fmt(baseline.records)} records`
-    + `${pct(baseline.german_share) ? `, ${pct(baseline.german_share)}` : ''}.`,
+    + `${pct(baseline.language_share) ? `, ${pct(baseline.language_share)}` : ''}.`,
     newFormsLine(s.all_new),
   ];
   const keep = s.forms.filter((f) => f.outcome === 'keep');
@@ -419,7 +419,7 @@ export function buildSpellingText(s) {
   }
   for (const f of s.forms) {
     const added = f.records_added == null ? 'count not measured' : `+${fmt(f.records_added)} added`;
-    const share = pct(f.german_share);
+    const share = pct(f.language_share);
     const head = `${f.outcome === 'keep' ? 'keep ' : 'check'}  ${f.form}   ${added}${share ? `, ${share}` : ''}   [${originLabel(f)}]`;
     lines.push([head, f.flags.length && `flags: ${f.flags.join(', ')}`, ...f.links].filter(Boolean).join('   '));
     if (f.outcome === 'check') {
