@@ -151,8 +151,12 @@ for (const lemma of [...new Set([...pairs.keys(), ...modern])].filter(fits).sort
   for (const p of plurals) if (!otherPlurals.includes(p)) own.add(mainLemma(p));
   const { forms, overflow } = frenchRuleForms(lemma);
   // LEM17's shares say nothing of a word that it lacks (romand), but romans is another word all the same.
-  const isTrap = (f) => (pairs.has(lemma) ? otherPlurals.includes(f.form) || (!plurals.includes(f.form) && (isOther(f.form) || isOtherToday(f.form)))
-    : f.group === 'respell' && !plurals.includes(f.form) && isOtherToday(f.form));
+  // So is a plural that is a dictionary form itself: mois is none of moi.
+  const isTrap = (f) => {
+    if (pairs.has(lemma)) return otherPlurals.includes(f.form) || (!plurals.includes(f.form) && (isOther(f.form) || isOtherToday(f.form)));
+    if (plurals.includes(f.form)) return modern.has(f.form) && mainLemma(f.form) === f.form && printed.get(f.form).texts.size >= MIN_TEXTS;
+    return f.group === 'respell' && isOtherToday(f.form);
+  };
   const other = [...forms, ...overflow].filter(isTrap).map((f) => f.form);
   if (other.length) traps.push([lemma, ...other].join('\t'));
 }

@@ -45,6 +45,11 @@ test('every line of the lists is well formed and gives no word as its own spelli
   assert.deepEqual(bad.slice(0, 5), []);
 });
 
+test('a French plural that is a word of its own is a trap, also for a word that LEM17 lacks', () => {
+  for (const [term, plural] of [['moi', 'mois'], ['tapi', 'tapis'], ['mai', 'mais']]) assert.ok(listedSpellings(term, 'fr').traps.has(plural), plural);
+  for (const [term, plural] of [['roi', 'rois'], ['enfant', 'enfants']]) assert.ok(!listedSpellings(term, 'fr').traps.has(plural), plural);
+});
+
 test('a French word gives the spellings of both lists, and only the counted one can be sure', () => {
   const { forms } = listedSpellings('savoir', 'fr');
   assert.deepEqual([...new Set(forms.map((f) => f.origin))], ['lem17', 'wikisource']);

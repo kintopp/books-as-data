@@ -647,11 +647,11 @@ test('a spelling only Wikisource lists is checked, one with counts in LEM17 is k
 
 test('a French plural that is mostly another word is checked, and so are its old spellings', async () => {
   const totals = {
-    'mais -mai': 90000, 'fils -fil': 80000, 'fois -foi': 70000, 'foys -foi': 600, 'foy -foi': 9000, 'enfants -enfant': 900,
+    'mais -mai': 90000, 'fils -fil': 80000, 'fois -foi': 70000, 'foys -foi': 600, 'mois -moi': 50000, 'moys -moi': 500, 'foy -foi': 9000, 'enfants -enfant': 900,
   };
   install({ totals, langs: asFrench(totals) });
   for (const [term, form, outcome] of [
-    ['mai', 'mais', 'check'], ['fil', 'fils', 'check'], ['foi', 'fois', 'check'], ['foi', 'foys', 'check'],
+    ['mai', 'mais', 'check'], ['fil', 'fils', 'check'], ['foi', 'fois', 'check'], ['foi', 'foys', 'check'], ['moi', 'mois', 'check'], ['moi', 'moys', 'check'],
     ['foi', 'foy', 'keep'], ['enfant', 'enfants', 'keep'],
   ]) {
     const { structured } = await run({ term, word_language: 'fr' }, 1784);
