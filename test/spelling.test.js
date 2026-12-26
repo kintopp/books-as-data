@@ -756,6 +756,25 @@ test('two candidates of one Latin spelling are one entry, counted once', async (
   assert.deepEqual([holding[0].records_added, holding[0].outcome, holding[0].origin], [100, 'keep', ['model', 'latin']]);
 });
 
+test('the f that OCR reads for a long s is one more Latin entry, named as a misreading in both channels', async () => {
+  const backend = { possessio: 100, poffeffio: 900, poffeffionem: 400, casus: 90, cafus: 300, cafu: 200 };
+  unionBackend(backend, 'Latein');
+  const { structured, text } = await run({ term: 'possessio', word_language: 'la' }, 1796);
+  const misread = structured.forms.filter((f) => f.rules.includes('ocr_long_s'));
+  assert.equal(misread.length, 1);
+  assert.deepEqual([misread[0].records_added, misread[0].outcome], [1300, 'keep']);
+  assert.ok(structured.suggested_query.split('|').includes('poffeffionem'));
+  assert.match(text, /ocr_long_s are misreadings by the OCR/);
+
+  const short = (await run({ term: 'casus', word_language: 'la' }, 1797)).structured;
+  const outcomeOf = (w) => short.forms.find((f) => [f.form, ...f.inflections].includes(w)).outcome;
+  assert.deepEqual([outcomeOf('cafus'), outcomeOf('cafu')], ['keep', 'check'], 'a short form may be a piece of another word');
+
+  const late = await run({ term: 'possessio', word_language: 'la' }, 1850);
+  assert.ok(!late.structured.forms.some((f) => f.rules.includes('ocr_long_s')));
+  assert.doesNotMatch(late.text, /ocr_long_s/);
+});
+
 test('a Latin spelling that only a rule makes is checked', async () => {
   unionBackend({ caecus: 900, coecus: 400, coeca: 100 }, 'Latein');
   const { structured } = await run({ term: 'caecus', word_language: 'la' }, 1786);

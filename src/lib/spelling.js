@@ -239,7 +239,7 @@ export async function runSpellingVariants(args, { signal, report = noop } = {}) 
     for (const form of candidates) entryFor(form).origin = ['model'];
     // A form that adds nothing is reported unless only the rules or the word lists gave it.
     const reportedAtZero = (e) => e.origin.some((o) => !shipped.has(o));
-    const { suggestions, traps, listed: inWordLists, headwords } = lang.suggest(term);
+    const { suggestions, traps, listed: inWordLists, headwords } = lang.suggest(term, yearFrom);
     const pastCap = new Set();
     for (const s of suggestions) {
       // Of several forms counted as one, those a used stem covers go too; a single one is reported below.
@@ -478,6 +478,9 @@ export function buildSpellingText(s) {
         lines.push(`       #${x.rank} ${x.id}${x.year ? ` (${x.year})` : ''} ${x.source}: "${x.snippet}"`);
       }
     }
+  }
+  if (s.forms.some((f) => f.rules.includes('ocr_long_s'))) {
+    lines.push('Forms marked ocr_long_s are misreadings by the OCR (a printed long s read as f), not period spellings: search with them, but quote the word with s.');
   }
   if (s.no_records.length) lines.push(`Add no records: ${s.no_records.join(', ')}`);
   if (s.omitted_forms.length) {

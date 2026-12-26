@@ -3,8 +3,8 @@
 
 import { ruleForms } from './spelling_rules.js';
 import { frenchRuleForms } from './spelling_rules_fr.js';
-import { latinHeadwords, latinSpellings, listedSpellings } from './spelling_list.js';
-import { SPELLING_MAX_RULE_FORMS } from '../config.js';
+import { latinHeadwords, latinLongSForms, latinSpellings, listedSpellings } from './spelling_list.js';
+import { SPELLING_LONG_S_BEFORE, SPELLING_LONG_S_SURE_LETTERS, SPELLING_MAX_RULE_FORMS } from '../config.js';
 
 /**
  * @typedef {object} Suggestion
@@ -15,7 +15,7 @@ import { SPELLING_MAX_RULE_FORMS } from '../config.js';
  * @property {{sure: boolean, ambiguous: boolean}|null} listed  null when no word list has it
  * @property {boolean} [pastCap]
  */
-// Each `suggest` returns { suggestions, traps, listed, headwords }: `listed` says whether a word list has the term,
+// Each `suggest` takes the term and the first year counted, and returns { suggestions, traps, listed, headwords }: `listed` says whether a word list has the term,
 // `headwords` names the dictionary forms of a term that is an ending of theirs: the one it was looked up
 // under, or all it can be, itself first if it is one.
 
@@ -45,11 +45,21 @@ function french(term) {
   return { suggestions: [...ofRules(ruled), ...old], traps: list.traps, listed: old.length > 0, headwords: [] };
 }
 
+// OCR misreadings, not spellings. One entry for the whole word, so that they cost one count; the
+// short ones, often a piece of another word, are apart since they have to be read.
+function longS(spellings, yearFrom) {
+  if (yearFrom >= SPELLING_LONG_S_BEFORE) return [];
+  const forms = latinLongSForms(spellings.filter((s) => s.sure).flatMap((s) => s.forms));
+  const isLong = (f) => f.length >= SPELLING_LONG_S_SURE_LETTERS;
+  return [[forms.filter(isLong), 'respell'], [forms.filter((f) => !isLong(f)), 'change']].filter(([group]) => group.length)
+    .map(([group, kind]) => ({ forms: group, origin: ['rule'], rules: ['ocr_long_s'], group: kind, listed: null, pastCap: false }));
+}
+
 // One entry per spelling, its endings with it: counted one by one they would be about twenty
 // requests for a word.
 // An ending is looked up under its dictionary form, unless it can be of several. A term with a line of
 // its own is looked up as it is.
-function latin(term) {
+function latin(term, yearFrom) {
   const others = latinHeadwords(term);
   const own = latinSpellings(term);
   const headwords = own.length && others.length ? [term, ...others] : others;
@@ -62,7 +72,7 @@ function latin(term) {
     listed: kind === 'rule' ? null : { sure, ambiguous: false },
     pastCap: i >= SPELLING_MAX_RULE_FORMS,
   }));
-  return { suggestions, traps: new Set(), listed: suggestions.length > 0, headwords };
+  return { suggestions: [...suggestions, ...longS(spellings, yearFrom)], traps: new Set(), listed: suggestions.length > 0, headwords };
 }
 
 export const SPELLING_LANGUAGES = Object.freeze({

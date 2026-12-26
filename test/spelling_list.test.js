@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { latinHeadwords, latinSpellings, listedSpellings } from '../src/lib/spelling_list.js';
+import { latinHeadwords, latinLongSForms, latinSpellings, longSAsF, listedSpellings } from '../src/lib/spelling_list.js';
 
 const formsOf = (term) => listedSpellings(term).forms.map((f) => f.form);
 const linesOf = (name) => readFileSync(new URL(`../src/data/${name}`, import.meta.url), 'utf8').trimEnd().split('\n');
@@ -202,6 +202,13 @@ test('an ending of several Latin words names all of them, also one that the list
   assert.deepEqual(latinSpellings('rei'), [], 'names are no spellings');
 });
 
+test('OCR reads every s but a final one as f, and no such form is a Latin word itself', () => {
+  assert.equal(longSAsF('possessionibus'), 'poffeffionibus');
+  assert.deepEqual(latinLongSForms(['possessio', 'causis', 'aqua', 'aquis']), ['poffeffio', 'caufis']);
+  assert.deepEqual(latinLongSForms(['Sanctus']), ['Fanctus'], 'a capital does not hide the misread letter: search folds case');
+  assert.deepEqual(latinLongSForms(['sero', 'saxo', 'fides']), []);
+});
+
 test('an unknown French or Latin word gives nothing', () => {
   for (const w of ['xyzzy', 'hasOwnProperty', '__proto__', "aujourd'hui"]) {
     assert.deepEqual(listedSpellings(w, 'fr'), { forms: [], traps: new Set() }, w);
@@ -216,6 +223,7 @@ test('every line of the French and Latin lists is well formed', () => {
     'french-wikisource.tsv': new RegExp(`^${fr}(?:\\t${fr})+$`),
     'french-lem17.tsv': new RegExp(`^${fr}(?:\\t${fr}:\\d+:(?:[5-9]\\d|100))+$`),
     'french-rule-traps.tsv': new RegExp(`^${fr}(?:\\t${fr})+$`),
+    'latin-long-s-traps.tsv': /^[a-z]*f[a-z]+$/,
     'latin-spellings.tsv': new RegExp(`^[a-ik-tu-z]{2,40}(?:\\t${la})+$`),
   };
   for (const [name, re] of Object.entries(wellFormed)) {

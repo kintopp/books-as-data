@@ -12,6 +12,7 @@ const FILES = Object.freeze({
   }),
 });
 const LATIN_FILE = 'latin-spellings.tsv';
+const LATIN_TRAPS = 'latin-long-s-traps.tsv';
 
 /** The word lists, as they appear in a form's `origin`. */
 export const LIST_NAMES = Object.freeze([...Object.values(FILES).flatMap((f) => Object.keys(f.lists)), 'latin']);
@@ -105,6 +106,23 @@ export function latinSpellings(term) {
       sure: mark === '=' || mark === 'l',
     };
   });
+}
+
+/** A lower-case word as OCR gives it from roman type: every s but a final one was printed ſ and is read as f. */
+export const longSAsF = (word) => word.replace(/s(?!$)/g, 'f');
+
+let latinTraps;
+
+/**
+ * The f-forms of all `forms`, without those that are Latin words themselves (fero for sero).
+ * @param {string[]} forms  printed strings of one Latin word
+ * @returns {string[]}
+ */
+export function latinLongSForms(forms) {
+  latinTraps ??= readTable(LATIN_TRAPS);
+  const made = forms.map((form) => [form, form.toLowerCase()]).filter(([, lower]) => longSAsF(lower) !== lower && !latinTraps.has(longSAsF(lower)))
+    .map(([form, lower]) => (isUpper(form) ? capitalise(longSAsF(lower)) : longSAsF(lower)));
+  return [...new Set(made)];
 }
 
 let latinIndex;

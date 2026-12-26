@@ -596,6 +596,9 @@ function resultNotes(verbCfg, data) {
       notes.push('not in the Latin word list (nouns and adjectives): '
         + (forms ? 'only the candidates were tried' : 'no spelling was tried'));
     }
+    if (data.forms.some((f) => f.rules.includes('ocr_long_s'))) {
+      notes.push('ocr_long_s forms are OCR misreadings (long s read as f), not period spellings');
+    }
     if (data.incomplete) {
       notes.push('incomplete — some counts or passages failed or ran out of time (count_failed forms are unmeasured)');
     }

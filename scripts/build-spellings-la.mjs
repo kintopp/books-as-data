@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Builds src/data/latin-spellings.tsv. Run by hand, never by the build or by CI.
+// Builds src/data/latin-spellings.tsv and latin-long-s-traps.tsv. Run by hand, never by the build or by CI.
 //
 //   node scripts/build-spellings-la.mjs <lila_db.sql.gz> <whitakers-words> <noscemus> [--out DIR] [--until YEAR]
 //
@@ -22,7 +22,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { gunzipSync } from 'node:zlib';
-import { latinKey } from '../src/lib/spelling_list.js';
+import { latinKey, longSAsF } from '../src/lib/spelling_list.js';
 import { SPELLING_TERM_MIN_LEN, SPELLING_TERM_MAX_LEN } from '../src/config.js';
 
 const YEARS = [1500, 1899];
@@ -619,6 +619,14 @@ async function main() {
 
   const out = [...table].sort(([a], [b]) => (a < b ? -1 : 1)).map(([head, fields]) => [head, ...fields].join('\t'));
   writeFileSync(join(opts.out, 'latin-spellings.tsv'), `${out.join('\n')}\n`);
+
+  // Misread, sero is fero: such a form finds the other word.
+  const isWord = new Set([...whitaker.flatMap((e) => [...e.forms.keys()]), ...lila.flatMap((l) => [...l.spellings]), ...[...words.values()].flatMap((w) => [...w.own.keys()])]);
+  const traps = new Set(out.flatMap((line) => line.split('\t').slice(1)).flatMap((field) => {
+    const [mark, stem, endings] = field.split(':');
+    return mark === '=' || mark === 'l' ? endings.split(',').map((e) => stem + e) : [];
+  }).flatMap((form) => (longSAsF(form) !== form && isWord.has(latinKey(longSAsF(form))) ? [longSAsF(form)] : [])));
+  writeFileSync(join(opts.out, 'latin-long-s-traps.tsv'), `${[...traps].sort().join('\n')}\n`);
   console.error(`${texts} texts: ${count} old spellings; ${lines.size} words`);
 }
 
