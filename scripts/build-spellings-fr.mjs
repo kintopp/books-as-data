@@ -56,6 +56,7 @@ const modern = new Set(readFileSync(modernFile, 'utf8').normalize('NFC').split('
 
 // Wikisource: "*old: modern" lines, inverted. A line of several words is a phrase, not a spelling.
 const wiki = new Map();
+const filedUnder = new Map();
 const plain = (s) => s.normalize('NFC').replace(/\s+/g, ' ').trim().toLowerCase();
 for (const page of JSON.parse(readFileSync(rawFile, 'utf8')).query.pages) {
   for (const line of page.revisions[0].slots.main.content.split('\n')) {
@@ -65,6 +66,8 @@ for (const page of JSON.parse(readFileSync(rawFile, 'utf8')).query.pages) {
     if (parts.length !== 2 || !fits(old) || !fits(word) || old === word) continue;
     if (!wiki.has(word)) wiki.set(word, new Set());
     wiki.get(word).add(old);
+    if (!filedUnder.has(old)) filedUnder.set(old, new Set());
+    filedUnder.get(old).add(word);
   }
 }
 save('french-wikisource.tsv', [...wiki].sort(([a], [b]) => byText(a, b)).map(([w, forms]) => [w, ...[...forms].sort(byText)].join('\t')));
@@ -108,6 +111,15 @@ for (const [lemma, { all }] of pairs) {
   for (const [f, e] of all) if (e.uses > (lemmasOf.get(f)?.uses ?? 0)) lemmasOf.set(f, { lemma, uses: e.uses });
 }
 const mainLemma = (form) => lemmasOf.get(form)?.lemma;
+// LEM17 gives nearly every guere to guerre, Wikisource gives it to guère: its share cannot be trusted.
+// A feminine or plural that Wikisource lists on its own (dernière) is no such conflict.
+const isContested = (lemma, form) => {
+  const words = [...filedUnder.get(form) ?? []];
+  return words.length > 0 && words.every((w) => mainLemma(w) && !mainLemma(w).split('|').includes(lemma)
+    && !w.startsWith(lemma) && !frenchPlurals(lemma).includes(w));
+};
+const MAX_CONTESTED_PCT = 50;
+const pct = (lemma, form) => Math.min(Math.floor(share(lemma, form) * 100), isContested(lemma, form) ? MAX_CONTESTED_PCT : 100);
 const lem17 = [];
 const traps = [];
 let count = 0;
@@ -116,11 +128,12 @@ for (const lemma of [...pairs.keys()].sort(byText)) {
     .filter(([f, e]) => f !== lemma && !modern.has(f) && e.texts.size >= textsNeeded(lemma, f) && share(lemma, f) >= MIN_SHARE)
     .sort((a, b) => b[1].texts.size - a[1].texts.size || b[1].uses - a[1].uses || byText(a[0], b[0]));
   count += kept.length;
-  if (kept.length) lem17.push([lemma, ...kept.map(([f, e]) => `${f}:${e.texts.size}:${Math.floor(share(lemma, f) * 100)}`)].join('\t'));
+  if (kept.length) lem17.push([lemma, ...kept.map(([f, e]) => `${f}:${e.texts.size}:${pct(lemma, f)}`)].join('\t'));
   if (!modern.has(lemma)) continue;
   // LEM17 gives attachés and attachans to the verb: no other word for someone who asks for attaché.
   const own = new Set([lemma, mainLemma(lemma)]);
-  const isOther = (f) => (printed.get(f)?.texts.size ?? 0) >= MIN_TEXTS && share(lemma, f) < MIN_SHARE && !own.has(mainLemma(f));
+  const isOther = (f) => (printed.get(f)?.texts.size ?? 0) >= MIN_TEXTS && share(lemma, f) < MIN_SHARE && !own.has(mainLemma(f))
+    && !(wiki.get(lemma)?.has(f) && isContested(mainLemma(f), f));
   // The plural of mai is mostly the word mais, whose own spellings are then other words too.
   const plurals = frenchPlurals(lemma);
   const otherPlurals = plurals.filter(isOther);

@@ -43,7 +43,7 @@ Source and files: [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-s
 **Changes made.** Only word counts were taken from the source, no sentences. A spelling of a noun or adjective was kept if it occurs in at least two texts, at least half of its
 uses stand for the word, and it is no modern French word (checked against the word list of Grammalecte).
 
-**Format.** As for the German files; `french-lem17.tsv` lists old plurals under the singular too.
+**Format.** As for the German files, but `percent` is 50 at most where Wikisource lists the spelling under another word; `french-lem17.tsv` lists old plurals under the singular too.
 
 ## Latin: `latin-spellings.tsv`
 

@@ -669,6 +669,15 @@ test('a form that LEM17 finds to be often another word is checked, though Wikiso
   }
 });
 
+test('a spelling that the two French lists file under different words is checked under the wrong one only', async () => {
+  const totals = { 'guere -guerre': 700, 'gueres -guerre': 60, 'guere -guère': 700 };
+  install({ totals, langs: asFrench(totals) });
+  const war = byForm((await run({ term: 'guerre', word_language: 'fr' }, 1791)).structured);
+  assert.deepEqual([war.guere.outcome, war.gueres.outcome], ['check', 'check']);
+  const hardly = byForm((await run({ term: 'guère', word_language: 'fr' }, 1791)).structured);
+  assert.equal(hardly.guere.outcome, 'keep');
+});
+
 test('a candidate that differs from a known form only in capitals is one form', async () => {
   install({ totals: { 'heirath -Heirat': 31760 } });
   const { structured } = await run({ term: 'Heirat', candidates: ['heirath'] }, 1786);

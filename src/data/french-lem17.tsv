@@ -168,7 +168,7 @@ avocat	advocat:8:97	advocatz:5:100
 avènement	advenement:4:100	avenement:3:100	avénement:2:100
 aîné	aisné:8:95	ainé:2:100
 aïe	ayeux:5:100
-aïeul	ayeul:6:100	ayeule:3:100	ayeulx:3:100
+aïeul	ayeul:6:100	ayeule:3:100	ayeulx:3:50
 bailliage	baillage:3:100
 balai	balay:4:80	ballay:2:100
 ballot	balot:2:100
@@ -893,7 +893,7 @@ grève	greve:4:81
 gré	gre:4:100
 grêle	gresle:7:66
 guelfe	guelphe:2:83	guelphes:2:83
-guerre	guere:13:99	gueres:13:59
+guerre	guere:13:50	gueres:13:50
 guerrier	guerriere:7:100	guerrieres:4:100
 gueule	gueulle:5:93	gueulles:3:100
 gui	guy:2:87
@@ -1585,7 +1585,7 @@ pâture	pasture:4:100
 pâté	pasté:3:100
 pèlerin	pelerins:5:100	pelerin:4:83	pélerin:3:57
 père	pere:25:100	peres:20:100
-pécheur	pecheurs:2:66
+pécheur	pecheurs:2:50
 péché	peché:11:95	pechés:2:100
 péculat	peculat:2:100
 pédagogue	pedagogue:2:100
@@ -2140,7 +2140,7 @@ zéphyr	zéphirs:4:100	zéphir:2:71
 épand	espand:2:50
 épaule	espaules:5:100	espaule:4:91	espaulles:2:100
 épave	espaves:2:100
-éperon	esperons:6:52	esperon:4:100
+éperon	esperons:6:50	esperon:4:100
 éphore	ephores:2:100
 éphéméride	ephemerides:2:100
 épice	espices:2:100
