@@ -128,6 +128,21 @@ test('live: edge whitespace is insignificant', { skip: !LIVE }, async () => {
   assert.equal(trail, clean, `"${TRAILING_SPACE}" (${trail}) ≠ "Cholera*" (${clean})`);
 });
 
+// --- the apostrophe: joins words in full text and on foldouts ---------------------
+
+test('live: the elision contract — book titles split at the apostrophe, full text and foldouts do not', { skip: !LIVE }, async () => {
+  const ELIDED_ONLY = "l'histoire -histoire";
+  const [books, fulltext, foldouts, straight, curly] = await Promise.all([
+    count(ELIDED_ONLY, { filters: BOOKS }), count(ELIDED_ONLY, { scope: 'fulltext', filters: BOOKS }),
+    count(ELIDED_ONLY, { filters: FOLDOUTS }),
+    count("l'histoire", { scope: 'fulltext' }), count('l’histoire', { scope: 'fulltext' }),
+  ]);
+  assert.equal(books, 0, `${books} book titles have l'histoire and are not found by histoire: the guide says none are lost`);
+  assert.ok(fulltext > 100, `full text now splits at the apostrophe (${fulltext} records only by l'histoire): drop the elision guidance`);
+  assert.ok(foldouts > 0, 'foldout titles now split at the apostrophe: drop the exception in the guide');
+  assert.ok(curly < straight / 100, `the curly apostrophe now works in full text (${curly} vs ${straight}): drop the warning in the guide`);
+});
+
 // --- diacritics: folded per scope AND per record family --------------------------
 
 test('live: the diacritics contract — catalogue scopes fold for books, full text and foldouts do not', { skip: !LIVE }, async () => {

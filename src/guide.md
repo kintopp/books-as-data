@@ -48,7 +48,10 @@ is cheaper and more informative than paging through search results.
   fields with the `scope` argument.
 - OR period spellings wherever recall matters (topic `historic_spelling` lists
   the shifts), and accent variants too — only title/author/subject scope folds
-  them, and never for fold-out plates. For a thorough search,
+  them, and never for fold-out plates.
+  For a French or Italian word that begins with a vowel or h, OR the forms with an
+  article as well (`histoire|l'histoire|d'histoire`).
+  For a thorough search,
   `sgbr_spelling_variants` then finds further ones. A fuzzy `~1` helps only on
   words of seven letters or more.
 - Harvest full-text passages one phrase or single term per call — multi-term
@@ -374,6 +377,13 @@ far more records than `Heirat` alone.
   match the two. OR both, in endings too: `naturae|naturæ`, `coeur|cœur`. If the word
   also has an s, most books of before about 1820 need both changes at once:
   `quaestio|quæstio|quaeftio|quæftio|quaeſtio|quæſtio`. In titles the plain spelling finds both.
+- **French and Italian words that begin with a vowel or h, in books of any year:** full
+  text keeps *l'histoire* as one word, so `histoire` misses it. OR the elided forms:
+  `histoire|l'histoire|d'histoire`, in Italian
+  `arte|l'arte|d'arte|dell'arte|all'arte|dall'arte|nell'arte|sull'arte`. If the word
+  also has a long s, its other readings need them too (`l'hiftoire|l'hiſtoire`). Type the
+  straight apostrophe ('): the curly one (’) finds almost nothing. In titles the bare word
+  finds them all, except on fold-out plates.
 
 ## OCR text
 
