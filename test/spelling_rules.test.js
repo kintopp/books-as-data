@@ -24,6 +24,7 @@ const GOLDEN = [
   ['Masse', [['Maße', 'ss_sz']]],
   ['Haken', [['Hacken', 'k_ck']]],
   ['Tor', [['Thor', 't_th']]],
+  ['Tat', [['That', 't_th']]],
   ['Wehmutter', []],
 ];
 

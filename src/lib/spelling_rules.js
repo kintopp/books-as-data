@@ -10,7 +10,8 @@ const C = 'bcdfghjklmnpqrstvwxzß';
 const rule = (id, group, re, to) => Object.freeze({ id, group, re, to });
 
 export const RULES = Object.freeze([
-  rule('t_th', 'respell', new RegExp(`^t(?=[${V}])|(?<=[${V}])t$`, 'g'), 'th'),
+  // Not global: a word with t at both ends takes th at the first only (That, not Thath).
+  rule('t_th', 'respell', new RegExp(`^t(?=[${V}])|(?<=[${V}])t$`), 'th'),
   rule('ei_ey', 'respell', /ei/g, 'ey'),
   rule('ai_ay', 'respell', /ai/g, 'ay'),
   rule('k_c', 'respell', /^k(?=[aoulr])/g, 'c'),
