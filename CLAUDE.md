@@ -232,7 +232,7 @@ write-up, implementation in `src/config.js` + `src/search/compiler.js`):
   (`search.title`/`author`/`subject`) and only for book records** — never in
   `mapping.fulltext` (`Cholera` 26k vs `choléra` 6k) and never for foldout
   records, which the default availability filter includes. The same holds for the
-  ligatures: `mapping.fulltext` keeps *æ*/*œ* apart from *ae*/*oe*. So a default-scope
+  ligatures and the long s: `mapping.fulltext` keeps *æ*/*œ* apart from *ae*/*oe*, and *ſ* from *s*. So a default-scope
   query still needs both forms OR-ed — guide guidance, and never a silent
   fold in the compiler (same reasoning as the syntax warnings above). →
   `rdv-query-parser-2026-09-05.md` *(internal)*
