@@ -256,7 +256,7 @@ far more records than `Heirat` alone.
   `candidates`. A single word is sent to the two outside services that host these
   dictionaries, the Idiotikon and the Wörterbuchnetz; the other forms are not.
   Tell the user so before the call, without waiting for an answer, and name the
-  dictionaries when you report the result.
+  dictionaries when you report the result. A French or Latin word stays on this server.
   Build the next search from `suggested_query`. Read the passages of each `check`
   form before adding it, and when they are unclear and the search matters, show
   them to the user and ask. Pick period words for the same thing out of
@@ -291,6 +291,21 @@ far more records than `Heirat` alone.
 - The same goes for **French and Latin** material (two-fifths of the
   collection is not German): try the Latin title of a work when the vernacular
   one comes up empty.
+- French shifts: *-oi-* for *-ai-* (françois/français, connoître/connaître),
+  *-ans*/*-ens* for *-ants*/*-ents* (enfans/enfants), *tems*/temps, *y* for *i*
+  (roy/roi), a mute *s* (teste/tête), missing or other accents (siecle, siécle).
+  Search singular and plural: *enfans* is the plural of *enfant*.
+- Latin shifts: *j*/*i* and *v*/*u* (major/maior), *y*/*i* (sylva/silva),
+  *ae*/*oe*/*e* (foemina/femina, coelum/caelum), *ch*, *th* and *ph* (lachryma,
+  author), doubled letters. Search the endings too, since a word is matched whole
+  (`lacrima|lacrimae|lacrimam|lacrimis`), or a stem (`lacrim*`) when no other word
+  begins that way.
+- For either, first search the forms you know, then call `sgbr_spelling_variants`
+  with `word_language` `fr` or `la` and the dictionary form as `term`. For French it
+  adds the plural and the old plurals. For Latin, each spelling is one entry with
+  its endings in `inflections`, all counted and searched together; nouns and
+  adjectives only. An entry marked `endings` holds the term's own endings that you
+  did not search. No search hint points to French or Latin spellings.
 - **A title-scoped hit may not show your phrase in its displayed title.**
   `search.title` also indexes variant and uniform titles, so
   `"Alemannische Gedichte"` (scope `title`) returns an item shown as

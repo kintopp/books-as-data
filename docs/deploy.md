@@ -42,7 +42,7 @@ The Origin check lets through a missing Origin, `null`, schemes other than http(
 Railway has no egress rules, so the server enforces its own list of hosts in code (`src/lib/egress.js`). It checks every request before it is sent, and every redirect hop again. Two kinds of host are allowed:
 
 - **The library's hosts:** the origins of the four configured endpoints (`SGBR_GRAPHQL_ENDPOINT`, `SGBR_FULLTEXT_ENDPOINT`, `SGBR_IMAGE_ENDPOINT`, `SGBR_OCR_ENDPOINT`). With the defaults that is only `https://books-as-data.ch`. These are the only hosts that receive the caller's IP.
-- **Outside services:** a fixed list in the code, which no environment variable can change: the Schweizerisches Idiotikon (`https://digital.idiotikon.ch`) and the Wörterbuchnetz (`https://api.woerterbuchnetz.de`). They receive one German word from `sgbr_spelling_variants`, and neither the caller's IP nor a token.
+- **Outside services:** a fixed list in the code, which no environment variable can change: the Schweizerisches Idiotikon (`https://digital.idiotikon.ch`) and the Wörterbuchnetz (`https://api.woerterbuchnetz.de`). They receive one German word from `sgbr_spelling_variants` (a French or Latin word is sent nowhere), and neither the caller's IP nor a token.
 
 A request or redirect to any other host fails, as does a redirect from an outside service to a different origin. A redirect between two library origins drops the `Authorization` header, as fetch does.
 

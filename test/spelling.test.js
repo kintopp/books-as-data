@@ -604,3 +604,95 @@ test('list forms neither use up the dictionaries\' places nor are reported when 
   assert.deepEqual(structured.omitted_forms, []);
   assert.deepEqual(structured.no_records, names);
 });
+
+// French and Latin
+
+const FRENCH = ['Französisch', 'Deutsch'];
+const asFrench = (totals) => Object.fromEntries(Object.entries(totals).map(([q, n]) => [q, [[FRENCH[0], n]]]));
+
+test('a French or Latin word never leaves for the dictionaries, and both channels say so', async () => {
+  for (const [term, word_language, year] of [['enfant', 'fr', 1780], ['lacrima', 'la', 1781]]) {
+    const calls = install({});
+    const { structured, text } = await run({ term, word_language }, year);
+    assert.equal(calls.filter(isDictionary).length, 0, term);
+    assert.equal(structured.applied.word_language, word_language);
+    assert.ok(structured.sources.every((s) => s.status === 'skipped'));
+    assert.match(text, /cover German only/);
+    assert.doesNotMatch(text, /was sent to them|looked up in these outside/);
+    stub.restore();
+  }
+});
+
+test('a French word brings its plural and the old plurals, measured by their share of French', async () => {
+  const totals = {
+    enfant: 38000, 'enfants -enfant': 24000, 'enfans -enfant': 9000, 'enfant|enfants|enfans': 66000,
+  };
+  install({ totals, langs: { ...asFrench(totals), 'enfants -enfant': [['Deutsch', 23000], ['Französisch', 1000]] } });
+  const { structured, text } = await run({ term: 'enfant', word_language: 'fr' }, 1782);
+  const f = byForm(structured);
+  assert.equal(f.enfans.outcome, 'keep');
+  assert.equal(f.enfans.language_share, 1);
+  assert.deepEqual(f.enfans.origin, ['rule', 'lem17', 'wikisource']);
+  assert.deepEqual(f.enfants.flags, ['foreign_language']);
+  assert.match(text, /enfans {3}\+9,000 added, 100% French {3}\[rule: plural\+nts_ns/);
+});
+
+test('a spelling only Wikisource lists is checked, one with counts in LEM17 is kept', async () => {
+  const totals = { savoir: 5000, 'sçavoir -savoir': 700, 'sauoir -savoir': 60 };
+  install({ totals, langs: asFrench(totals) });
+  const f = byForm((await run({ term: 'savoir', word_language: 'fr' }, 1783)).structured);
+  assert.equal(f['sçavoir'].outcome, 'keep');
+  assert.deepEqual([f.sauoir.outcome, f.sauoir.flags], ['check', ['not_rule_derived']]);
+});
+
+// Answers an OR query by the words in it, as a union without overlap.
+const unionBackend = (records, language) => {
+  const total = (query) => query.split(/ -/)[0].split('|').reduce((n, w) => n + (records[w] ?? 0), 0);
+  const router = makeRouter({
+    graphql: {
+      Search: ({ query }) => ({ search: searchPayload([], { totalCount: total(query) }) }),
+      FacetFilter: ({ query }) => ({ facetFiltered: facetPayload('language', [[language, total(query)]]) }),
+    },
+  });
+  stub = installFetchStub(router);
+  return stub.calls;
+};
+
+test('a Latin spelling is one entry with its endings, counted together beyond the base', async () => {
+  const calls = unionBackend({ lacrima: 1700, lacrimae: 300, lacrimis: 100, lacryma: 200, lacrymae: 80, lacrymis: 40 }, 'Latein');
+  const { structured, text } = await run({ term: 'lacrima', word_language: 'la' }, 1784);
+  const entry = structured.forms.find((f) => [f.form, ...f.inflections].includes('lacryma'));
+  assert.ok(entry.inflections.length > 1 && [entry.form, ...entry.inflections].includes('lacrymae'));
+  assert.equal(entry.records_added, 320);
+  assert.equal(entry.language_share, 1);
+  assert.equal(entry.outcome, 'keep');
+  const own = structured.forms.find((f) => f.rules.includes('endings'));
+  assert.equal(own.records_added, 400);
+  for (const w of ['lacrimae', 'lacryma', 'lacrymis']) {
+    assert.ok(structured.suggested_query.split('|').includes(w), w);
+    assert.ok(text.includes(w), w);
+  }
+  assert.ok(!queriesOf(calls).some((q) => /\|.* -/.test(q ?? '')), 'no query excludes after an OR');
+  assert.ok(calls.length < 40, `${calls.length} requests`);
+});
+
+test('used Latin forms and stems leave the entries, and a candidate joins the entry that holds it', async () => {
+  unionBackend({ lacrima: 1700, lacrimae: 300, lacryma: 200, lachryma: 90 }, 'Latein');
+  const { structured } = await run(
+    { term: 'lacrima', word_language: 'la', used_forms: ['lacrim*', 'lacryma'], candidates: ['lachryma'] }, 1785,
+  );
+  const formsOf = (f) => [f.form, ...f.inflections];
+  const all = structured.forms.flatMap(formsOf);
+  assert.ok(!all.some((w) => w.startsWith('lacrim') || w === 'lacryma'), all.join());
+  assert.equal(new Set(all).size, all.length, 'no form twice');
+  const entry = structured.forms.find((f) => formsOf(f).includes('lachryma'));
+  assert.deepEqual([entry.form, entry.origin], ['lachryma', ['model', 'latin']]);
+});
+
+test('a Latin spelling that only a rule makes is checked', async () => {
+  unionBackend({ caecus: 900, coecus: 400, coeca: 100 }, 'Latein');
+  const { structured } = await run({ term: 'caecus', word_language: 'la' }, 1786);
+  const entry = structured.forms.find((f) => [f.form, ...f.inflections].includes('coecus'));
+  assert.deepEqual([entry.outcome, entry.rules], ['check', ['one_letter']]);
+  assert.ok(!structured.suggested_query.includes('coec'));
+});

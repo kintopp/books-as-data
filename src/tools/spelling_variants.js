@@ -1,4 +1,4 @@
-// sgbr_spelling_variants — finds period spellings of a German word beyond the ones
+// sgbr_spelling_variants — finds period spellings of a German, French or Latin word beyond the ones
 // already searched, and checks what each adds. The work is in lib/spelling.js.
 
 import { runSpellingVariants } from '../lib/spelling.js';
@@ -12,26 +12,29 @@ export const SPELLING_VARIANTS_TOOL_NAME = 'sgbr_spelling_variants';
 
 // Codex cuts a description at 1,000 bytes.
 const description =
-  'Find further period spellings of a German word and count what they add. ' +
+  'Find further period spellings of a German, French or Latin word. ' +
+  'Set `word_language`; the tool counts what each spelling adds. ' +
   'Never call it before you have searched: first run sgbr_search with the spellings you know OR-ed, then ' +
-  'pass exactly those as `used_forms`, and forms you have not searched or doubt as `candidates`. ' +
-  'Use it when the user wants everything; an overview does not need it. It adds ' +
-  'forms from spelling rules and a word list (dtak), and looks the word up in outside dictionaries. Before calling, tell the user that the word ' +
-  'will be sent to two outside services, the Idiotikon and the Woerterbuchnetz (Adelung, Campe); name them in your report too. ' +
-  '`keep` forms are already in `suggested_query`. `check` forms come with passages: read them before adding the form. A fitting word from `dictionary_words` or ' +
+  'pass exactly those as `used_forms`, and forms you doubt as `candidates`. ' +
+  'For a user who wants everything, not an overview. Forms come from rules and word lists. ' +
+  'Only a German word is also sent to two outside services, the Idiotikon and the Woerterbuchnetz (Adelung, Campe): ' +
+  'tell the user before calling, and name them in your report. ' +
+  '`keep` forms are already in `suggested_query`. `check` forms come with passages: read them before adding the form. ' +
+  '`inflections` are searched with their form. A fitting word from `dictionary_words` or ' +
   '`omitted_forms` can go back in as a candidate. Then run `suggested_query`, plus the `check` forms ' +
   'you accept, with sgbr_search, and tell the user which forms you added and which you left out.';
 
 // What the log line says of a result: enough to judge the rules and each dictionary.
 const summarise = (s) => ({
   incomplete: s.incomplete,
+  word_language: s.applied.word_language,
   first_search: s.baseline.query,
   records: s.baseline.records,
   new_forms: s.all_new.forms,
   records_added: s.all_new.records_added,
   suggested_records: s.combined.records,
   forms: s.forms.map((f) => ({
-    form: f.form, origin: f.origin.join('+'), added: f.records_added, german: f.language_share, outcome: f.outcome,
+    form: f.form, origin: f.origin.join('+'), added: f.records_added, share: f.language_share, outcome: f.outcome,
     ...(f.flags.length && { flags: f.flags }),
   })),
   no_records: s.no_records,

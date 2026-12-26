@@ -584,7 +584,7 @@ function resultNotes(verbCfg, data) {
     const missed = data.sources.filter((s) => s.status === 'failed').map((s) => s.name);
     if (missed.length) notes.push(`dictionary not reached: ${missed.join(', ')}`);
     if (data.sources.some((s) => s.status === 'skipped')) {
-      notes.push('dictionaries not consulted: they take a single word only');
+      notes.push(`dictionaries not consulted: they ${data.applied.word_language === 'de' ? 'take a single word only' : 'cover German only'}`);
     }
     if (data.incomplete) {
       notes.push('incomplete — some counts or passages failed or ran out of time (count_failed forms are unmeasured)');

@@ -421,12 +421,14 @@ tool → shaper):
   once. Clients pass only their fetch options, an `onOk` body extractor, and a
   `makeError` factory.
 - **`src/data/`** — the word lists behind `sgbr_spelling_variants` and the search hint,
-  adapted from DTAK-transnormer-basic, so **CC BY-SA 4.0, not MIT** (`NOTICE.md` there must
-  ship with them). Generated: never edit them by hand. `scripts/build-spellings.mjs` rebuilds
-  them from a local download (command in its header), and must be rerun after a change to
-  `src/lib/spelling_rules.js`, since `german-rule-traps.tsv` is computed from the rules. After a
-  change to its filters, read a random 200 pairs before shipping; over 5% wrong is too many.
-  `src/lib/spelling_list.js` reads them on first use, one file pair per language.
+  **not MIT**: CC BY-SA 4.0, and CC BY-NC-SA 4.0 for the two files made from LEM17, which is why those are
+  files of their own (`NOTICE.md` there must ship with them). Generated: never edit them by hand.
+  `scripts/build-spellings.mjs` (German), `-fr.mjs` and `-la.mjs` rebuild them from local downloads
+  (commands in their headers). Rerun the first two after a change to `src/lib/spelling_rules.js` or
+  `spelling_rules_fr.js`, since the trap tables are computed from the rules. After a change to a
+  filter, read a random 200 pairs before shipping; over 5% wrong is too many.
+  `src/lib/spelling_list.js` reads them on first use; `src/lib/spelling_languages.js` holds what differs
+  per language. Only German words go to the outside dictionaries.
 - **`src/lib/*.js`** — shapers plus shared helpers. `vision.js` (the
   `sgbr_inspect_image` delivery-size solver) is deliberately separate from
   `image.js`: a vision encoder's billing rules and the mediaserver's URL grammar

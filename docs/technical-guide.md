@@ -176,7 +176,7 @@ npm run cli -- locate "Beschäftigungen" --scan_id ZBZ-00057370 --level line
 bbad search "Basel" --max 5 --fields id,title,date   # the same call, after `npm link`
 ```
 
-Eleven verbs: `search`, `get`, `facets`, `fulltext`, `comp` (autocomplete), `inspect` (page image), `crosstab` (facet breakdown), `pageocr` (per-page OCR text + layout regions), `locate` (find which page(s) contain a phrase), `spell` (further period spellings of a German word), and `guide` (a topic of the research guidance). Each command's parameters are documented by its own `--help`, generated live from the tool's own schema:
+Eleven verbs: `search`, `get`, `facets`, `fulltext`, `comp` (autocomplete), `inspect` (page image), `crosstab` (facet breakdown), `pageocr` (per-page OCR text + layout regions), `locate` (find which page(s) contain a phrase), `spell` (further period spellings of a German, French or Latin word), and `guide` (a topic of the research guidance). Each command's parameters are documented by its own `--help`, generated live from the tool's own schema:
 
 ```bash
 npm run cli -- --help          # verbs and global flags
@@ -251,8 +251,9 @@ src/
                       response shaping), ocr.js (hOCR → layout regions + asset
                       URLs), locate.js (normalize/match + locate shaping),
                       spelling.js (the spelling-variants pipeline),
-                      spelling_rules.js, spelling_list.js (lookup in the word
-                      lists), headwords.js (dictionary entries → forms);
+                      spelling_languages.js (what differs for German, French
+                      and Latin), spelling_rules.js, spelling_rules_fr.js,
+                      spelling_list.js (lookup in the word lists), headwords.js (dictionary entries → forms);
                       plumbing: http.js (the one fetch/timeout/retry loop every
                       client shares), tool.js (withTool handler wrapper),
                       resolve.js (id → scan_id resolution), cache.js
@@ -265,8 +266,9 @@ src/
                       checks), caller.js (the hosted caller's IP, sent as
                       X-Forwarded-For), egress.js (the hosts the server
                       may contact), async.js, prune.js, applied.js
-  data/               printed German spellings (from DTAK, CC BY-SA 4.0; see
-                      its NOTICE.md), made by scripts/build-spellings.mjs
+  data/               period spellings of German, French and Latin words
+                      (sources and licences: its NOTICE.md), made by
+                      scripts/build-spellings.mjs, -fr.mjs and -la.mjs
   tools/              search.js, get_record.js, facet_values.js,
                       facet_breakdown.js, get_fulltext.js, autocomplete.js,
                       inspect_image.js, get_page_ocr.js, locate_text.js,

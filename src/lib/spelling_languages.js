@@ -1,0 +1,62 @@
+// What sgbr_spelling_variants does differently per language of the word: how the language is
+// called in the facet, whether the outside dictionaries cover it, and where its forms come from.
+
+import { ruleForms } from './spelling_rules.js';
+import { frenchRuleForms } from './spelling_rules_fr.js';
+import { latinSpellings, listedSpellings } from './spelling_list.js';
+import { SPELLING_MAX_RULE_FORMS } from '../config.js';
+
+/**
+ * @typedef {object} Suggestion
+ * @property {string[]} forms  counted and searched together; the first one names the entry
+ * @property {string[]} origin
+ * @property {string[]} rules
+ * @property {'respell'|'change'|null} group  of its rules; null when no rule made it
+ * @property {{sure: boolean, ambiguous: boolean}|null} listed  null when no word list has it
+ * @property {boolean} [pastCap]
+ */
+
+const ofRules = ({ forms, overflow }) => [
+  ...forms.map((f) => ({ ...f, pastCap: false })), ...overflow.map((f) => ({ ...f, pastCap: true })),
+].map(({ form, rules, group, pastCap }) => ({ forms: [form], origin: ['rule'], rules, group, listed: null, pastCap }));
+
+const ofList = ({ forms }, rules = []) => forms.map(({ form, origin, sure, ambiguous }) => (
+  { forms: [form], origin: [origin], rules, group: null, listed: { sure, ambiguous } }));
+
+function german(term) {
+  const list = listedSpellings(term);
+  return { suggestions: [...ofRules(ruleForms(term)), ...ofList(list)], traps: list.traps };
+}
+
+// The list has the old plurals under the modern plural only, so that is looked up too.
+function french(term) {
+  const ruled = frenchRuleForms(term);
+  const plurals = ruled.forms.filter((f) => f.rules.join() === 'plural');
+  const list = listedSpellings(term, 'fr');
+  return {
+    suggestions: [
+      ...ofRules(ruled), ...ofList(list), ...plurals.flatMap((p) => ofList(listedSpellings(p.form, 'fr'), ['plural'])),
+    ],
+    traps: list.traps,
+  };
+}
+
+// One entry per spelling, its endings with it: counted one by one they would be about twenty
+// requests for a word.
+function latin(term) {
+  const suggestions = latinSpellings(term).map(({ forms, kind, sure }, i) => ({
+    forms,
+    origin: [kind === 'rule' ? 'rule' : 'latin'],
+    rules: { own: ['endings'], rule: ['one_letter'] }[kind] ?? [],
+    group: kind === 'rule' ? 'change' : null,
+    listed: kind === 'rule' ? null : { sure, ambiguous: false },
+    pastCap: i >= SPELLING_MAX_RULE_FORMS,
+  }));
+  return { suggestions, traps: new Set() };
+}
+
+export const SPELLING_LANGUAGES = Object.freeze({
+  de: Object.freeze({ name: 'German', facet: /deutsch/i, dictionaries: true, suggest: german }),
+  fr: Object.freeze({ name: 'French', facet: /französisch/i, dictionaries: false, suggest: french }),
+  la: Object.freeze({ name: 'Latin', facet: /latein/i, dictionaries: false, suggest: latin }),
+});

@@ -1,6 +1,6 @@
-// The sgbr_spelling_variants pipeline: collects further spellings from rules, the word list and
-// dictionaries, counts what each adds beyond the forms already searched, measures its
-// German share and fetches passages for the forms that need a human look. Backend traffic is bounded per call (deadline,
+// The sgbr_spelling_variants pipeline: collects further spellings from rules, word lists and
+// dictionaries, counts what each adds beyond the forms already searched, measures the share of
+// it in the word's language and fetches passages for the forms that need a human look. Backend traffic is bounded per call (deadline,
 // concurrency) and across calls (shared limiter, count cache).
 
 import { SEARCH_QUERY, FACET_FILTERED_QUERY } from '../graphql/operations.js';
@@ -12,15 +12,15 @@ import { buildFacetResponse } from './facet.js';
 import { createAsyncCache } from './cache.js';
 import { createLimiter, mapPool, throwIfAborted } from './async.js';
 import { authFingerprint } from './auth.js';
-import { ruleForms } from './spelling_rules.js';
-import { listedSpellings } from './spelling_list.js';
+import { SPELLING_LANGUAGES } from './spelling_languages.js';
+import { LIST_NAMES } from './spelling_list.js';
 import { selectDictionaryForms } from './headwords.js';
 import {
-  SPELLING_COMMON_MIN_ADDED, SPELLING_GERMAN_SHARE_MIN, SPELLING_MAX_RARE_FORMS, SPELLING_COMMON_SAMPLES,
+  SPELLING_COMMON_MIN_ADDED, SPELLING_LANGUAGE_SHARE_MIN, SPELLING_MAX_RARE_FORMS, SPELLING_COMMON_SAMPLES,
   SPELLING_RARE_SAMPLES, SPELLING_SAMPLE_MAX_CHARS, SPELLING_SAMPLE_MAX_RANK, SPELLING_RARE_PAGE_SIZE,
   SPELLING_LANGUAGE_FACET_SIZE, SPELLING_DEADLINE_MS, SPELLING_REQUEST_TIMEOUT_MS, SPELLING_MAX_RETRIES,
   SPELLING_CALL_CONCURRENCY, SPELLING_SHARED_CONCURRENCY, SPELLING_COUNT_CACHE_MAX, SPELLING_COUNT_CACHE_TTL_MS,
-  SPELLING_GERMAN_RE, SPELLING_MAX_OUTSIDE_FORMS, SPELLING_MAX_DICTIONARY_WORDS,
+  SPELLING_MAX_OUTSIDE_FORMS, SPELLING_MAX_DICTIONARY_WORDS,
 } from '../config.js';
 
 const counts = createAsyncCache({ max: SPELLING_COUNT_CACHE_MAX, ttlMs: SPELLING_COUNT_CACHE_TTL_MS });
@@ -34,12 +34,15 @@ const isBareWord = (w) => /^\p{L}+$/u.test(w);
 // hyphen as a space.
 const clause = (w) => (isBareWord(w.replace(/\*$/, '')) ? w : `"${w.replaceAll('-', ' ')}"`);
 const capChars = (s, max) => (s.length > max ? `${s.slice(0, max)}…` : s);
+const shipped = new Set(['rule', ...LIST_NAMES]);
 const cmpForm = (a, b) => a.form.localeCompare(b.form, 'de');
 
 export async function runSpellingVariants(args, { signal, report = noop } = {}) {
   const started = Date.now();
   const stats = { backend_calls: 0, source_calls: 0, ms: 0 };
   const term = args.term.normalize('NFC').trim();
+  const wordLanguage = args.word_language ?? 'de';
+  const lang = SPELLING_LANGUAGES[wordLanguage];
   const clean = (forms) => {
     const byKey = new Map();
     for (const raw of forms ?? []) {
@@ -123,15 +126,28 @@ export async function runSpellingVariants(args, { signal, report = noop } = {}) 
     { signal: callSignal },
   );
 
-  // German records among `query`'s, as a share of `denominator`. The language
-  // filter never narrows it. Records carry several languages, so the sum can pass
-  // the denominator: hence the cap.
-  const germanShare = async (query, denominator) => {
+  // Records of `query` in the word's language, and all of them. The language filter never
+  // narrows either.
+  const inLanguage = async (query, known) => {
     const buckets = await languageBuckets(query);
-    const total = language ? await countQuery(query, unfilteredNarrowing) : denominator;
-    if (!total) return null;
-    const german = buckets.filter((b) => SPELLING_GERMAN_RE.test(String(b.value))).reduce((n, b) => n + b.count, 0);
-    return Math.round(Math.min(1, german / total) * 100) / 100;
+    const total = language ? await countQuery(query, unfilteredNarrowing) : known;
+    return { total, own: buckets.filter((b) => lang.facet.test(String(b.value))).reduce((n, b) => n + b.count, 0) };
+  };
+  // Records carry several languages, so the sum can pass the total: hence the cap.
+  const shareOf = ({ own, total }) => (total > 0 ? Math.round(Math.max(0, Math.min(1, own / total)) * 100) / 100 : null);
+
+  // Several forms counted as one are measured as the difference to the base: nobody has
+  // checked how the backend reads an exclusion after an OR.
+  const withBase = (e) => [baseQuery, ...e.forms.map(clause)].join('|');
+  const addedBy = async (e) => {
+    if (e.forms.length === 1) return countQuery(exclusionQuery(e.form));
+    const [all, before] = await Promise.all([countQuery(withBase(e)), countQuery(baseQuery)]);
+    return Math.max(0, all - before);
+  };
+  const shareAddedBy = async (e) => {
+    if (e.forms.length === 1) return shareOf(await inLanguage(exclusionQuery(e.form), e.added));
+    const [all, before] = await Promise.all([withBase(e), baseQuery].map(async (q) => inLanguage(q, await countQuery(q))));
+    return shareOf({ own: all.own - before.own, total: all.total - before.total });
   };
 
   async function search(query, page, pageSize, { fullTextOnly = false } = {}) {
@@ -189,13 +205,13 @@ export async function runSpellingVariants(args, { signal, report = noop } = {}) 
 
   try {
     // 1a. Dictionaries. Only the term leaves for them, never the caller's other forms.
-    const lookups = isBareWord(term)
+    const lookups = lang.dictionaries && isBareWord(term)
       ? await Promise.all(DICTIONARY_NAMES.map(lookUp))
       : DICTIONARY_NAMES.map((name) => ({ name, status: 'skipped', entries: [] }));
     throwIfAborted(signal);
     const found = selectDictionaryForms(term, Object.fromEntries(lookups.map((l) => [l.name, l.entries])));
 
-    // 1b. Candidates: the model's, then the rules', the word list's and the dictionaries'.
+    // 1b. Candidates: the model's, then the rules', the word lists' and the dictionaries'.
     const byLower = new Map();
     const inBase = (form) => base.has(form.toLowerCase());
     // Every record of such a form was found by a used stem, so it can add nothing.
@@ -203,26 +219,26 @@ export async function runSpellingVariants(args, { signal, report = noop } = {}) 
     const entryFor = (form) => {
       const lower = form.toLowerCase();
       if (!byLower.has(lower)) {
-        byLower.set(lower, { form, origin: [], rules: [], links: [], group: null, listed: null, added: null, share: null, flags: [], samples: null });
+        byLower.set(lower, { form, forms: [form], origin: [], rules: [], links: [], group: null, listed: null, added: null, share: null, flags: [], samples: null });
       }
       return byLower.get(lower);
     };
     for (const form of candidates) entryFor(form).origin = ['model'];
-    // A form that adds nothing is reported unless only the rules or the word list gave it.
-    const reportedAtZero = (e) => e.origin.some((o) => o !== 'rule' && o !== 'dtak');
-    const { forms: ruled, overflow } = ruleForms(term);
-    for (const rf of [...ruled, ...overflow]) {
-      if (inBase(rf.form)) continue;
-      const e = entryFor(rf.form);
-      e.origin.push('rule');
-      Object.assign(e, { rules: rf.rules, group: rf.group });
-    }
-    const list = listedSpellings(term);
-    for (const listed of list.forms) {
-      if (inBase(listed.form)) continue;
-      const e = entryFor(listed.form);
-      e.origin.push('dtak');
-      e.listed = listed;
+    // A form that adds nothing is reported unless only the rules or the word lists gave it.
+    const reportedAtZero = (e) => e.origin.some((o) => !shipped.has(o));
+    const { suggestions, traps } = lang.suggest(term);
+    const pastCap = new Set();
+    for (const s of suggestions) {
+      // Of several forms counted as one, those a used stem covers go too; a single one is reported below.
+      const forms = s.forms.filter((f) => !inBase(f) && (s.forms.length === 1 || !isCovered(f)));
+      if (!forms.length) continue;
+      const e = entryFor(forms.find((f) => byLower.has(f.toLowerCase())) ?? forms[0]);
+      e.forms = [...new Set([e.form, ...e.forms, ...forms])];
+      for (const o of s.origin) if (!e.origin.includes(o)) e.origin.push(o);
+      if (s.rules.length && !e.rules.length) e.rules = s.rules;
+      e.group ??= s.group;
+      if (s.listed && !e.listed?.sure) e.listed = s.listed;
+      if (s.pastCap) pastCap.add(e);
     }
     for (const { form, sources, url } of found.forms) {
       if (inBase(form)) continue;
@@ -237,8 +253,7 @@ export async function runSpellingVariants(args, { signal, report = noop } = {}) 
       name, status, forms: all.filter((e) => e.origin.includes(name)).length,
     }));
     const outsideOnly = all.filter((e) => e.origin.every((o) => DICTIONARY_NAMES.includes(o)));
-    const pastCap = new Set(overflow.map((rf) => rf.form.toLowerCase()));
-    const uncountedRules = all.filter((e) => e.origin.every((o) => o === 'rule') && pastCap.has(e.form.toLowerCase()));
+    const uncountedRules = all.filter((e) => pastCap.has(e) && e.origin.every((o) => o === 'rule' || o === 'latin'));
     const uncounted = new Set([...uncountedRules, ...outsideOnly.slice(SPELLING_MAX_OUTSIDE_FORMS)]);
     const entries = all.filter((e) => !uncounted.has(e));
     entries.forEach((e, i) => { e.idx = i; });
@@ -249,7 +264,7 @@ export async function runSpellingVariants(args, { signal, report = noop } = {}) 
     const [baseline, total] = await Promise.all([
       guarded(() => countQuery(baseQuery)),
       entries.length
-        ? guarded(() => countQuery([baseQuery, ...entries.map((e) => clause(e.form))].join('|')))
+        ? guarded(() => countQuery([baseQuery, ...entries.flatMap((e) => e.forms).map(clause)].join('|')))
         : { value: undefined },
     ]).then((rs) => rs.map((r) => r.value ?? null));
     throwIfAborted(signal);
@@ -260,7 +275,7 @@ export async function runSpellingVariants(args, { signal, report = noop } = {}) 
     const result = (rest) => {
       const structured = {
         term,
-        applied: { used_forms: used, year_from: yearFrom, year_to: yearTo, scope, language },
+        applied: { word_language: wordLanguage, used_forms: used, year_from: yearFrom, year_to: yearTo, scope, language },
         baseline: { query: baseQuery, records: baseline, language_share: null },
         all_new: { forms: entries.length, records_added: allAdded },
         ...rest,
@@ -286,7 +301,7 @@ export async function runSpellingVariants(args, { signal, report = noop } = {}) 
 
     // 2. Count
     await mapPool(entries, SPELLING_CALL_CONCURRENCY, async (e) => {
-      const r = await guarded(() => countQuery(exclusionQuery(e.form)));
+      const r = await guarded(() => addedBy(e));
       e.added = r.ok ? r.value : null;
     });
     throwIfAborted(signal);
@@ -294,7 +309,7 @@ export async function runSpellingVariants(args, { signal, report = noop } = {}) 
 
     // 3. Sort and limit
     const noRecords = entries.filter((e) => e.added === 0 && reportedAtZero(e)).map((e) => e.form);
-    const known = (e) => e.origin.includes('rule') || e.origin.includes('dtak');
+    const known = (e) => e.origin.some((o) => shipped.has(o));
     const common = entries.filter((e) => e.added >= SPELLING_COMMON_MIN_ADDED).sort((a, b) =>
       (known(b) - known(a)) || (b.added - a.added) || cmpForm(a, b));
     const rare = entries.filter((e) => e.added > 0 && e.added < SPELLING_COMMON_MIN_ADDED)
@@ -310,9 +325,9 @@ export async function runSpellingVariants(args, { signal, report = noop } = {}) 
     // 4. Language
     let baselineShare = null;
     const langUnits = [
-      async () => { baselineShare = (await guarded(() => germanShare(baseQuery, baseline))).value ?? null; },
+      async () => { baselineShare = (await guarded(async () => shareOf(await inLanguage(baseQuery, baseline)))).value ?? null; },
       ...keptCommon.map((e) => async () => {
-        const r = await guarded(() => germanShare(exclusionQuery(e.form), e.added));
+        const r = await guarded(() => shareAddedBy(e));
         e.share = r.ok ? r.value : null;
       }),
     ];
@@ -328,9 +343,9 @@ export async function runSpellingVariants(args, { signal, report = noop } = {}) 
       const isRule = e.origin.includes('rule');
       const sure = e.listed?.sure;
       if (!isRule && !sure) e.flags.push('not_rule_derived');
-      const otherWord = list.traps.has(e.form.toLowerCase()) || e.listed?.ambiguous;
+      const otherWord = traps.has(e.form.toLowerCase()) || e.listed?.ambiguous;
       if (isRule && !sure && (e.group === 'change' || otherWord)) e.flags.push('rule_can_change_word');
-      if (e.share < SPELLING_GERMAN_SHARE_MIN) e.flags.push('foreign_language');
+      if (e.share < SPELLING_LANGUAGE_SHARE_MIN) e.flags.push('foreign_language');
     }
     for (const e of keptRare) e.flags.push('rare');
     for (const e of failedForms) e.flags.push('count_failed');
@@ -348,7 +363,7 @@ export async function runSpellingVariants(args, { signal, report = noop } = {}) 
 
     // 7. Combine
     const keep = measured.filter((e) => !e.flags.length);
-    const suggestedQuery = [baseQuery, ...keep.map((e) => clause(e.form))].join('|');
+    const suggestedQuery = [baseQuery, ...keep.flatMap((e) => e.forms).map(clause)].join('|');
     let combined = baseline;
     if (keep.length) combined = (await guarded(() => countQuery(suggestedQuery))).value ?? null;
     throwIfAborted(signal);
@@ -356,6 +371,7 @@ export async function runSpellingVariants(args, { signal, report = noop } = {}) 
 
     const outForm = (e) => ({
       form: e.form,
+      inflections: e.forms.slice(1),
       origin: e.origin,
       rules: e.rules,
       links: e.links,
@@ -381,17 +397,19 @@ export async function runSpellingVariants(args, { signal, report = noop } = {}) 
 }
 
 const fmt = (n) => (n == null ? 'not measured' : n.toLocaleString('en-US'));
-const pct = (share) => (share == null ? null : `${Math.round(share * 100)}% German`);
 
 function originLabel(f) {
   return f.origin.map((o) => {
-    if (o === 'dtak') return 'word list dtak';
-    return o === 'rule' && f.rules.length ? `rule: ${f.rules.join('+')}` : o;
+    if (o === 'rule' && f.rules.length) return `rule: ${f.rules.join('+')}`;
+    if (!shipped.has(o)) return o;
+    return `word list ${o}${f.rules.length && !f.origin.includes('rule') ? ` (${f.rules.join('+')})` : ''}`;
   }).join(', ');
 }
 
-function newFormsLine({ forms, records_added: added }) {
-  if (!forms) return 'New forms tried: none; the rules, the word list and the dictionaries gave no form beyond the base search.';
+function newFormsLine({ forms, records_added: added }, { dictionaries }) {
+  if (!forms) {
+    return `New forms tried: none; ${dictionaries ? 'the rules, the word list and the dictionaries' : 'the rules and the word lists'} gave no form beyond the base search.`;
+  }
   if (added === 0) return `New forms tried: ${forms}. None adds a record beyond the base search.`;
   if (added === null) return `New forms tried: ${forms}; what they add together was not measured.`;
   return `New forms tried: ${forms}, adding ${fmt(added)} records together.`;
@@ -401,12 +419,14 @@ function newFormsLine({ forms, records_added: added }) {
 // only this channel, so every id and every null reads out in words.
 export function buildSpellingText(s) {
   const { applied, baseline, combined } = s;
+  const wordLang = SPELLING_LANGUAGES[applied.word_language];
+  const pct = (share) => (share == null ? null : `${Math.round(share * 100)}% ${wordLang.name}`);
   const lang = applied.language ? `, language ${applied.language.join('|')}` : '';
   const lines = [
-    `Spelling variants of "${s.term}" beyond the base search (${baseline.query}; ${applied.year_from}–${applied.year_to}, `
+    `Spelling variants of "${s.term}"${wordLang === SPELLING_LANGUAGES.de ? '' : ` (${wordLang.name})`} beyond the base search (${baseline.query}; ${applied.year_from}–${applied.year_to}, `
     + `scope ${applied.scope}${lang}): ${fmt(baseline.records)} records`
     + `${pct(baseline.language_share) ? `, ${pct(baseline.language_share)}` : ''}.`,
-    newFormsLine(s.all_new),
+    newFormsLine(s.all_new, wordLang),
   ];
   const keep = s.forms.filter((f) => f.outcome === 'keep');
   const check = s.forms.filter((f) => f.outcome === 'check');
@@ -420,7 +440,7 @@ export function buildSpellingText(s) {
   for (const f of s.forms) {
     const added = f.records_added == null ? 'count not measured' : `+${fmt(f.records_added)} added`;
     const share = pct(f.language_share);
-    const head = `${f.outcome === 'keep' ? 'keep ' : 'check'}  ${f.form}   ${added}${share ? `, ${share}` : ''}   [${originLabel(f)}]`;
+    const head = `${f.outcome === 'keep' ? 'keep ' : 'check'}  ${f.form}${f.inflections.length ? ` (with ${f.inflections.join(', ')})` : ''}   ${added}${share ? `, ${share}` : ''}   [${originLabel(f)}]`;
     lines.push([head, f.flags.length && `flags: ${f.flags.join(', ')}`, ...f.links].filter(Boolean).join('   '));
     if (f.outcome === 'check') {
       if (f.samples == null) lines.push('       passages: not fetched');
@@ -443,7 +463,9 @@ export function buildSpellingText(s) {
     lines.push(`Outside dictionary services asked: ${asked.join(', ')}. Only the word "${s.term}" was sent to them.`);
   }
   if (sourcesWith('failed').length) lines.push(`Dictionary not reached: ${sourcesWith('failed').join(', ')}.`);
-  if (sourcesWith('skipped').length) lines.push('Dictionaries not consulted: they take a single word only.');
+  if (sourcesWith('skipped').length) {
+    lines.push(`Dictionaries not consulted: they ${wordLang.dictionaries ? 'take a single word only' : 'cover German only'}.`);
+  }
   if (s.incomplete) {
     lines.push('Incomplete: some counts or passages failed or ran out of time; forms marked count_failed were not measured.');
   }

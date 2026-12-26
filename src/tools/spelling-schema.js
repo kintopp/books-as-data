@@ -4,6 +4,8 @@
 import { z } from 'zod';
 import { yearSchema } from './filter-schema.js';
 import { DICTIONARY_NAMES } from '../dictionaries/client.js';
+import { LIST_NAMES } from '../lib/spelling_list.js';
+import { SPELLING_LANGUAGES } from '../lib/spelling_languages.js';
 import {
   SPELLING_TERM_MIN_LEN, SPELLING_TERM_MAX_LEN, SPELLING_MAX_CANDIDATES, SPELLING_MAX_USED_FORMS,
   SPELLING_DEFAULT_YEAR_FROM, SPELLING_DEFAULT_YEAR_TO, SPELLING_MAX_LANGUAGES, SPELLING_SCOPES, SPELLING_MAX_MAX_FORMS,
@@ -20,8 +22,13 @@ const word = wordOf(/^\p{L}+(?:[ '-]\p{L}+)*$/u,
 const usedWord = wordOf(/^(?:\p{L}+(?:[ '-]\p{L}+)*|\p{L}{2,}\*)$/u,
   'letters only; a space, hyphen or apostrophe only between two letters, or one trailing * on a single word');
 
+const wordLanguage = z.enum(Object.keys(SPELLING_LANGUAGES));
+
 export const spellingInputSchema = z.object({
-  term: word.describe(`The modern German word, e.g. "Heirat" (${SPELLING_TERM_MIN_LEN}-${SPELLING_TERM_MAX_LEN} letters).`),
+  term: word.describe(
+    `The modern word in its dictionary form, e.g. "Heirat", "enfant", "lacrima" (${SPELLING_TERM_MIN_LEN}-${SPELLING_TERM_MAX_LEN} letters).`,
+  ),
+  word_language: wordLanguage.default('de').describe('Language of `term`: German, French or Latin. It narrows no search.'),
   used_forms: z.array(usedWord).max(SPELLING_MAX_USED_FORMS).default([]).describe(
     'Only the other spellings and words that a search you have already run, in this `scope`, OR-ed: one per item, '
     + 'as written there, a trailing * included. Gains are measured beyond them, so a form you did not search '
@@ -34,7 +41,7 @@ export const spellingInputSchema = z.object({
   year_from: yearSchema.default(SPELLING_DEFAULT_YEAR_FROM).describe('First publication year counted.'),
   year_to: yearSchema.default(SPELLING_DEFAULT_YEAR_TO).describe('Last publication year counted.'),
   language: z.array(z.string().min(1).max(100)).max(SPELLING_MAX_LANGUAGES).optional().describe(
-    'Exact `language` facet values, OR-ed. Pass "Schweizerdeutsch" with "Deutsch": '
+    'Records to count: exact `language` facet values, OR-ed. For German, pass "Schweizerdeutsch" with "Deutsch": '
     + '"Deutsch" alone drops Swiss German records.',
   ),
   scope: z.enum(SPELLING_SCOPES).default('all').describe('Fields counted, as in sgbr_search.'),
@@ -43,7 +50,7 @@ export const spellingInputSchema = z.object({
   ),
 }).strict();
 
-const origin = z.array(z.enum(['model', 'rule', 'dtak', ...DICTIONARY_NAMES]));
+const origin = z.array(z.enum(['model', 'rule', ...LIST_NAMES, ...DICTIONARY_NAMES]));
 
 const sample = z.object({
   id: z.string(), year: z.string().nullable(), rank: z.number().int(),
@@ -52,6 +59,7 @@ const sample = z.object({
 
 const form = z.object({
   form: z.string(),
+  inflections: z.array(z.string()),
   origin,
   rules: z.array(z.string()),
   links: z.array(z.string()),
@@ -67,6 +75,7 @@ const form = z.object({
 export const spellingOutputSchema = z.object({
   term: z.string(),
   applied: z.object({
+    word_language: wordLanguage,
     used_forms: z.array(z.string()),
     year_from: z.number().int(), year_to: z.number().int(),
     scope: z.enum(SPELLING_SCOPES), language: z.array(z.string()).nullable(),

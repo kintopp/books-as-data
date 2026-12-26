@@ -7,7 +7,8 @@ import { readFileSync } from 'node:fs';
 const USAGE = `Usage: node scripts/spelling-checks.mjs <inputs.json> [--parallel N]
 
 <inputs.json> holds an array of tool inputs, e.g.
-  [{ "term": "Heirat", "used_forms": ["Heirath"], "candidates": ["Ehe", "Hüroot"] }]
+  [{ "term": "Heirat", "used_forms": ["Heirath"], "candidates": ["Ehe", "Hüroot"] },
+   { "term": "enfant", "word_language": "fr" }]
 
 Writes one JSON line per entry to stdout:
   { input, structured, text, stats: { backend_calls, source_calls, ms }, bytes: { json, text } }
@@ -18,7 +19,7 @@ Progress and errors go to stderr. Exit 0 when every entry succeeded, 1 otherwise
 --help        this text
 
 WARNING: this sends real traffic to the configured backend (about 30 requests per
-entry, up to about 100, plus 3 to the dictionaries). It is for manual runs only;
+entry, up to about 100, plus 3 to the dictionaries for a German word). It is for manual runs only;
 never run it from CI or a test.
 `;
 
