@@ -254,15 +254,23 @@ export function detectVocabularyWarnings(args, total, check) {
   ];
 }
 
-// The word OR-ed with its commonest printed spellings, or null when the list has none. Where full text is
-// searched, one form with the long s comes with them, the word's own if it has one: more add next to nothing.
+// The first of `words` that has a form with the long s, in that form: the others would add next to nothing.
+// Only full text keeps the letter apart from s.
+const longSForm = (words, scope) => (scope === 'all' || scope === 'fulltext'
+  ? words.map(germanLongS).filter((f, i) => f !== words[i]).slice(0, 1) : []);
+
+// For a word that the list does not know. It may be of any language, and ſ is right in all of them.
+function longSAdvice(word, scope) {
+  const [form] = longSForm([word], scope);
+  return form ? ` Some full text keeps the printed long s (ſ), which a search with s misses, so OR that form in too: ${word}|${form}.` : '';
+}
+
+// The word OR-ed with its commonest printed spellings, or null when the list has none.
 function printedQuery(word, scope) {
   const forms = listedSpellings(word).forms.filter((f) => !f.rare || word.length > SPELLING_HINT_SHORT_LEN)
     .slice(0, SPELLING_HINT_MAX_FORMS).map((f) => f.form);
-  if (!forms.length) return null;
   const all = [word, ...forms];
-  const longS = scope === 'all' || scope === 'fulltext' ? all.map(germanLongS).filter((f, i) => f !== all[i]).slice(0, 1) : [];
-  return [...all, ...longS].join('|');
+  return forms.length ? [...all, ...longSForm(all, scope)].join('|') : null;
 }
 
 const SPELLING_SCOPES = new Set(['all', 'fulltext', 'title', 'subject']);
@@ -274,7 +282,7 @@ const SPELLING_SCOPES = new Set(['all', 'fulltext', 'title', 'subject']);
  * the word itself: the model judges that. A query that already
  * ORs several words gets nothing, since a hint on every such search would be ignored.
  * Nor does a zero that an unknown filter value (`check`) already explains.
- * When the word list knows the word, the text carries a ready query. Forms that only the
+ * When the word list knows the word, the text carries a ready query, else at most the form with the long s. Forms that only the
  * rules make stay out of it: nobody has seen those in print.
  */
 export function detectSpellingWarnings(args, total, check) {
@@ -297,7 +305,7 @@ export function detectSpellingWarnings(args, total, check) {
     }
     return [
       'Period spellings may find more records: pre-1900 German spells many words differently. ' +
-      'Search again with the period spellings you know OR-ed in; for a thorough search, ' +
+      `Search again with the period spellings you know OR-ed in.${longSAdvice(word, args.scope)} For a thorough search, ` +
       'sgbr_spelling_variants then finds further ones. Skip both if the user has asked for the modern word alone.',
     ];
   }
@@ -313,7 +321,7 @@ export function detectSpellingWarnings(args, total, check) {
   return [
     'No records for this single word, which is not proof of absence: the index does no spelling normalisation, ' +
     'and pre-1900 German often spells a word differently (Thal for Tal, Arzney for Arznei, Gefängniß for Gefängnis). ' +
-    'OR the period spellings (sgbr_guide topic historic_spelling) before concluding the collection lacks it. ' +
+    `OR the period spellings (sgbr_guide topic historic_spelling) before concluding the collection lacks it.${longSAdvice(word, args.scope)} ` +
     'If that finds little, sgbr_spelling_variants looks for further spellings.',
   ];
 }

@@ -392,7 +392,7 @@ test('each query tool output schema accepts a warnings array', () => {
 // --- detectSpellingWarnings ----------------------------------------------------
 
 const SPELLING_WARNING = 'No records for this single word, which is not proof of absence: the index does no spelling normalisation, and pre-1900 German often spells a word differently (Thal for Tal, Arzney for Arznei, Gefängniß for Gefängnis). OR the period spellings (sgbr_guide topic historic_spelling) before concluding the collection lacks it. If that finds little, sgbr_spelling_variants looks for further spellings.';
-const SPELLING_HINT = 'Period spellings may find more records: pre-1900 German spells many words differently. Search again with the period spellings you know OR-ed in; for a thorough search, sgbr_spelling_variants then finds further ones. Skip both if the user has asked for the modern word alone.';
+const SPELLING_HINT = 'Period spellings may find more records: pre-1900 German spells many words differently. Search again with the period spellings you know OR-ed in. For a thorough search, sgbr_spelling_variants then finds further ones. Skip both if the user has asked for the modern word alone.';
 
 // Lawine and Hebamme are not in the word list, Heirat and Zeugnis are.
 test('a zero for one bare word warns in every spelling-relevant scope', () => {
@@ -462,6 +462,16 @@ test('the ready query has one form with the long s, where full text is searched'
   for (const scope of ['all', 'fulltext']) assert.deepEqual(longS('Wissenschaft', scope), ['Wiſſenſchaft'], scope);
   for (const scope of ['title', 'subject']) assert.deepEqual(longS('Wissenschaft', scope), [], scope);
   assert.deepEqual(longS('Heirat', 'all'), []);
+});
+
+test('a word the list does not know still gets its form with the long s, where full text is searched', () => {
+  const advice = ' Some full text keeps the printed long s (ſ), which a search with s misses, so OR that form in too: Gesundheit|Geſundheit.';
+  for (const total of [3, 0]) {
+    for (const scope of ['all', 'fulltext']) assert.ok(detectSpellingWarnings({ query: 'Gesundheit', scope }, total)[0].includes(advice), `${scope} ${total}`);
+    for (const scope of ['title', 'subject']) assert.doesNotMatch(detectSpellingWarnings({ query: 'Gesundheit', scope }, total)[0], /ſ/, scope);
+  }
+  // An s that begins a capitalised word or ends any was never printed long.
+  assert.deepEqual(detectSpellingWarnings({ query: 'Sommerhaus', scope: 'all' }, 3), [SPELLING_HINT]);
 });
 
 test('a short word gets no spelling that only a few texts print', () => {
