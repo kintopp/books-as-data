@@ -151,6 +151,21 @@ test('a scholarly word that the Latin dictionaries lack has its endings and old 
   assert.deepEqual(latinHeadwords('oesophagum'), ['oesophagus']);
 });
 
+test('words of theology and law known from single prints are offered, but never as sure', () => {
+  for (const [term, forms] of [
+    ['usucapio', ['usucapionem', 'usucapionum']], ['heterodoxus', ['heterodoxi']], ['christianismus', ['christianismi']],
+    ['eucharistia', ['eucharistiam']], ['transsubstantiatio', ['transsubstantiationem', 'transubstantiatio']],
+    ['ususfructus', ['ususfructum', 'usufructus']], ['testator', ['testatorem', 'testatoribus']],
+    ['iusiurandum', ['jurejurando', 'jurisjurandi', 'iurisiurandi']], ['iurisconsultus', ['jureconsulti', 'iureconsultos']],
+  ]) {
+    const groups = latinSpellings(term);
+    const unsure = groups.filter((g) => !g.sure).flatMap((g) => g.forms);
+    assert.deepEqual(forms.filter((f) => !unsure.includes(f)), [], term);
+  }
+  assert.deepEqual(['usucapionem', 'christianismi', 'eucharistiam', 'testatorem', 'jurejurando'].map((w) => latinHeadwords(w)),
+    [['usucapio'], ['christianismus'], ['eucharistia'], ['testator'], ['iusiurandum']]);
+});
+
 test('a Latin ending leads back to its dictionary form, and never by an ending that is in doubt', () => {
   assert.deepEqual(latinHeadwords('judicis'), ['iudex']);
   assert.deepEqual(latinHeadwords('Lacrimis'), ['Lacrima']);
@@ -159,6 +174,7 @@ test('a Latin ending leads back to its dictionary form, and never by an ending t
   assert.deepEqual(['filiam', 'dominam', 'synodum', 'foliis', 'primis', 'salvatoris'].map((w) => latinHeadwords(w)[0]),
     ['filia', 'domina', 'synodus', 'folium', 'primus', 'saluator']);
   assert.ok(['filiam', 'dominam'].every((w) => latinHeadwords(w).length === 1));
+  assert.deepEqual(latinHeadwords('frontis'), ['frons'], 'in doubt between two words, but of one dictionary form');
 });
 
 test('an ending of several Latin words names all of them, also one that the list doubts', () => {

@@ -54,11 +54,11 @@ Adapted from:
 - **Whitaker's Words**, copyright William A. Whitaker (1936–2010), https://github.com/mk270/whitakers-words, free for any use: further words, spellings and endings.
 - **Noscemus Digital Sourcebook**, by Stefan Zathammer, https://doi.org/10.5281/zenodo.15040256, CC BY 4.0: which forms occur in print, in Latin scientific texts of 1500–1899, and in which letters.
 
-About 120 scholarly words that LiLa and Whitaker lack (*pharmacopoea*, *oesophagus*) were added by hand from the Noscemus texts (`scripts/latin-words.tsv` in the source repository).
+About 120 scholarly words that LiLa and Whitaker lack (*pharmacopoea*, *oesophagus*) were added by hand from the Noscemus texts (`scripts/latin-words.tsv` in the source repository). About 20 words of theology and law (*usucapio*, *christianismus*) were added from single Latin prints of 1756–1887, named in `scripts/latin-words-law-church.tsv`; these, with all their regular endings, are marked `=?` or `l?`.
 
 The file is licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 
-**Changes made.** Nouns and adjectives were declined, further spellings made by changing one letter, and every form kept only if at least three authors print it. A form kept with u or i was given its later spelling with v or j as well (*salvatoris* beside *saluatoris*), whether or not the texts have it. No text was taken over, only words.
+**Changes made.** Nouns and adjectives were declined, further spellings made by changing one letter, and every form kept only if at least three authors print it, but for the words of theology and law above. A form kept with u or i was given its later spelling with v or j as well (*salvatoris* beside *saluatoris*), whether or not the texts have it. No text was taken over, only words.
 
 **Format.** The dictionary form (with i for j and u for v), then one field per spelling: `mark:stem:endings`. The mark is `=` for the word's own spelling, `=?` for its forms that may be another word's (also one of the same dictionary form: *contracta* under the noun *contractus*) or whose stem was only inferred, `l` for one the sources list, `l?` for one that may be another
 word or whose stem was only inferred, and `r` for one made by changing a letter. A last field `>::words` names the dictionary forms that the first word can be an ending of; a line may hold that field only (*rei*: *res*, *reus*).

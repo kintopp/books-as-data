@@ -8,6 +8,7 @@
 // <noscemus>         folder with the unpacked texts of https://zenodo.org/records/15040256
 //                    (unpack with `python3 -m zipfile -e`: unzip fails on some file names)
 // latin-words.tsv   beside this script: scholarly words that both sources lack, with endings, by hand
+// latin-words-law-church.tsv  words of theology and law with the prints that have them: offered for checking
 // --until YEAR       read only texts printed up to that year: for scoring on later ones
 //
 // LiLa and Whitaker say which spellings belong to a word and how it is declined, and one-letter
@@ -189,6 +190,11 @@ function readLila(file) {
 const readWords = (file) => readFileSync(file, 'utf8').trim().split('\n').filter((l) => !l.startsWith('#')).map((line) => {
   const [cls, endings, ...stems] = line.split('\t');
   return { cls, spellings: stems.map((stem) => endings.split(' ').map((e) => stem + e)) };
+});
+
+const readSourced = (file) => readFileSync(file, 'utf8').trim().split('\n').filter((l) => !l.startsWith('#')).map((line) => {
+  const [head, mark, forms] = line.split('\t');
+  return { head, mark, forms: forms.split(' ').flatMap((f) => [f, f.replaceAll('j', 'i')]) };
 });
 
 // ---- Whitaker's Words ---------------------------------------------------------------
@@ -558,19 +564,33 @@ async function main() {
   };
   const table = new Map([...lines].map(([head, groups]) => [head, merge(groups)]));
 
+  // These no text need have. A form that the texts did give stays where it is.
+  const sourced = new Map();
+  for (const { head, mark, forms } of readSourced(fileURLToPath(new URL('latin-words-law-church.tsv', import.meta.url)))) {
+    const has = new Set((table.get(head) ?? []).flatMap((f) => { const [, stem, endings] = f.split(':'); return endings.split(',').map((e) => stem + e); }));
+    const fresh = [...new Set(forms)].filter((f) => !has.has(f));
+    if (fresh.length) table.set(head, [...table.get(head) ?? [], written({ mark: `${mark}?`, strings: fresh })]);
+    if (mark === '=') for (const f of fresh) sourced.set(latinKey(f), (sourced.get(latinKey(f)) ?? new Set()).add(head));
+  }
+
   // An ending of several words names them all: whoever asks for rei may mean res or reus.
-  const [sureOf, plainOf] = [new Map(), new Map()];
+  const [sureOf, plainOf, doubted] = [new Map(), new Map(), new Set()];
   const gradeOf = (head, form) => Math.max(...['N', 'A'].map((cls) => words.get(`${cls} ${head}`)?.own.get(form) ?? GUESSED));
   for (const [head, fields] of table) {
     for (const [mark, stem, endings] of fields.map((f) => f.split(':')).filter(([m]) => m.startsWith('='))) {
       for (const form of new Set(endings.split(',').map((e) => latinKey(stem + e)))) {
         // Igne can be called the vocative of ignus, but nobody means that.
         if (mark === '=?' && (gradeOf(head, form) !== PLAIN || cedes(head, form) || form === head.replace(/us$/, 'e'))) continue;
-        const of = mark === '=' || inDoubt.get(head)?.some((d) => d.rivalled && d.forms.has(form)) ? sureOf : plainOf;
+        const isOne = mark === '=' || inDoubt.get(head)?.some((d) => d.rivalled && d.forms.has(form));
+        if (mark !== '=' && isOne) doubted.add(form);
+        const of = isOne ? sureOf : plainOf;
         of.set(form, (of.get(form) ?? new Set()).add(head));
       }
     }
   }
+  // What the list finds without a name: an ending that is surely one word's.
+  const plainly = new Map([...sureOf].map(([form, heads]) => [form, heads.size === 1 && !doubted.has(form) ? [...heads][0] : null]));
+  for (const [form, heads] of sourced) if (!sureOf.has(form)) sureOf.set(form, heads);
   const takes = (head, form) => gradeOf(head, form) > GUESSED && !cedes(head, form);
   const lawOrChurch = new Set(whitaker.filter((e) => e.lawOrChurch).map((e) => e.head));
   const ownForms = (head) => ['N', 'A'].flatMap((cls) => [...words.get(`${cls} ${head}`)?.own.keys() ?? []]);
@@ -593,7 +613,7 @@ async function main() {
     const apart = heads.filter((h) => !heads.some((x) => (within(h, x) && sureHeads.has(x) && beside(x, h) >= MIN_RIVAL_SHARE && !twoWords(x, h))
       || (within(x, h) && beside(h, x) < MIN_RIVAL_SHARE)));
     const found = apart.filter((h) => h !== form).sort();
-    if (table.has(form) ? found.length : sureHeads.size !== 1 || found.length !== 1 || !sureHeads.has(found[0])) named.set(form, found);
+    if (table.has(form) ? found.length : found.length !== 1 || plainly.get(form) !== found[0]) named.set(form, found);
   }
   for (const [form, heads] of named) if (heads.length) table.set(form, [...table.get(form) ?? [], `>::${heads.join(',')}`]);
 

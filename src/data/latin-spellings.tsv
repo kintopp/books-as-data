@@ -2635,7 +2635,11 @@ antiperistasis	=:antiperistasis:	=?:antiperistasi:
 antipharmacon	l:antipharmac:um,a,is,i,o
 antipharmacum	=:antipharmac:um,a,is,i,o
 antiphlogisticus	=:antiphlogistic:a,is,am,um,orum
-antiphona	=:antiphon:a,is	>::antiphonum
+antiphona	=:antiphon:a,is	=?:antiphona:e,m,rum,s	>::antiphonum
+antiphonae	>::antiphona
+antiphonam	>::antiphona
+antiphonarum	>::antiphona
+antiphonas	>::antiphona
 antiphonis	>::antiphona,antiphonum
 antiphonum	=:antiphon:is,a
 antiphonus	=:antiphon:is,a
@@ -7496,6 +7500,14 @@ chotus	=:chotum:	r:cot:e,um,is,i,o,us
 chria	r:cri:a,am,um
 chriptus	r:cript:a,i,ae,um,o,am,is
 chrisma	=:chrisma:,te,tis
+christianisme	>::christianismus
+christianismi	>::christianismus
+christianismis	>::christianismus
+christianismo	>::christianismus
+christianismorum	>::christianismus
+christianismos	>::christianismus
+christianismum	>::christianismus
+christianismus	=?:christianism:us,i,o,um,e,os,orum,is
 christianissimus	=:christianissimus:	=?:christianissim:i,o	>::christianus
 christianus	=:christian:a,ae,am,i,orum,o,is,os,um,us,e,arum,as,issimus
 christicola	=:christicola:,s
@@ -14023,11 +14035,23 @@ euaporatio	=:e:vaporatione,uaporatio,vaporatio,vaporationem,uaporationem,uaporat
 euariatio	=:e:uariatio,variatio,uariatione,variatione,uariationem,variationem
 euasio	=:e:uasio,vasio,uasionem,vasionem,vasionis,uasionis
 eucaristia	r:eucharistia:,e
-eucharistia	=:eucharistia:,e
+eucharistia	=:eucharistia:,e	=?:eucharisti:am,arum,as,is
+eucharistiam	>::eucharistia
+eucharistiarum	>::eucharistia
+eucharistias	>::eucharistia
 eucharistica	>::eucharisticon,eucharisticus
+eucharisticae	>::eucharisticus
+eucharisticam	>::eucharisticus
+eucharisticarum	>::eucharisticus
+eucharisticas	>::eucharisticus
 eucharistici	>::eucharisticon,eucharisticus
+eucharisticis	>::eucharisticus
+eucharistico	>::eucharisticus
 eucharisticon	=:eucharistic:a,i	=?:eucharisticum:
-eucharisticus	=:eucharistic:um,a,i
+eucharisticorum	>::eucharisticus
+eucharisticos	>::eucharisticus
+eucharisticus	=:eucharistic:um,a,i	=?:eucharistic:us,ae,o,am,os,as,orum,arum,is
+eucharistiis	>::eucharistia
 euchymus	=:euchym:is,a
 eue	=:e:ue,ve
 euectio	=:e:uectio,vectio,uectionem,vectionem,vectione
@@ -14520,6 +14544,7 @@ exsuperantia	=:exsuperantia:,m	l:exuperantia:,m,e,s
 exsus	=:exs:i,e,us,um,o,is
 exta	=:exta:	r:extta:	>::extus
 extantia	=:extantia:,e,s,m	l:exstantia:
+extasin	>::extasis
 extasis	=:extas:i,is,es	l:ecstas:i,is,es,im	l:exstasi:,n,s	=?:extasim:	=?:extasin:
 extema	=:extem:is,a
 extemporalis	=:extemporal:i,is,es,em,ia
@@ -15955,12 +15980,24 @@ frixum	=:frixum:	=?:frix:a,is,i,o,orum	>::frixus
 frixus	=:frix:a,is,um,ae,us,o,os,as,orum,am,e,arum	=?:frixi:
 froedum	r:fred:um,o
 frondator	=:frondator:,es
+fronde	>::frons
+frondem	>::frons
+frondes	>::frons
 frondeus	=:frondea:,s	=?:frondeis:
+frondi	>::frons
+frondibus	>::frons
+frondis	>::frons
+frondium	>::frons
 frondosus	=:frondos:a,is,o,arum,ae,us,as,um,i,os,am
 frons	=:frons:	=?:front:e,is,em,i,ibus,es	=?:frond:e,ibus,es,em,ium,is,i	l?:fr:uti,ere,eres,ute,us,erum,utum,urum,utes	l?:fro:s,te,tis,tem
 frontal	=:frontal:is,i,ibus,ium,e,ia
 frontalis	=:frontalis:	=?:frontal:i,ibus,es,ium,e,em	>::frontal
+fronte	>::frons
+frontem	>::frons
 frontes	=:frontes:	=?:front:e,is,em,i,ibus	>::frons
+fronti	>::frons
+frontibus	>::frons
+frontis	>::frons
 frontispicium	=:frontispici:o,um,i,a,is
 fros	=:fros:	l?:fron:te,tis,tem,de,dibus,des,s,ti,dem,tibus,dium,dis,tes	l?:fr:uti,ere,eres,ute,us,erum,utum,urum,utes	=?:frot:e,is,em
 frua	=:frua:	=?:fruis:
@@ -17647,6 +17684,18 @@ heteroclitis	>::heteroclitum
 heteroclito	>::heteroclitum
 heteroclitum	=:heteroclit:is,a,o,um,i
 heteroclitus	=:heteroclit:is,a,o,um,i
+heterodoxa	>::heterodoxus
+heterodoxae	>::heterodoxus
+heterodoxam	>::heterodoxus
+heterodoxarum	>::heterodoxus
+heterodoxas	>::heterodoxus
+heterodoxi	>::heterodoxus
+heterodoxis	>::heterodoxus
+heterodoxo	>::heterodoxus
+heterodoxorum	>::heterodoxus
+heterodoxos	>::heterodoxus
+heterodoxum	>::heterodoxus
+heterodoxus	=?:heterodox:us,a,um,i,ae,o,am,os,as,orum,arum,is
 heterogenea	=:heterogenea:	r:eterogenea:	r:haeterogenea:	>::heterogeneus
 heterogeneitas	=:heterogeneita:s,tem,te,tes,tis
 heterogeneum	=:heterogeneum:	=?:heterogene:a,is,orum,i,o	>::heterogeneus
@@ -18254,7 +18303,11 @@ hypomochlion	=:hypomochlion:	r:hypomoclion:
 hypomoclium	=:hypomocli:o,um	r:hypomochli:o,um,i,a,j
 hyposarca	=:hyposarca:,e,m	r:hyposarcha:
 hyposarcha	=:hyposarcha:	r:hyposarca:,e,m
-hypostasis	=:hypostas:is,i,es,im	r:ypostasis:	r:hipostasi:s,
+hypostaseos	>::hypostasis
+hypostasibus	>::hypostasis
+hypostasin	>::hypostasis
+hypostasis	=:hypostas:is,i,es,im	r:ypostasis:	r:hipostasi:s,	=?:hypostas:in,eos,ium,ibus
+hypostasium	>::hypostasis
 hypostaticus	=:hypostatic:a,is,am,e
 hypotenusa	=:hypotenus:a,am,ae,as,is	r:hypothenusa:,e,m
 hypotheca	=:hypothec:a,ae,is
@@ -20736,6 +20789,7 @@ iunx	=::iunx,junx	l?::iynx,jynx
 iupiter	=::jupiter,iupiter,jovis,iovis,joues,joves,ioves,iouis,jove,iove,ioue,joue,jovem,iovem,iouem,ioui,jovi,iovi	l::iuppiter,juppiter
 iuppiter	=::iuppiter,juppiter	=?::jovis,iovis,joues,joves,ioves,iouis,jove,iove,ioue,joue,jovem,iovem,iouem,ioui,jovi,iovi	l::jupiter,iupiter
 iura	=::jura,iura	=?::iuris,juris	>::ius
+iuraiuranda	>::iusiurandum
 iuramentum	=::iuramento,juramento,juramentum,iuramentum,juramenti,iuramenti,iuramentis,juramentis,juramenta,iuramenta,iuramentorum,juramentorum
 iurandum	=::iurando,jurando,jurandum,iurandum,iurandi,jurandi
 iurata	=::jurata,iurata,iuratis,juratis,juratam,iuratam,juratae,iuratae	>::iuratus
@@ -20743,7 +20797,9 @@ iuratae	>::iuratus
 iuratam	>::iuratus
 iuratis	>::iuratus
 iuratus	=::jurata,iurata,iuratis,juratis,jurati,iurati,juratus,iuratus,jurato,iurato,iuratum,juratum,juratam,iuratam,iuratos,juratos,juratae,iuratae
-iureconsultus	=::iureconsultus,jureconsultus,iureconsultorum,jureconsultorum,iureconsultos,jureconsultos,iureconsultis,jureconsultis,iureconsulti,jureconsulti,iureconsulto,jureconsulto,iureconsultum,jureconsultum
+iureconsulte	>::iureconsultus
+iureconsultus	=::iureconsultus,jureconsultus,iureconsultorum,jureconsultorum,iureconsultos,jureconsultos,iureconsultis,jureconsultis,iureconsulti,jureconsulti,iureconsulto,jureconsulto,iureconsultum,jureconsultum	=?::jureconsulte,iureconsulte	l?::jurisconsultus,iurisconsultus,jurisconsulti,iurisconsulti,jurisconsulto,iurisconsulto,jurisconsultum,iurisconsultum,jurisconsulte,iurisconsulte,jurisconsultos,iurisconsultos,jurisconsultorum,iurisconsultorum,jurisconsultis,iurisconsultis
+iureiurando	>::iusiurandum
 iurgium	=::jurgia,iurgia,iurgijs,jurgiis,iurgiis,iurgium,jurgium,iurgiorum,jurgiorum,iurgio,jurgio,iurgij,jurgii,iurgii
 iurgius	=?::iurgijs,jurgiis,iurgiis,iurgium,jurgium,iurgiorum,jurgiorum,iurgio,jurgio,iurgij,jurgii,iurgii
 iuria	=::iuria,juria,iuriam,juriam,juriis,iuriis,iurias,jurias,iurijs,iuriarum,juriarum	>::iurius
@@ -20753,15 +20809,18 @@ iurias	>::iurius
 iuridica	=::juridica,iuridica	=?::iuridicae,juridicae,iuridicarum,juridicarum,juridicis,iuridicis,juridicas,iuridicas,juridicam,iuridicam	>::iuridicus
 iuridicus	=::juridica,iuridica,iuridici,juridici,iuridicae,juridicae,juridicum,iuridicum,iuridicarum,juridicarum,juridicis,iuridicis,iuridico,juridico,juridice,iuridice,juridicas,iuridicas,juridicos,iuridicos,juridicorum,iuridicorum
 iuriis	>::iurius
-iurisconsultus	=::iurisconsulti,jurisconsulti,iurisconsultorum,jurisconsultorum,iurisconsultus,jurisconsultus,iurisconsulto,jurisconsulto,iurisconsultos,jurisconsultos,iurisconsultum,jurisconsultum,iurisconsultis,jurisconsultis
+iuriiurando	>::iusiurandum
+iurisconsulte	>::iurisconsultus
+iurisconsultus	=::iurisconsulti,jurisconsulti,iurisconsultorum,jurisconsultorum,iurisconsultus,jurisconsultus,iurisconsulto,jurisconsulto,iurisconsultos,jurisconsultos,iurisconsultum,jurisconsultum,iurisconsultis,jurisconsultis	=?::jurisconsulte,iurisconsulte	l?::jureconsultus,iureconsultus,jureconsulti,iureconsulti,jureconsulto,iureconsulto,jureconsultum,iureconsultum,jureconsulte,iureconsulte,jureconsultos,iureconsultos,jureconsultorum,iureconsultorum,jureconsultis,iureconsultis
 iurisdictio	=::iurisdictione,jurisdictione,jurisdictionem,iurisdictionem,iurisdictio,jurisdictio,jurisdictionis,iurisdictionis,jurisdictioni,iurisdictioni,jurisdictiones,iurisdictiones,iurisdictionum,jurisdictionum
+iurisiurandi	>::iusiurandum
 iurisperitus	=::iurisperitus,jurisperitus,iurisperiti,jurisperiti,iurisperitos,jurisperitos,iurisperito,jurisperito,iurisperitis,jurisperitis
 iurisprudentia	=::iurisprudentia,jurisprudentia,iurisprudentiae,jurisprudentiae,jurisprudentiam,iurisprudentiam
 iurius	=::iuria,juria,iuriam,juriam,juriis,iuriis,iurias,jurias,iurijs,iurio,jurio,iuriarum,juriarum	=?::iurium,jurium
 iurulentus	=::iurulenta,jurulenta,jurulentus,iurulentus,iurulentis,jurulentis,iurulentum,jurulentum
 ius	=::iure,jure,ius,jus,iuris,juris,jura,iura,iuri,juri,iuribus,juribus	=?::iurium,jurium	l?::ivere,juere,iuere,iuus,juus,iueris,jueris,iueri,jueri,iveris	l?::ious,jous
 iusculum	=::juscula,iuscula,jusculo,iusculo,jusculis,iusculis,iusculum,jusculum,jusculorum,iusculorum,jusculi,iusculi
-iusiurandum	=::iusiurandum,jusjurandum,iusiurando,jusjurando,iusiurandi,jusjurandi
+iusiurandum	=::iusiurandum,jusjurandum,iusiurando,jusjurando,iusiurandi,jusjurandi	=?::jurisjurandi,iurisiurandi,jurijurando,iuriiurando,jurejurando,iureiurando,jurajuranda,iuraiuranda
 iusquiamus	=::iusquiami,jusquiami,iusquiamus,jusquiamus,iusquiamum,jusquiamum
 iussa	=::jussa,iussa	r::iusa,jusa
 iussio	=::iussione,jussione,iussiones,jussiones,iussio,jussio,jussionem,iussionem
@@ -21981,7 +22040,9 @@ littus	=:litt:ora,ore,us,oribus,oris,orum,ori	l?:lit:ore,us,ora,oribus,oris,orum
 litum	=:lit:a,um,o	=?:lit:is,orum,i
 lituos	=:lituos:	l:litu:i,um,o,is,us,orum	>::lituus
 litura	=:litura:	=?:litur:is,as,ae,am
-liturgia	=:liturgi:am,a,is,as
+liturgia	=:liturgi:am,a,is,as	=?:liturgia:e,rum
+liturgiae	>::liturgia
+liturgiarum	>::liturgia
 litus	=:lit:ore,us,ora,oribus,oris,orum,ori	l:litt:ora,ore,us,oribus,oris,orum,ori
 lituus	=:litu:i,os,um,o,is,us,orum
 liuens	=:li:uentia,ventia,uens,vens,uentibus,ventibus,ventes,uentes,uenti,venti,uente,vente,uentis,ventis
@@ -23083,13 +23144,18 @@ masticae	>::mastica,mastice
 masticatio	=:masticatio:ne,,nem,nis,ni,nibus
 masticatorium	=:masticatori:a,um,js,i,is,o,j,orum
 mastice	=:mastic:e,ae	l:mastich:e,es,en,is,ae	=?:mastic:is,es	l?:mastica:	>::mastix
+masticem	>::mastix
+mastices	>::mastix
 masticha	l?:mastiche:,s,n	l?:mastic:is,a,ae	l?:mastice:,s	=?:mastich:is,ae
 mastichatus	r:masticat:a,um,ae,us,i,o,is,orum,am,os
 mastiche	=:mastich:e,es,en,is,ae	l?:mastic:is,a,ae	l:mastice:,s	r:mastyche:,s	>::mastix
+mastichem	>::mastix
 mastiches	>::mastix
+mastichi	>::mastix
 mastichinus	=:mastichin:um,o,a,ae,i,am	l:masticino:
 mastichis	>::mastix
 mastichum	=?:mastichi:s,
+mastici	>::mastix
 masticis	>::mastica,mastix
 masticum	=?:mastic:is,a,i
 mastinus	=:mastin:us,is
@@ -26445,6 +26511,7 @@ orditus	=:ordit:us,a
 ordium	=:ordi:a,um	=?:ordio:
 ordo	=:ord:ine,inem,inis,o,ines,inibus,inum,ini
 ordus	=:ord:i,e,is,a,um	=?:ordo:	r:hord:e,a,as,ae
+ore	>::os
 oreae	=:oreae:	l?:oriae:	>::oreus
 oreas	=:oreas:	l?:orejas:	=?:oreades:	>::oreus
 oreias	=:orejas:	l?:orea:s,des
@@ -26463,6 +26530,7 @@ orgasmus	=:orgasm:um,o,us,i
 orgia	=:orgi:a,is,arum,js,as	r:orgy:as,arum,is,ae,am,a	>::orgium
 orgiis	>::orgium
 orgium	=:orgi:a,is,o,js,j,i,
+ori	>::os
 oria	=:ori:a,ae,is	l?:hori:a,um	=?:oria:m,s	l?:orejas:
 oriae	=:oriae:	r:orie:	l?:oreae:	>::oria
 oricalcum	l?:orichalc:o,um,i,a
@@ -26565,11 +26633,15 @@ osor	=:osor:es,,ibus,em,um,is
 ospicium	r:hospici:o,um,a
 ossa	=:ossa:	=?:ossis:	r:os:a,is,ae,as,am	>::os
 ossaeus	r:osse:a,um,o,is,am,ae,i,us,as,os,arum
+osse	>::os
 osseus	=:osse:a,um,o,is,am,ae,i,us,as,os,arum
+ossi	>::os
+ossibus	>::os
 ossiculum	=:ossicul:a,um,is,o,orum,i
 ossifraga	=:ossifrag:a,am,ae,is	=?:ossifragum:
 ossifragis	>::ossifraga,ossifragus
 ossifragus	=:ossifrag:us,o,i	=?:ossifrag:um,is
+ossis	>::os
 osso	>::ossus
 ossu	=:ossu:	r:osu:
 ossuculum	l:ossicul:a,um,is,o,orum,i
@@ -26812,6 +26884,7 @@ palester	=?:palestr:is,e
 palestra	=:palestr:a,ae,is,am	l:palaestr:a,am,ae,is,as,arum
 palestrita	=:palestrita:	r:palaestrita:e,,s
 paleus	=:pale:as,is,a,ae,am,e	=?:palearum:
+pali	>::palus
 palia	=:pali:a,is	r:palli:a,is,js	>::palius
 paliis	>::palius
 palimpissa	=:palimpissa:,m
@@ -26863,6 +26936,9 @@ palmis	>::palma,palmus
 palmula	=:palmul:a,ae,is,arum,as,am
 palmulus	=:palmule:	=?:palmulis:
 palmus	=:palm:os,i,orum,o,us,e	=?:palm:um,is
+palo	>::palus
+palorum	>::palus
+palos	>::palus
 palpa	=:palpa:	=?:palpis:	>::palpum
 palpabilis	=:palpabil:em,es,i,is,e,ia,ibus
 palpebra	=:palpebr:arum,ae,is,as,a,am
@@ -26874,7 +26950,14 @@ palpum	=:palp:um,a	=?:palp:is,i,o	>::palpus
 palpus	=:palp:is,e,i,o,um,os,us
 paludamentum	=:paludament:o,um,is,i,a
 paludatus	=:paludat:us,i
+palude	>::palus
+paludem	>::palus
+paludes	>::palus
+paludi	>::palus
+paludibus	>::palus
+paludis	>::palus
 paludosus	=:paludos:is,a,um,us,ae,o,i,as,os,am,arum
+paludum	>::palus
 palum	=:palum:	=?:pal:is,i,a,o,orum	>::palus
 palumba	=:palumba:e,,rum	=?:palumbis:
 palumbarium	=:palumbarium:	=?:palumbario:	>::palumbarius
@@ -27455,7 +27538,13 @@ peciolo	>::peciolum
 peciolum	=:peciol:o,is	l:petiol:is,o,i,um,orum
 peciolus	=:peciol:o,is	l:petiol:is,o,i,um,us,os,orum	l?:pediol:o,us
 pecium	r:peti:o,a,i,j,is,um	=?:peci:a,js
+pecora	>::pecus
+pecore	>::pecus
+pecori	>::pecus
+pecoribus	>::pecus
 pecorinus	=:pecorin:a,o,is
+pecoris	>::pecus
+pecorum	>::pecus
 pecta	=:pecta:,e	=?:pect:is,as,am	>::pectum
 pecten	=:pect:ine,inis,ines,inem,en,inum,ini,inibus
 pectina	=:pectina:	=?:pectinis:
@@ -27472,6 +27561,13 @@ pecuariam	>::pecuarius
 pecuariis	>::pecuarius
 pecuarium	=:pecuarium:	=?:pecuari:a,o,orum,is,js,i,j	>::pecuarius
 pecuarius	=:pecuari:a,ae,am,us,o,um,orum,is,js,os,i,j,e
+pecude	>::pecus
+pecudem	>::pecus
+pecudes	>::pecus
+pecudi	>::pecus
+pecudibus	>::pecus
+pecudis	>::pecus
+pecudum	>::pecus
 pecuinus	=:pecuin:a,am,um
 pecula	=:pecul:a,ae,is	l?:faecul:a,ae,is,am	l?:fecula:,e,m
 peculatus	=:peculatu:s,,m
@@ -29588,7 +29684,8 @@ praesagus	=:praesag:a,us,o,um,ae,am,is	=?:praesagi:
 praescientia	=:praescientia:,m,e
 praescitum	=?:praescit:a,i,o,is
 praescius	=:praesci:a,us,o,i,j,as	r:presci:us,as	r:praestius:
-praescriptio	=:praescriptio:ne,nibus,nem,,nes,nis,num	r:prescriptio:
+praescriptio	=:praescriptio:ne,nibus,nem,,nes,nis,num	r:prescriptio:	=?:praescriptioni:
+praescriptioni	>::praescriptio
 praescriptum	=:praescript:o,um,a,is,i,orum	r:prescript:a,is,um,o,i	>::praescriptus
 praescriptus	=:praescriptu:m,s	r:prescriptu:m,s
 praeseca	=:praeseca:	l?:praesica:
@@ -31435,7 +31532,11 @@ refluxus	=:reflux:us,u,um,ui,uum,ibus
 refocillatio	=:refocillatio:nem,ne,
 reformatio	=:reformatio:nem,ne,nis,,ni,nes
 reformationes	=:reformationes:	=?:reformation:em,e,is,i	>::reformatio
-reformator	=:reformator:um,es,,is
+reformator	=:reformator:um,es,,is	=?:reformator:i,em,e,ibus
+reformatore	>::reformator
+reformatorem	>::reformator
+reformatori	>::reformator
+reformatoribus	>::reformator
 reformatus	=:reformatu:m,s
 refossum	=:refoss:a,o,um
 refractarius	=:refractari:a,um,us,os,is,i,o,am,ae,as
@@ -36631,10 +36732,23 @@ testaceum	=:testaceum:	=?:testace:a,is,o,orum,i	>::testaceus
 testaceus	=:testace:a,is,o,um,orum,us,i,ae,am,os,as
 testacius	l?:testace:a,is,o,um,orum,us,i,ae,am,os,as	r:testatius:
 testamentarius	=:testamentaria:,m
+testamentifactio	=?:testamentifactio:,nis,ni,nem,ne,nes,num,nibus
+testamentifactione	>::testamentifactio
+testamentifactionem	>::testamentifactio
+testamentifactiones	>::testamentifactio
+testamentifactioni	>::testamentifactio
+testamentifactionibus	>::testamentifactio
+testamentifactionis	>::testamentifactio
+testamentifactionum	>::testamentifactio
 testamentum	=:testament:o,i,um,is,a,orum
 testata	=:testata:	=?:testat:am,is,ae	>::testatus
 testatio	=:testatione:m,
-testator	=:testator:,is	=?:testatorum:
+testator	=:testator:,is	=?:testatorum:	=?:testator:i,em,e,es,ibus
+testatore	>::testator
+testatorem	>::testator
+testatores	>::testator
+testatori	>::testator
+testatoribus	>::testator
 testatorum	>::testator,testatus
 testatus	=:testat:us,um,i,a,am,e,is,orum,o
 testeus	=:testea:	=?:testeis:
@@ -37338,7 +37452,23 @@ transportatio	=:transportatio:ne,,ni,nem
 transpositio	=:transpositio:nem,ne,,nes,nis,nibus,num
 transpositum	=:transposit:is,a,um,o,i,orum
 transrhenanus	=:transrhenan:as,i
+transsubstantiatio	=?:transsubstantiatio:,nis,ni,nem,ne,nes,num,nibus	l?:transubstantiatio:,nis,ni,nem,ne,nes,num,nibus
+transsubstantiatione	>::transsubstantiatio
+transsubstantiationem	>::transsubstantiatio
+transsubstantiationes	>::transsubstantiatio
+transsubstantiationi	>::transsubstantiatio
+transsubstantiationibus	>::transsubstantiatio
+transsubstantiationis	>::transsubstantiatio
+transsubstantiationum	>::transsubstantiatio
 transtrum	=:transtr:a,is,o,um,i,orum
+transubstantiatio	=?:transubstantiatio:,nis,ni,nem,ne,nes,num,nibus	l?:transsubstantiatio:,nis,ni,nem,ne,nes,num,nibus
+transubstantiatione	>::transubstantiatio
+transubstantiationem	>::transubstantiatio
+transubstantiationes	>::transubstantiatio
+transubstantiationi	>::transubstantiatio
+transubstantiationibus	>::transubstantiatio
+transubstantiationis	>::transubstantiatio
+transubstantiationum	>::transubstantiatio
 transuectio	=:trans:uectio,vectio,vectione,uectionis,vectionis,vectionem
 transuersa	=:trans:versa,uersa,uersas,versas,versae,uersae,uersam,versam,uersarum,versarum	=?:trans:versis,uersis	>::transuersus
 transuersae	>::transuersus
@@ -39356,10 +39486,28 @@ ustura	=:ustura:	=?:usturam:
 ustus	=::ustum,usti,usto,vstum,ustus,vsti,vsto,vstus,ustorum,uste,ustos,vstorum,vstos,vste	=?::ustis,vstis
 usuale	=::usuale,vsuale	>::usualis
 usualis	=::usualis,usuale,usuales,usualium,usuali,vsuales,usualibus,usualem,usualia,vsualis,vsualibus,vsuale,vsualium,vsuali
+usucapio	=?:usucapio:,nis,ni,nem,ne,nes,num,nibus
+usucapione	>::usucapio
+usucapionem	>::usucapio
+usucapiones	>::usucapio
+usucapioni	>::usucapio
+usucapionibus	>::usucapio
+usucapionis	>::usucapio
+usucapionum	>::usucapio
+usufructu	>::usufructus,ususfructus
+usufructui	>::usufructus,ususfructus
+usufructum	>::usufructus,ususfructus
+usufructus	=?:usu:fructus,fructui,fructum,fructu,sfructus,sfructui,sfructum,sfructu,mfructum	>::ususfructus
+usufructuum	>::ususfructus
+usumfructum	>::usufructus,ususfructus
 usura	=::usura,vsura	=?::usuram,usuris,vsuram,vsuris,usurum,usurae,vsurum,usuras,vsuras,usurarum,vsurae,vsurarum
 usurpatio	=::usurpatione,vsurpatione,usurpationem,usurpatio,vsurpationem,vsurpatio,usurpationis
 usurpator	=::usurpatorum,usurpatores,vsurpatorum
 usus	=::usu,usus,usum,vsus,vsu,vsum,usui,vsui,usibus,vsibus	=?::usi,vsi,usos,vsos	l?::ussi,ussus,ussum,ussu,vssi
+ususfructu	>::usufructus,ususfructus
+ususfructui	>::usufructus,ususfructus
+ususfructum	>::usufructus,ususfructus
+ususfructus	=?:usu:sfructus,sfructui,sfructum,sfructu,fructus,fructui,fructum,fructu,mfructum,fructuum	>::usufructus
 utens	=::utens,vtens	=?::utentes,vtentes,utentibus,vtentem,utentem,utentis,vtentibus,utentium,vtentis,vtente,vtentium,utenti,vtenti,utente
 utensilia	=::utensilia,vtensilia	>::utensilis
 utensilis	=::utensilia,vtensilia,utensilibus,utensilium,vtensilibus,vtensilium
