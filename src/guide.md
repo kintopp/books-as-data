@@ -63,6 +63,8 @@ is cheaper and more informative than paging through search results.
 - The user has no query box or filters in this chat. Do not give them a query to
   run or settings to choose: name the spellings you searched, and offer to rerun or
   change the search yourself.
+- Describe a large result from its counts, not its first hits. Before offering to
+  read a book or quote from it, check that its full text is available.
 
 **Read further as the question needs** (pass the name as `topic`):
 `collection` before any claim about what the corpus holds or lacks;
