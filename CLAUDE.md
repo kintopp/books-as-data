@@ -236,6 +236,9 @@ write-up, implementation in `src/config.js` + `src/search/compiler.js`):
   query still needs both forms OR-ed — guide guidance, and never a silent
   fold in the compiler (same reasoning as the syntax warnings above). →
   `rdv-query-parser-2026-09-05.md` *(internal)*
+- **The apostrophe joins words in `mapping.fulltext` and in the titles of
+  foldout records**: `histoire` does not find *l'histoire* there, while `search.title` of
+  a book splits it. Only the straight one works; ’ matches next to nothing. Guide guidance, no fold.
 - **Scope via the `searchFields` arg, not query syntax** (`SCOPE_FIELDS`); every
   search/facet call must also send `view:"sgbr"` + the base filters (`flags=all`,
   `availableData` ∈ `AVAILABILITY_FULLTEXT_VALUES` — OR-ed aliases, since a stale
