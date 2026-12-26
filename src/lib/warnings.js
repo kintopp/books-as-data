@@ -34,6 +34,7 @@ import { clashCause, narrowsDimension } from './applied.js';
 import { ToolError } from './errors.js';
 import { isListed, latinHeadwords, latinSpellings, listedSpellings, longSKept, longSMisread, withLigatures } from './spelling_list.js';
 import { germanLongS } from './spelling_rules.js';
+import { canElide, elidedForms } from './spelling_rules_fr.js';
 import {
   SPELLING_GERMAN_RE, SPELLING_GERMAN_VALUE, SPELLING_HINT_MAX_FORMS, SPELLING_HINT_SHORT_LEN,
   SPELLING_LONG_S_HINT_BEFORE, SPELLING_OCR_SURE_LETTERS,
@@ -275,44 +276,55 @@ function printedQuery(word, scope) {
 }
 
 // How the language facet names each language of the hint below, and how its text does.
-const LONG_S_LANGUAGES = Object.freeze({
+const HINT_LANGUAGES = Object.freeze({
   fr: Object.freeze({ facet: /französisch/i, name: 'French' }), la: Object.freeze({ facet: /latein/i, name: 'Latin' }),
 });
 
 // Which of French and Latin the search is about: those it is filtered to, and without a language filter
 // those whose lists have the word, unless the German one has it too.
-function longSLanguages(word, args) {
-  const codes = Object.keys(LONG_S_LANGUAGES);
+function hintLanguages(word, args) {
+  const codes = Object.keys(HINT_LANGUAGES);
   const languages = args.filters?.language ?? [];
   if (languages.length) {
-    const isOne = (l) => codes.some((c) => LONG_S_LANGUAGES[c].facet.test(l));
-    return languages.every(isOne) ? codes.filter((c) => languages.some((l) => LONG_S_LANGUAGES[c].facet.test(l))) : [];
+    const isOne = (l) => codes.some((c) => HINT_LANGUAGES[c].facet.test(l));
+    const isGermanOnly = (c) => c === 'fr' && isListed(word, 'de') && !isListed(word, 'fr');
+    return languages.every(isOne) ? codes.filter((c) => languages.some((l) => HINT_LANGUAGES[c].facet.test(l)) && !isGermanOnly(c)) : [];
   }
   if (isListed(word, 'de')) return [];
   const has = { fr: () => isListed(word, 'fr'), la: () => latinSpellings(word).length > 0 || latinHeadwords(word).length > 0 };
-  return codes.filter((c) => !args.exclude?.language?.some((l) => LONG_S_LANGUAGES[c].facet.test(l)) && has[c]());
+  return codes.filter((c) => !args.exclude?.language?.some((l) => HINT_LANGUAGES[c].facet.test(l)) && has[c]());
 }
 
 /**
- * The hint for a French or Latin word with a long s, or null. Unlike German Fraktur, the roman type of
- * these books is mostly read with f. The f-form is offered to no other word, since it can be a German
- * one (Reise, Reife).
+ * The hint for a French or Latin word with a long s, or a French one that takes l', or null. Unlike German
+ * Fraktur, the roman type of these books is mostly read with f. The f-form is offered to no other word,
+ * since it can be a German one (Reise, Reife). Elision has no end date.
  */
-function longSHint(word, args, total) {
-  if ((args.scope !== 'all' && args.scope !== 'fulltext') || args.year_from >= SPELLING_LONG_S_HINT_BEFORE) return null;
-  if (longSKept(word) === word) return null;
-  const codes = longSLanguages(word, args);
-  if (!codes.length) return null;
+function frenchLatinHint(word, args, total) {
+  if (args.scope !== 'all' && args.scope !== 'fulltext') return null;
+  const hasLongS = longSKept(word) !== word && !(args.year_from >= SPELLING_LONG_S_HINT_BEFORE);
+  if (!hasLongS && !canElide(word)) return null;
+  const codes = hintLanguages(word, args);
+  const elides = codes.includes('fr') && canElide(word);
+  if (!codes.length || !(hasLongS || elides)) return null;
+  const names = codes.map((c) => HINT_LANGUAGES[c].name).join(' or ');
+  const { misread, readings } = hasLongS ? longSReadings(word, codes) : { misread: [], readings: [word] };
+  const query = [...readings, ...(elides ? elidedForms(readings, word) : [])].join('|');
+  const why = [
+    hasLongS && `in books of before about 1820 the full text ${misread.length ? 'mostly has its long s as f or ſ' : 'often keeps its long s (ſ)'}, which a search with s misses`,
+    elides && `full text keeps the word together with an elided article (l'${word}), which a search for the bare word misses`,
+  ].filter(Boolean).join('; and ');
+  return (total > 0 ? '' : 'No records for this single word, which is not proof of absence. ')
+    + `If this is a ${names} word: ${why}. Search again with: ${query}${misread.length ? ' (the f is a misreading: quote the word with s)' : ''}. `
+    + `For a thorough search, sgbr_spelling_variants with word_language ${codes.map((c) => `"${c}"`).join(' or ')} then finds its endings and period spellings. `
+    + 'Skip both if the user has asked for this spelling alone.';
+}
+
+function longSReadings(word, codes) {
   const printed = [...new Set([word, ...(codes.includes('la') ? [withLigatures(word)] : [])])];
   const misread = word.length < SPELLING_OCR_SURE_LETTERS ? []
     : printed.filter((w) => codes.every((c) => longSMisread([w], c).length)).flatMap((w) => longSMisread([w], codes[0]));
-  const query = [...new Set([...printed, ...misread, ...printed.map(longSKept)])].join('|');
-  const names = codes.map((c) => LONG_S_LANGUAGES[c].name).join(' or ');
-  return (total > 0 ? '' : 'No records for this single word, which is not proof of absence. ')
-    + `If this is a ${names} word: in books of before about 1820 the full text ${misread.length ? 'mostly has its long s as f or ſ' : 'often keeps its long s (ſ)'}, `
-    + `which a search with s misses. Search again with: ${query}${misread.length ? ' (the f is a misreading: quote the word with s)' : ''}. `
-    + `For a thorough search, sgbr_spelling_variants with word_language ${codes.map((c) => `"${c}"`).join(' or ')} then finds its endings and period spellings. `
-    + 'Skip both if the user has asked for this spelling alone.';
+  return { misread, readings: [...new Set([...printed, ...misread, ...printed.map(longSKept)])] };
 }
 
 const SPELLING_SCOPES = new Set(['all', 'fulltext', 'title', 'subject']);
@@ -333,8 +345,8 @@ export function detectSpellingWarnings(args, total, check) {
   const word = String(args?.query ?? '').trim();
   if (!/^\p{L}{2,}$/u.test(word)) return [];
   if (!SPELLING_SCOPES.has(args?.scope)) return [];
-  const longS = longSHint(word, args, total);
-  if (longS) return [longS];
+  const hint = frenchLatinHint(word, args, total);
+  if (hint) return [hint];
   const isGerman = (l) => SPELLING_GERMAN_RE.test(l);
   const languages = args.filters?.language ?? [];
   if ((languages.length && !languages.some(isGerman)) || args.exclude?.language?.includes(SPELLING_GERMAN_VALUE)) return [];

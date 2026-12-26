@@ -48,10 +48,9 @@ is cheaper and more informative than paging through search results.
   fields with the `scope` argument.
 - OR period spellings wherever recall matters (topic `historic_spelling` lists
   the shifts), and accent variants too — only title/author/subject scope folds
-  them, and never for fold-out plates.
-  For a French or Italian word that begins with a vowel or h, OR the forms with an
-  article as well (`histoire|l'histoire|d'histoire`).
-  For a thorough search,
+  them, and never for fold-out plates. For a French or Italian word that begins
+  with a vowel or h, OR the forms with an article as well
+  (`histoire|l'histoire|d'histoire`). For a thorough search,
   `sgbr_spelling_variants` then finds further ones. A fuzzy `~1` helps only on
   words of seven letters or more.
 - Harvest full-text passages one phrase or single term per call — multi-term
@@ -263,8 +262,9 @@ far more records than `Heirat` alone.
   query. Its spellings were printed in German books of 1700–1899. Leave out any
   that also has another meaning you do not want (*Thor* is gate and fool). The
   list behind it has gaps, dialect forms above all: a word without such a query
-  may still have other spellings. For a French or Latin word with an s, the warning
-  holds only the readings of its long s, no endings and no period spellings.
+  may still have other spellings. For a French or Latin word, the warning
+  holds only the readings of its long s and the French forms with *l'* and *d'*, no
+  endings and no period spellings.
 - First search with the spellings you know, OR-ed. For an overview that is
   usually enough. When the user wants everything, or a dialect or early form is
   likely, call `sgbr_spelling_variants` with the word, and the forms you searched
@@ -335,7 +335,8 @@ far more records than `Heirat` alone.
   for *Gesetz*). An entry marked `ligature` holds the word with *æ* or *œ*, and
   one marked `long_s`, in all three languages, the word with the printed ſ
   (*Verfaſſung*); neither is another spelling. The latter covers the forms in
-  `used_forms` too, so search a German word's endings first.
+  `used_forms` too, so search a German word's endings first. For French, an entry marked `elided` holds the
+  word with *l'* and *d'*, which is no other spelling either.
 - **A title-scoped hit may not show your phrase in its displayed title.**
   `search.title` also indexes variant and uniform titles, so
   `"Alemannische Gedichte"` (scope `title`) returns an item shown as

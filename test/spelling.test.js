@@ -848,6 +848,38 @@ test('a French word has its f-forms as one entry, its plural with it, and none t
   assert.ok(words.includes('ſorte') && !words.includes('forte'));
 });
 
+test("a French word has its forms with l' and d' as one entry, in every reading, where full text is searched", async () => {
+  unionBackend({ histoire: 100, "\"l'histoire\"": 60, "\"d'histoires\"": 5, "\"l'hiftoire\"": 20 }, 'Französisch');
+  const { structured, text } = await run({ term: 'histoire', word_language: 'fr' }, 1810);
+  const [entry, ...more] = structured.forms.filter((f) => f.rules.includes('elided'));
+  assert.deepEqual([more.length, entry.form, entry.records_added, entry.outcome], [0, "l'histoire", 85, 'keep']);
+  assert.ok(entry.inflections.includes("d'histoires") && !entry.inflections.includes("l'histoires"));
+  assert.match(text, /marked elided are the same word with l' or d'/);
+
+  const late = (await run({ term: 'histoire', word_language: 'fr' }, 1854)).structured.forms.find((f) => f.rules.includes('elided'));
+  assert.ok(late && !late.inflections.some((f) => /ſ|hif/.test(f)), 'no long s, but still elided');
+  const title = (await run({ term: 'histoire', word_language: 'fr', scope: 'title' }, 1811)).structured;
+  assert.ok(!title.forms.some((f) => f.rules.includes('elided')));
+  assert.ok(!(await run({ term: 'maison', word_language: 'fr' }, 1812)).structured.forms.some((f) => f.rules.includes('elided')));
+});
+
+test('a used elided form is not elided again, and a term with its article is sent back', async () => {
+  unionBackend({ histoire: 100, "\"d'histoire\"": 60 }, 'Französisch');
+  const { structured } = await run({ term: 'histoire', word_language: 'fr', used_forms: ["l'histoire"] }, 1813);
+  const forms = structured.forms.flatMap((f) => [f.form, ...f.inflections]);
+  assert.equal(new Set(forms).size, forms.length);
+  assert.ok(forms.includes("d'histoire") && !forms.includes("l'histoire"));
+  await assert.rejects(run({ term: "l'histoire", word_language: 'fr' }, 1814), /not a dictionary form/);
+  assert.deepEqual(spellingInputSchema.parse({ term: 'histoire', used_forms: ['l’histoire'] }).used_forms, ["l'histoire"], 'full text matches the straight one only');
+});
+
+test('an elided form is kept in books of other languages, where a long s form is checked', async () => {
+  unionBackend({ usage: 100, "\"l'usage\"": 60, uſage: 40 }, 'Deutsch');
+  const { structured } = await run({ term: 'usage', word_language: 'fr' }, 1815);
+  const outcomeOf = (rule) => structured.forms.find((f) => f.rules.includes(rule)).outcome;
+  assert.deepEqual([outcomeOf('elided'), outcomeOf('long_s')], ['keep', 'check']);
+});
+
 test('a Latin spelling that only a rule makes is checked', async () => {
   unionBackend({ caecus: 900, coecus: 400, coeca: 100 }, 'Latein');
   const { structured } = await run({ term: 'caecus', word_language: 'la' }, 1786);

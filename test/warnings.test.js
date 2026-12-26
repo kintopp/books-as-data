@@ -415,7 +415,7 @@ test('excluding only a variety of German leaves the advice in place', () => {
 });
 
 test('a zero in a search that cannot reach German gets no German spelling advice', () => {
-  const base = { query: 'enfants', scope: 'all' };
+  const base = { query: 'temps', scope: 'all' };
   for (const args of [
     { ...base, filters: { language: ['Französisch'] } }, { ...base, filters: { language: ['Französisch', 'Latein'] } },
     { ...base, exclude: { language: ['Deutsch'] } },
@@ -489,6 +489,24 @@ test('a French or Latin word with a long s gets both readings of it, by the filt
   assert.equal(queryIn({ query: 'raison', scope, filters: { language: ['Französisch', 'Latein'] } }), 'raison|raifon|raiſon');
   assert.equal(queryIn({ query: 'Status', scope, filters: { language: ['Latein'] } }), 'Status|Ftatus|ſtatus', 'an initial S too');
   assert.equal(queryIn({ query: 'quaestio', scope, filters: { language: ['Latein'] } }), 'quaestio|quæstio|quaeftio|quæftio|quaeſtio|quæſtio');
+});
+
+test('a French word that takes an elided article gets those forms, at any date and beside the long s', () => {
+  const French = { scope: 'all', filters: { language: ['Französisch'] } };
+  assert.deepEqual(detectSpellingWarnings({ ...French, query: 'horlogerie', year_from: 1850 }, 3), [
+    'If this is a French word: full text keeps the word together with an elided article (l\'horlogerie), which a search for the bare word misses. Search again with: horlogerie|l\'horlogerie|d\'horlogerie. For a thorough search, sgbr_spelling_variants with word_language "fr" then finds its endings and period spellings. Skip both if the user has asked for this spelling alone.',
+  ]);
+  assert.equal(queryIn({ query: 'agriculture', scope: 'fulltext' }), "agriculture|l'agriculture|d'agriculture", 'no filter');
+  const both = detectSpellingWarnings({ ...French, query: 'histoire' }, 3);
+  assert.equal(both.length, 1);
+  assert.equal(queryIn({ ...French, query: 'histoire' }), "histoire|hiftoire|hiſtoire|l'histoire|d'histoire|l'hiftoire|d'hiftoire|l'hiſtoire|d'hiſtoire");
+  assert.equal(queryIn({ ...French, query: 'histoire', year_from: 1820 }), "histoire|l'histoire|d'histoire");
+  for (const args of [{ ...French, query: 'horlogerie', scope: 'title' }, { ...French, query: 'maison', year_from: 1820 }]) {
+    assert.deepEqual(detectSpellingWarnings(args, 3), [], JSON.stringify(args));
+  }
+  for (const query of ['Ordnung', 'Organ', 'Industrie', 'Harmonie', 'ecclesia']) {
+    assert.doesNotMatch(detectSpellingWarnings({ query, scope: 'all' }, 3)[0], /l'/, query);
+  }
 });
 
 test('no f-form that is a word of its own, or too short, is put in the query', () => {

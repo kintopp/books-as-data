@@ -602,6 +602,9 @@ function resultNotes(verbCfg, data) {
     if (data.forms.some((f) => f.rules.includes('long_s'))) {
       notes.push('long_s forms have the printed long s (ſ), which full-text search keeps apart from s; they are no other spelling');
     }
+    if (data.forms.some((f) => f.rules.includes('elided'))) {
+      notes.push("elided forms are the same word with l' or d', which full-text search keeps as one word; those with f are misreadings of a long s");
+    }
     if (data.forms.some((f) => f.rules.includes('ocr_tz'))) {
       notes.push('ocr_tz forms are OCR misreadings (tz read as ß), not period spellings');
     }

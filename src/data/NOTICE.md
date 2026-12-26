@@ -35,7 +35,7 @@ Adapted from [Wikisource:Dictionnaire](https://fr.wikisource.org/wiki/Wikisource
 
 **Format.** The modern word, then its old spellings, separated by tabs.
 
-## French: `french-lem17.tsv`, `french-rule-traps.tsv`, `french-long-s-traps.tsv`, `french-long-s-words.tsv`
+## French: `french-lem17.tsv`, `french-rule-traps.tsv`, `french-long-s-traps.tsv`, `french-words.tsv`
 
 Adapted from [LEM17](https://github.com/e-ditiones/LEM17) by Simon Gabay, Thibault Clérice, Matthias Gille-Levenson, Jean-Baptiste Camps and Jean-Baptiste Tanguy (Université de Neuchâtel, 2020), file `Data/presto_max_v4.tsv`: texts of the Presto project with corrected lemmas.
 Source and files: [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). **They may not be used commercially**: for such a use, remove the four files and their entries in `src/lib/spelling_list.js`.
@@ -45,7 +45,7 @@ uses stand for the word, and it is no modern French word (checked against the wo
 
 **Format.** As for the German files, but `percent` is 50 at most where Wikisource lists the spelling under another word; `french-lem17.tsv` lists old plurals under the singular too.
 `french-long-s-traps.tsv` lists, one per line, the forms with f for a long s that are French words themselves (*forte* for *sorte*): those that LEM17 has in at least two texts, that Wikisource lists, or that are modern words, unless the library's own books hardly print them after 1850 (*chofe*).
-`french-long-s-words.tsv` lists, one per line, modern nouns and adjectives with a long s that LEM17 has in at least two texts and neither other list has (*raison*), without everyday German words (*saison*).
+`french-words.tsv` lists, one per line, modern nouns and adjectives with a long s, or that take an elided article, that LEM17 has in at least two texts and neither other list has (*raison*, *agriculture*), without everyday German words (*saison*).
 
 ## Latin: `latin-spellings.tsv`, `latin-long-s-traps.tsv`
 

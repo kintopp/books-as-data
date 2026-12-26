@@ -12,6 +12,7 @@ import { buildFacetResponse } from './facet.js';
 import { createAsyncCache } from './cache.js';
 import { createLimiter, mapPool, throwIfAborted } from './async.js';
 import { authFingerprint } from './auth.js';
+import { ToolError } from './errors.js';
 import { SPELLING_LANGUAGES } from './spelling_languages.js';
 import { LIST_NAMES } from './spelling_list.js';
 import { selectDictionaryForms } from './headwords.js';
@@ -42,6 +43,11 @@ export async function runSpellingVariants(args, { signal, report = noop } = {}) 
   const stats = { backend_calls: 0, source_calls: 0, ms: 0 };
   const term = args.term.normalize('NFC').trim();
   const wordLanguage = args.word_language ?? 'de';
+  const bare = wordLanguage === 'fr' && /^[ld]'(.+)$/i.exec(term)?.[1];
+  if (bare) {
+    throw new ToolError(`"${term}" is a word with its article, not a dictionary form.`,
+      `Call again with term "${bare}"; if you have searched "${term}", put it in \`used_forms\`. The tool adds the forms with l' and d' itself.`);
+  }
   const lang = SPELLING_LANGUAGES[wordLanguage];
   const clean = (forms) => {
     const byKey = new Map();
@@ -239,7 +245,7 @@ export async function runSpellingVariants(args, { signal, report = noop } = {}) 
     for (const form of candidates) entryFor(form).origin = ['model'];
     // A form that adds nothing is reported unless only the rules or the word lists gave it.
     const reportedAtZero = (e) => e.origin.some((o) => !shipped.has(o));
-    const { suggestions, traps, listed: inWordLists, headwords } = lang.suggest(term, yearFrom, used.filter((w) => !w.endsWith('*')));
+    const { suggestions, traps, listed: inWordLists, headwords } = lang.suggest(term, yearFrom, used.filter((w) => !w.endsWith('*')), ft);
     const pastCap = new Set();
     for (const s of suggestions) {
       // Of several forms counted as one, those a used stem covers go too; a single one is reported below.
@@ -365,7 +371,8 @@ export async function runSpellingVariants(args, { signal, report = noop } = {}) 
       if (!isRule && !sure) e.flags.push('not_rule_derived');
       const otherWord = traps.has(e.form.toLowerCase()) || e.listed?.ambiguous;
       if (isRule && !sure && (e.group === 'change' || otherWord)) e.flags.push('rule_can_change_word');
-      if (e.share < SPELLING_LANGUAGE_SHARE_MIN) e.flags.push('foreign_language');
+      // The article itself shows the language: l'homme in a German book is the French word, quoted.
+      if (e.share < SPELLING_LANGUAGE_SHARE_MIN && !e.rules.includes('elided')) e.flags.push('foreign_language');
     }
     for (const e of keptRare) e.flags.push('rare');
     for (const e of failedForms) e.flags.push('count_failed');
@@ -484,6 +491,9 @@ export function buildSpellingText(s) {
   }
   if (s.forms.some((f) => f.rules.includes('long_s'))) {
     lines.push('Forms marked long_s have the long s (ſ) of the printed page, which full-text search keeps apart from s: search with them, but they are no other spelling.');
+  }
+  if (s.forms.some((f) => f.rules.includes('elided'))) {
+    lines.push("Forms marked elided are the same word with l' or d', which full-text search keeps as one word; those with f are misreadings of a long s. Search with them, but they are no other spelling.");
   }
   if (s.forms.some((f) => f.rules.includes('ocr_tz'))) {
     lines.push('Forms marked ocr_tz are misreadings by the OCR (a printed tz read as ß), not period spellings: search with them, but quote the word with tz.');

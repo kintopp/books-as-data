@@ -17,7 +17,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gunzipSync } from 'node:zlib';
 import { parseArgs } from 'node:util';
-import { frenchPlurals, frenchRuleForms } from '../src/lib/spelling_rules_fr.js';
+import { canElide, frenchPlurals, frenchRuleForms } from '../src/lib/spelling_rules_fr.js';
 import { longSAsF, longSKept } from '../src/lib/spelling_list.js';
 import { SPELLING_TERM_MIN_LEN, SPELLING_TERM_MAX_LEN } from '../src/config.js';
 
@@ -29,8 +29,12 @@ const ALL_RECORDS = { early: 65166, late: 93801 };
 const MAX_LATE_SHARE = 0.03;
 // Everyday German words, which a search for one of them more likely means.
 const GERMAN_TOO = new Set(`
+  abolition abonnement ache affirmatif agitation ale aller alternative ambulante amendement analogie anarchie anime ans
+  apparat appellation arbitrage arche archive are argumentation arien armes artillerie attentat attribut auge
   administration assistent association astronomie auguste bise dimension dispensation disposition dissertation district
-  exclusive explosion grosse grosses historien illustration liste magister magistrat manifeste mission offensive passive
+  examen exclusive explosion extra halte harmonie hart heu horde hure intelligente interne intervention intime ire italiens
+  occidentale ode offerte orange orbe ordre organe orient oriental original originale ovale urne
+  grosse grosses historien illustration liste magister magistrat manifeste mission offensive passive
   pause pension phase position positive post protestation provision quasi renaissance respect reste restitution saison
   saline sein signal sils solide solo sonde sorte stade stagnation statut sterling subalterne substitut substitution subtile
   successive suspension symbole synode transport transporte tresse version vision visitation
@@ -187,13 +191,13 @@ const isWord = (f) => (printed.get(f)?.texts.size ?? 0) >= MIN_TEXTS || filedUnd
 const longSTraps = [...new Set([...searched].filter((w) => longSAsF(w) !== w).map(longSAsF).filter(isWord))].sort(byText);
 save('french-long-s-traps.tsv', longSTraps);
 
-// So that a search for raison, which has no old spelling, is known to be French.
+// So that a search for raison or horlogerie, which have no old spelling, is known to be French.
 const lemmas = [...pairs].flatMap(([lemma, { tagged }]) => {
   const texts = new Set([...tagged.values()].flatMap((e) => [...e.texts]));
   return [...(texts.size >= MIN_TEXTS ? [lemma, ...frenchPlurals(lemma)] : []), ...[...tagged].filter(([, e]) => e.texts.size >= MIN_TEXTS).map(([f]) => f)];
 });
 const known = new Set([...wiki.keys(), ...lem17.map((l) => l.split('\t', 1)[0])]);
-const longSWords = [...new Set(lemmas)].filter((w) => modern.has(w) && fits(w) && longSKept(w) !== w && !known.has(w) && !GERMAN_TOO.has(w)).sort(byText);
-save('french-long-s-words.tsv', longSWords);
+const furtherWords = [...new Set(lemmas)].filter((w) => modern.has(w) && fits(w) && (longSKept(w) !== w || canElide(w)) && !known.has(w) && !GERMAN_TOO.has(w)).sort(byText);
+save('french-words.tsv', furtherWords);
 const wikiCount = [...wiki.values()].reduce((n, s) => n + s.size, 0);
-console.error(`Wikisource: ${wikiCount} spellings of ${wiki.size} words; LEM17: ${count} of ${lem17.length}; ${traps.length} words with traps; ${longSTraps.length} f-forms that are words; ${longSWords.length} further words with a long s`);
+console.error(`Wikisource: ${wikiCount} spellings of ${wiki.size} words; LEM17: ${count} of ${lem17.length}; ${traps.length} words with traps; ${longSTraps.length} f-forms that are words; ${furtherWords.length} further words`);

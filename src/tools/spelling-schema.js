@@ -13,9 +13,9 @@ import {
 } from '../config.js';
 
 // The emitted JSON Schema drops the length and pattern checks under a transform,
-// so the term's description states the bounds.
+// so the term's description states the bounds. Full text matches the straight apostrophe only.
 const wordOf = (re, message) => z.string()
-  .transform((s) => s.normalize('NFC').trim())
+  .transform((s) => s.normalize('NFC').trim().replaceAll('’', "'"))
   .pipe(z.string().min(SPELLING_TERM_MIN_LEN).max(SPELLING_TERM_MAX_LEN).regex(re, message));
 const word = wordOf(/^\p{L}+(?:[ '-]\p{L}+)*$/u,
   'letters only; a space, hyphen or apostrophe only between two letters');

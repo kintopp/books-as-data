@@ -2,7 +2,7 @@
 // called in the facet, whether the outside dictionaries cover it, and where its forms come from.
 
 import { germanLongS, ruleForms, tzAsSz } from './spelling_rules.js';
-import { frenchRuleForms } from './spelling_rules_fr.js';
+import { elidedForms, frenchRuleForms } from './spelling_rules_fr.js';
 import { latinHeadwords, latinSpellings, listedSpellings, longSKept, longSMisread, withLigatures } from './spelling_list.js';
 import { SPELLING_LONG_S_BEFORE, SPELLING_MAX_RULE_FORMS, SPELLING_OCR_SURE_LETTERS } from '../config.js';
 
@@ -15,7 +15,7 @@ import { SPELLING_LONG_S_BEFORE, SPELLING_MAX_RULE_FORMS, SPELLING_OCR_SURE_LETT
  * @property {{sure: boolean, ambiguous: boolean}|null} listed  null when no word list has it
  * @property {boolean} [pastCap]
  */
-// Each `suggest` takes the term, the first year counted and the used forms, and returns { suggestions, traps, listed, headwords }: `listed` says whether a word list has the term,
+// Each `suggest` takes the term, the first year counted, the used forms and whether full text is searched, and returns { suggestions, traps, listed, headwords }: `listed` says whether a word list has the term,
 // `headwords` names the dictionary forms of a term that is an ending of theirs: the one it was looked up
 // under, or all it can be, itself first if it is one.
 
@@ -61,7 +61,7 @@ function german(term, _yearFrom, used) {
 
 // Wikisource has the old plurals under the modern plural only, so that is looked up too. When
 // that plural is mostly another word (mais for mai), so are its spellings.
-function french(term, yearFrom, used) {
+function french(term, yearFrom, used, fullText) {
   const ruled = frenchRuleForms(term);
   const plurals = ruled.forms.filter((f) => f.rules.join() === 'plural');
   const list = listedSpellings(term, 'fr');
@@ -71,10 +71,17 @@ function french(term, yearFrom, used) {
   };
   const old = [...ofList(list), ...plurals.flatMap(ofPlural)];
   const found = { suggestions: [...ofRules(ruled), ...old], traps: list.traps, listed: old.length > 0, headwords: [] };
-  if (yearFrom >= SPELLING_LONG_S_BEFORE) return found;
-  const printed = printedForms(term, used, found);
-  const misread = ofOcr(longSMisread(printed, 'fr'), 'ocr_long_s');
-  return withLongS(printed, { ...found, suggestions: [...found.suggestions, ...misread] }, longSKept);
+  const printed = printedForms(term, used.filter((f) => !f.includes("'")), found);
+  const hasLongS = yearFrom < SPELLING_LONG_S_BEFORE;
+  const misread = hasLongS ? ofOcr(longSMisread(printed, 'fr'), 'ocr_long_s') : [];
+  const read = { ...found, suggestions: [...found.suggestions, ...misread] };
+  const all = hasLongS ? withLongS(printed, read, longSKept) : read;
+  if (!fullText) return all;
+  // Last, so that every reading of the word is in it: l'histoire, l'hiftoire, l'hiſtoire.
+  const readings = [...printed, ...misread.filter((s) => s.group === 'respell').flatMap((s) => s.forms), ...(hasLongS ? changed(printed, longSKept) : [])];
+  const forms = [...new Set(elidedForms(readings, term))];
+  const elided = { forms, origin: ['rule'], rules: ['elided'], group: 'respell', listed: null, pastCap: false };
+  return forms.length ? { ...all, suggestions: [...all.suggestions, elided] } : all;
 }
 
 const ligated = (forms) => changed(forms, withLigatures);

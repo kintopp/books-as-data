@@ -78,6 +78,13 @@ export function frenchPlurals(term) {
   return [/(?:eau|eu|au)$/i.test(word) ? `${word}x` : `${word}s`];
 }
 
+/** Whether l' and d' can stand before a word; an h that forbids it (hasard) is not told apart, and costs nothing. */
+export const canElide = (word) => new RegExp(`^[h${V}æ]`, 'i').test(word);
+
+/** The forms with an elided article or preposition, which full text keeps as one word. A plural takes d' only. */
+export const elidedForms = (forms, term) => forms.filter(canElide)
+  .flatMap((f) => (/[sxz]$/i.test(f) && !/[sxz]$/i.test(term) ? [`d'${f}`] : [`l'${f}`, `d'${f}`]));
+
 /**
  * Spellings of `term` and of its plural, in rule-table order; the plural itself and every
  * form made from it carry the rule id `plural`.
