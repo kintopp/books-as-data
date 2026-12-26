@@ -1,0 +1,120 @@
+# Latin words of 1700-1899 that LiLa and Whitaker lack, or whose old spelling they lack.
+# Read off the commonest unexplained words of the Noscemus texts and checked by hand.
+# class (N noun, A adjective), endings, then the stems: one per spelling; j is i, v is u.
+N	us i o um e os orum is	oesophag	aesophag
+N	us i o um e os orum is	hydrocephal
+N	us i o um e os orum is	ptyalism	ptialism
+N	us i o um e os orum is	lobul
+N	a ae am arum as is	chemi	chymi	chimi
+N	a ae am arum as is	alchemi	alchymi	alchimi
+N	a ae am arum as is	pharmacopoe	pharmacopae	pharmacopoei	pharmacope
+N	a ae am arum as is	plethor	pletor
+N	a ae am arum as is	fibrill
+N	a ae am arum as is	petechi
+N	a ae am arum as is	penumbr
+N	a ae am arum as is	protuberanti
+N	a ae am arum as is	efflorescenti
+N	a ae am arum as is	hemiplegi
+N	a ae am arum as is	hemiplexi
+N	a ae am arum as is	aphoni
+N	um i o a orum is	rectangul
+N	um i o a orum is	uesicatori
+N	um i o a orum is	pericarpi
+N	um i o a orum is	pediluui
+N	um i o a orum is	perinae	perine
+N	um i o a orum is	periheli
+N	um i o a orum is	apheli
+N	um i o a orum is	elixiri
+N	um i o a orum is	oxygeni	oxigeni
+N	on i o a orum is	phaenomen	phoenomen	phenomen
+N	on i o a orum is	gangli
+N	x gis gi gem ge ges gum gibus	laryn	larin
+N	x gis gi gem ge ges gum gibus	pharyn	pharin
+N	sis sin sim si sibus ses	haemopty	haemopti
+N	sis sin sim si sibus ses	exosto
+N	sis sin sim si sibus ses	epiphy
+N	ma matis mati mate mata matum matibus	pathe
+N	ma matis mati mate mata matum matibus	clys
+N	ns ntis nti ntem nte ntes ntium ntia ntibus	coefficie
+N	io ionis ioni ionem ione iones ionum ionibus	excret
+N	io ionis ioni ionem ione iones ionum ionibus	uenaesect	uenesect
+N	io ionis ioni ionem ione iones ionum ionibus	perspirat
+N	io ionis ioni ionem ione iones ionum ionibus	deglutit
+N	io ionis ioni ionem ione iones ionum ionibus	ramificat
+N	io ionis ioni ionem ione iones ionum ionibus	suct
+N	io ionis ioni ionem ione iones ionum ionibus	decomposit
+N	io ionis ioni ionem ione iones ionum ionibus	resorpt
+N	io ionis ioni ionem ione iones ionum ionibus	sanguificat
+A	us a um i ae o am os as orum arum is e	chemic	chymic	chimic
+A	us a um i ae o am os as orum arum is e	spasmodic
+A	us a um i ae o am os as orum arum is e	scorbutic
+A	us a um i ae o am os as orum arum is e	antiscorbutic
+A	us a um i ae o am os as orum arum is e	exanthematic
+A	us a um i ae o am os as orum arum is e	symptomatic
+A	us a um i ae o am os as orum arum is e	idiopathic
+A	us a um i ae o am os as orum arum is e	diagnostic
+A	us a um i ae o am os as orum arum is e	gastric
+A	us a um i ae o am os as orum arum is e	epigastric
+A	us a um i ae o am os as orum arum is e	hypogastric
+A	us a um i ae o am os as orum arum is e	mesenteric
+A	us a um i ae o am os as orum arum is e	pancreatic
+A	us a um i ae o am os as orum arum is e	thoracic
+A	us a um i ae o am os as orum arum is e	cystic
+A	us a um i ae o am os as orum arum is e	sclerotic
+A	us a um i ae o am os as orum arum is e	peristaltic
+A	us a um i ae o am os as orum arum is e	drastic
+A	us a um i ae o am os as orum arum is e	anthelmintic	antihelmintic
+A	us a um i ae o am os as orum arum is e	phlogistic
+A	us a um i ae o am os as orum arum is e	antiphlogistic
+A	us a um i ae o am os as orum arum is e	emmenagog
+A	us a um i ae o am os as orum arum is e	febrifug
+A	us a um i ae o am os as orum arum is e	uitriolic
+A	us a um i ae o am os as orum arum is e	alkalin	alcalin
+A	us a um i ae o am os as orum arum is e	alcalic
+A	us a um i ae o am os as orum arum is e	phosphoric
+A	us a um i ae o am os as orum arum is e	sulphuric	sulfuric
+A	us a um i ae o am os as orum arum is e	nitric
+A	us a um i ae o am os as orum arum is e	empyreumatic
+A	us a um i ae o am os as orum arum is e	prismatic
+A	us a um i ae o am os as orum arum is e	hemisphaeric	hemispheric
+A	us a um i ae o am os as orum arum is e	algebraic
+A	us a um i ae o am os as orum arum is e	barometric
+A	us a um i ae o am os as orum arum is e	microcosmic
+A	us a um i ae o am os as orum arum is e	generic
+A	us a um i ae o am os as orum arum is e	inflammatori
+A	us a um i ae o am os as orum arum is e	urinari
+A	us a um i ae o am os as orum arum is e	secretori
+A	us a um i ae o am os as orum arum is e	gelatinos
+A	us a um i ae o am os as orum arum is e	gangraenos	gangrenos
+A	us a um i ae o am os as orum arum is e	scrophulos	scrofulos
+A	us a um i ae o am os as orum arum is e	uariolos
+A	us a um i ae o am os as orum arum is e	oedematos	aedematos
+A	us a um i ae o am os as orum arum is e	tendinos
+A	us a um i ae o am os as orum arum is e	tuberculos
+A	us a um i ae o am os as orum arum is e	ichoros
+A	us a um i ae o am os as orum arum is e	urinos
+A	us a um i ae o am os as orum arum is e	saponace
+A	us a um i ae o am os as orum arum is e	crustace
+A	us a um i ae o am os as orum arum is e	excrementiti	excrementici
+A	us a um i ae o am os as orum arum is e	colliquatiu
+A	us a um i ae o am os as orum arum is e	palliatiu
+A	us a um i ae o am os as orum arum is e	sedatiu
+A	is e i em es ia ium ibus	pulmonal
+A	is e i em es ia ium ibus	dorsal
+A	is e i em es ia ium ibus	umbilical
+A	is e i em es ia ium ibus	axillar
+A	is e i em es ia ium ibus	muscular
+A	is e i em es ia ium ibus	iugular
+A	is e i em es ia ium ibus	officinal
+A	is e i em es ia ium ibus	uaginal
+A	is e i em es ia ium ibus	nasal
+A	is e i em es ia ium ibus	uertebral
+A	is e i em es ia ium ibus	cortical
+A	is e i em es ia ium ibus	saliual
+A	is e i em es ia ium ibus	bronchial
+A	is e i em es ia ium ibus	pineal
+A	is e i em es ia ium ibus	occipital
+A	is e i em es ia ium ibus	arsenical
+A	is e i em es ia ium ibus	antimonial
+A	is e i em es ia ium ibus	refrangibil
+A	is e i em es ia ium ibus	pyriform	piriform

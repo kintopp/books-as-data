@@ -828,6 +828,7 @@ aeclesia	l:ecclesi:ae,a,am,arum,as,is,js
 aecor	l?:aequor:e,,a,is,um,ibus,i
 aecum	=:aecum:	l?:aequ:a,o,um,i,is,orum	r:ec:a,um,i,o,is	=?:aec:is,i,o
 aecus	=:aec:is,us,i,o,ae,e	l?:aequ:e,a,o,um,i,is,as,us,am,os,ae	r:ec:e,a,um,i,o,us,am,os,is,ae,as	r:oec:o,us,is	l?:aiqu:e,i	=?:aecum:
+aedematosus	=:aedematos:os,o,is,us	l:oedematos:o,us,i,is,os,a,um,ae,am,orum
 aedes	=:aed:es,ibus,ium,em,e,i,is,eis	r:ed:i,e,es,is,em,ibus,ium,um	l?:aid:e,es,em,i	=?:aedum:
 aedicula	=:aedicul:a,am,as,ae,is,arum
 aedifex	=:aedificis:	=?:aedific:ium,es,i
@@ -973,6 +974,7 @@ aesentia	r:esentia:,m
 aesia	r:esia:m,,e
 aesium	r:esi:o,a,um,i
 aesius	r:esi:e,am,a,o,us,um,ae,i
+aesophagus	=:aesophag:i,um,o,us	l:oesophag:i,um,o,us,e
 aestas	=:aesta:te,tem,tis,s,tes,ti	r:esta:te,tis,s,tem,tes,ti,tibus,tum
 aestifer	=:aestifer:,i,o,os,um
 aestimabilis	=:aestimabil:is,i,e,em
@@ -1260,16 +1262,18 @@ alburnus	=:alburn:um,o,i,os
 albus	=:alb:o,i,us,os,orum,e,a,um,is,ae,am,as	l?:al:uum,vum,ui,vi,uo,uus,vus,vo,uos,vos
 alcaeus	=:alcaea:m,
 alcali	=:alcali:	r:alchali:
-alcalinus	=:alcalin:a,o,is,um,ae,i,am,us,orum,os,as
+alcalicus	=:alcalic:o,a,is,i,um,ae,am
+alcalinus	=:alcalin:a,o,is,um,ae,i,am,us,orum,os,as	l:alkalin:i,o,is,a,um,ae,am,us,e,orum,os,arum
 alcanna	=:alcanna:	r:alcana:
 alce	=:alc:es,e,is,en,ae	=?:alcum:	r:alche:,s
 alcea	=:alcea:,e,m
 alces	=:alc:es,e,is,em,ium,i,ibus	=?:alcum:	r:alch:e,es,i
 alcha	=:alcha:	r:alc:is,a,ae,am
-alchemia	=:alchemia:e,
-alchimia	=:alchimia:e,,m	r:alchymia:,e,m
+alchemia	=:alchemia:e,	l:alchymia:,e,m	l:alchimia:e,,m
+alchimia	=:alchimia:e,,m	l:alchymia:,e,m	l:alchemia:e,
 alchimilla	=:alchimilla:,e
 alchimista	=:alchimista:e,rum
+alchymia	=:alchymia:,e,m	l:alchemia:e,	l:alchimia:e,,m
 alcion	=:alcion:	l?:alcyon:ium,,em,es,e,um	l:halcyon:	r:altion:
 alcohol	=:alcohol:,e,is,i	r:alchohol:
 alcus	=:alc:o,us	=?:alc:e,is,um,i
@@ -1306,6 +1310,7 @@ alfa	=:alfa:	l?:alph:a,is,ae
 alfus	r:alph:os,i,o,is,us,um,e
 alga	=:alg:a,ae,am,as,is,arum
 algebra	=:algebra:,e,m,i
+algebraicus	=:algebraic:a,as,ae,is,am,e,arum,um,o,us
 algens	=:algen:tibus,tis,ti,tem,tes,s,tia,te
 algia	=:algia:,e
 algidum	=:algidum:	=?:algid:a,o,is,i
@@ -1363,6 +1368,7 @@ alitus	=:alitu:um,s,	l?:alt:um,us,i,os	l?:halit:us,um,u,ibus,uum,ui	=?:alit:um,i
 alium	=:alium:	=?:ali:a,is,js,o,j,i,orum,	l?:alli:um,o,j,a,,i,orum,js,is	l?:ale:a,o,is,i,um	l?:alle:um,o,i,a	l?:aliom:
 alius	=:ali:a,is,ud,as,js,o,j,i,os,ae,am,orum,us,um	=?:ali:s,	r:alli:um,o,j,a,,i,orum,s,js,is
 aliuus	=:ali:uo,ve,ue,uus,ui
+alkalinus	=:alkalin:i,o,is,a,um,ae,am,us,e,orum,os,arum	l:alcalin:a,o,is,um,ae,i,am,us,orum,os,as
 alla	=:alla:	r:al:is,arum,ae,as,a,am	=?:all:is,as,ae,am,arum	r:halla:
 allapsus	=:allapsu:s,	=?:allaps:i,um,os
 allatura	=:allatura:	=?:allatur:am,ae,as,is
@@ -2059,6 +2065,7 @@ anterium	=:anteri:o,a	=?:anteriorum:
 antes	=:antes:	=?:ant:e,i,em
 antesignanus	=:antesignan:us,i,os,o,um,is
 antha	r:ant:is,a,as,ae,am,arum
+anthelminticus	=:anthelmintic:a,is,o,um,i,am,ae,as	r:anthelminthic:a,is,ae,um
 anthemis	=:anthemi:dis,s,de,di	l?:anteme:
 anthemum	=:anthem:i,a	=?:anthemis:
 anthera	=:anther:is,ae,as,a,arum,am
@@ -2094,7 +2101,9 @@ antidotarius	=:antidotari:o,um,j,is
 antidotos	=:antidoto:s,n	=?:antidot:is,um,o,i,orum,e	l:antidotus:
 antidotum	=:antidot:is,um,a,o,i,orum
 antidotus	=:antidot:is,um,us,o,i,os,orum,e	l:antidoton:
+antihelminticus	l:anthelmintic:a,is,o,um,i,am,ae,as
 antilucanus	l?:antelucan:o,is,i,a,um,ae,as
+antimonialis	=:antimonial:is,ibus,ia,i,ium,e,es
 antimonium	=:antimoni:i,o,um,j
 antio	=:antio:,nem,ne
 antipagmentum	l?:antepagment:is,a
@@ -2103,6 +2112,7 @@ antipatia	r:antipathi:a,am,ae,as,is
 antiperistasis	=:antiperistasis:	=?:antiperistasi:
 antipharmacon	l:antipharmac:um,a,is,i,o
 antipharmacum	=:antipharmac:um,a,is,i,o
+antiphlogisticus	=:antiphlogistic:a,is,am,um,orum
 antiphona	=:antiphon:a,is
 antiphonum	=:antiphon:is,a
 antiphonus	=:antiphon:is,a
@@ -2123,6 +2133,7 @@ antiquus	=:antiqu:is,orum,i,os,o,um,us,e,a,ae,am,iores,issimis,issima,ioribus	l?
 antirrhinon	=:antirrhin:um,on,i,o	l?:anarrhinon:
 antis	=:ant:e,i,em	=?:ant:um,eis
 antiscius	=:antisci:a,um,orum,js,o,j
+antiscorbuticus	=:antiscorbutic:a,is,arum,ae,um,orum,o,am,as
 antisepticum	=:antiseptic:a,is,um,orum
 antisepticus	=:antiseptic:a,is,um,orum
 antispasmodicum	=:antispasmodic:a,is,um,o
@@ -2182,7 +2193,9 @@ apetitiuus	r:appetiti:ua,uae,uam,va,ue
 apex	=:ap:ice,icem,icibus,ices,ex,icis,ici,icum
 aphaca	=:aphac:a,is,am	l?:aphace:
 aphace	=:aphace:	l?:aphac:a,is,am
+aphelium	=:apheli:o,um,i,a,is,orum
 apheta	=:apheta:,e
+aphonia	=:aphonia:,m,e
 aphorisma	=?:aphorism:is,um
 aphorismus	=:aphorism:o,i,orum,os,is,um,us
 aphorus	=:aphori:s,
@@ -2724,6 +2737,7 @@ arrogantia	=:arrogantia:,m,e	=?:arrogantium:
 ars	=:ar:te,tis,tem,s,tes,tium,tibus,ti	=?:artum:
 arsa	=:arsa:	=?:arsis:
 arsen	=:arsen:i,
+arsenicalis	=:arsenical:is,i,e,es,ibus,ia,em,ium
 arsenicon	=:arsenic:um,i,o,a
 arsenicum	=:arsenic:um,i,o,a
 arsis	=:arsis:	=?:ars:e,i,um
@@ -3352,6 +3366,7 @@ axila	=:axilis:	r:axill:is,a,am,ae,as,arum
 axilis	=:axilis:	r:axill:is,e
 axilla	=:axill:is,a,am,ae,as,arum
 axillae	=:axillae:	r:axille:
+axillaris	=:axillar:es,ibus,is,i,em,ia,ium
 axio	=:axio:	l?:asio:,nem,ne
 axioma	=:axioma:,ta,te,tis,tum,tibus,ti
 axis	=:ax:is,em,e,i,es,im,ium,ibus	l?:ass:e,i,um,is,es,ibus,em,ium,im	=?:axum:
@@ -3550,6 +3565,7 @@ baria	=:baria:,e,m	=?:bari:is,js
 baritus	l:barritu:s,m,
 barium	=:bari:a,j,is,js,o,um,orum,i
 baro	=:baro:,nes,num,nem,ne,nibus,ni,nis	l?::varo,uaro,varine	r:barro:
+barometricus	=:barometric:a,ae,is,am,as
 barometrum	=:barometr:o,i,um,is,orum,a
 baronus	=?:baron:um,e,i,is
 barra	r:bar:a,is,as,am,ae	=?:barris:
@@ -4149,6 +4165,7 @@ brocus	l?:broch:i,is,us,e
 brodium	=:brodi:o,um,j,i,a,is,orum
 bromos	=:brom:os,um,o,i
 bromus	=:brom:os,um,o,i
+bronchialis	=:bronchial:es,is,ibus,ium,e,i
 bronchium	=:bronchi:a,orum,is,js,um
 bronchum	=:bronch:i,um,o,is
 bronchus	=:bronch:i,um,us,os,o,is	l?:broch:i,is,us,e
@@ -5771,8 +5788,8 @@ chelydros	=:chelydros:	l:chelydr:is,um,o,us,i	r:chelidros:
 chelydrus	=:chelydr:os,is,um,o,us,i
 chema	=:chema:,m,e,s	l?:cheme:
 cheme	=:cheme:	l?:chema:,m,e,s
-chemia	=:chemia:e,,m
-chemicus	=:chemic:a,is,ae,i,o,am,e,orum,um,as,us,os,arum	l?:chimic:a,i,is,o,orum,um,am,us,ae,e,arum
+chemia	=:chemia:e,,m	l:chymia:e,,m	l:chimia:e,m
+chemicus	=:chemic:a,is,ae,i,o,am,e,orum,um,as,us,os,arum	l:chymic:a,is,orum,o,um,i,us,ae,e,am,os,as,arum	l:chimic:a,i,is,o,orum,um,am,us,ae,e,arum
 chenalopeces	=:chenalopeces:	=?:chenalopece:
 chenalopex	=:chenalopece:s,
 cheragra	l:chiragra:,e,m,s
@@ -5792,8 +5809,8 @@ chilias	=:chilia:des,s,dis
 chilo	=:chilo:	l?:cilo:
 chilosus	=:chilos:a,i	r:chylos:a,us,i,o,is,um,ae,am,as
 chimera	=:chimera:,m,e,s	r:chimaer:a,as,ae,is,am,arum
-chimia	=:chimia:e,m	r:chymia:e,,m
-chimicus	=:chimic:a,i,is,o,orum,um,am,us,ae,e,arum	r:chymic:a,is,orum,o,um,i,us,ae,e,am,os,as,arum	l?:chemic:a,is,ae,i,o,am,e,orum,um,as,us,os,arum
+chimia	=:chimia:e,m	l:chemia:e,,m	l:chymia:e,,m
+chimicus	=:chimic:a,i,is,o,orum,um,am,us,ae,e,arum	l:chymic:a,is,orum,o,um,i,us,ae,e,am,os,as,arum	l:chemic:a,is,ae,i,o,am,e,orum,um,as,us,os,arum
 chiminus	r:cimin:i,um,o,e
 china	=:chin:ae,a,am,arum,is,as	r:cin:is,a,ae,am,arum,as
 chinea	r:cine:a,is
@@ -5912,7 +5929,9 @@ chyer	r:chi:ro,er
 chylificatio	=:chylificatio:nis,ne,,nem,ni
 chylosus	=:chylos:a,us,i,o,is,um,ae,am,as
 chylus	=:chyl:i,um,us,o,e	r:chil:i,is,um,us,o
-chymica	=:chymic:a,is,ae,am,as,arum
+chymia	=:chymia:e,,m	l:chemia:e,,m	l:chimia:e,m
+chymica	=:chymica:	=?:chymic:is,ae,am,as,arum
+chymicus	=:chymic:a,is,orum,o,um,i,us,ae,e,am,os,as,arum	l:chemic:a,is,ae,i,o,am,orum,e,um,as,us,os,arum	l:chimic:a,i,is,o,orum,um,am,us,ae,e,arum
 chymisticus	=:chymistica:,m
 chymosus	=:chymos:is,a,i	r:cymos:is,i,um,o,a
 chymus	=:chym:i,um,us,o,os,is,orum	r:chim:i,um,us,o
@@ -6343,6 +6362,7 @@ clymenus	=?:clymen:um,o,i	l:clymenon:
 clypeolum	=:clypeol:i,is,um
 clypeum	=:clype:i,um,is,orum	=?:clype:o,a	l?:clipe:i,o,um,is	l?:clupea:
 clypeus	=:clype:i,um,us,os,is,orum	=?:clypeo:	l?:clipe:i,o,um,us,os,is
+clysma	=:clysma:ta,tibus,te,,tis,tum,ti
 clyster	=:clyster:e,es,ibus,em,,um,i,is	l:clister:e,ibus,es	=?:clysterium:
 clystera	=?:clyster:um,is
 clysterium	=:clysteri:a,orum,js,um,o,is	=?:clysteri:
@@ -6452,6 +6472,7 @@ codicillus	=:codicill:is,os,o,i,um,us
 codum	=:cod:i,um,is,o	=?:coda:
 coec	=:coec:	r:caec:a,um,is,os,i,e	=?:coec:um,a,i,is,os	r:cec:,i,um,a,e,is,os
 coecas	=:coec:um,a,i,is,os,as	r:cec:i,um,a,e,is,os,as
+coefficiens	=:coefficien:tes,s,tium,tem,tis,tibus,te,ti
 coel	=:coel:	r:cel:	l?:cael:	r:coell:
 coelebs	=:coelebs:	l:cael:ebs,ibem,ibes,ibe	l:celebs:
 coeles	=:coel:ites,itum,itibus,es	l:cael:itum,ites,itibus,es,itis
@@ -6630,6 +6651,7 @@ collimitium	=:collimiti:o,um,a
 collina	=:collin:is,a,ae,as	=?:collinum:
 collinus	=:collin:a,um,us,ae	=?:collin:is,e,i,o,as	r:colin:i,us,um
 colliquatio	=:colliquatio:,nem,ne,nis,nes,nibus
+colliquatiuus	=:colliquati:va,vo,vus,vi,ua,vos,vis,ui,vam,uo
 colliquefactus	=:colliquefact:um,a,ae
 colliquia	=:colliqui:is,as
 collirium	=:colliri:um,o,a,is	l:collyri:um,a,js,o,is,j,i,orum
@@ -8088,6 +8110,7 @@ corsus	=:cors:o,i,a,e,us,is,um
 cortal	=:cortal:ium,es,is
 cortex	=:cort:ice,ex,icem,icis,ices,icibus,icum,ici
 cortica	=:cortica:	=?:corticis:
+corticalis	=:cortical:is,i,em,es,e,ium,ibus
 corticatus	=:corticat:a,is,ae,um,us,am,i
 corticeus	=:cortice:a,am,o,um,is,ae,us	l:corticia:
 corticius	=:corticia:	l:cortice:a,am,o,um,is,ae,us
@@ -8422,6 +8445,7 @@ cruralis	=:crural:is,i,es,e,em,ibus,ium,ia
 crus	=:cru:ra,ribus,rum,s,re,ris,ri,rium
 crusculum	=:cruscul:a,is
 crusta	=:crust:a,am,as,ae,is,arum	=?:crustum:
+crustaceus	=:crustace:a,us,is,o,um,i,orum,ae,am,os,as
 crustallinum	l?:crystallin:um,i,a,o,is,orum
 crustallinus	l?:crystallin:um,i,a,us,o,ae,am,is,e,os,as,orum	l?:cristallin:um,us,a,o,i,e,ae,is,am
 crustallum	l?:crystall:i,o,um,is,orum,a
@@ -8823,6 +8847,7 @@ cyra	=:cyra:	r:cir:a,is,am,ae
 cyrenaicus	=:cyrenaic:i,us,o,um,am,a
 cyrius	r:ciriu:s,m
 cysa	r:cis:a,is,am,ae
+cysticus	=:cystic:us,a,i,o,um,is,ae,os,am,as
 cystis	=:cystis:	=?:cysti:de,dis,,dem,di,des	r:cist:is,i,e,um
 cytinus	=:cytin:i,us,o,os,is,um,orum
 cytis	r:cit:e,um,i,is,ium,es,em,ibus,im
@@ -9001,6 +9026,7 @@ decolor	=:decolor:,es,em,e,ibus,i,is
 decoloratio	=:decoloratio:,ne,nes
 decolorus	=?:decolor:e,i,a,is
 decom	=:decom:	l?:dec:orum,i,o,um,a,is
+decompositio	=:decompositio:ne,nem,,nis,ni
 decompositus	=:decomposit:is,a,o,ae,i,um,us
 decor	=:decor:em,,es	=?:decor:e,um,is,i,ibus
 decoratio	=:decoration:e,em,i
@@ -9120,6 +9146,7 @@ defunctus	=:defunct:i,orum,o,us,is,um,os,a,ae,am
 dega	=:dega:	=?:deg:is,am,as
 degener	=:degener:,es,em,e,is,i,ibus,um
 degeneratio	=:degeneratio:,ne,nem,nes,nis,ni
+deglutitio	=:deglutitio:ne,,nem,nis,ni
 degressus	=:degressu:s,m
 degustatio	=:degustatio:ne,
 dehonestamentum	=:dehonestament:a,o,is
@@ -9508,6 +9535,7 @@ diaetetice	=:diaetetice:,n,s	l:diaetetica:,m	=?:diaetetic:is,um,as,ae
 diaeteticus	=:diaetetic:a,is,o,e,am,um,as,us,orum,ae,i,os
 diagalanga	=:diagalanga:e,
 diagnosis	=:diagnosi:,s,m
+diagnosticus	=:diagnostic:a,is,orum,um,am,i
 diagonalis	=:diagonal:em,is,i,es,ium,ibus
 diagoni	=:diagoni:os,ae	=?:diagoni:j,orum,i,a,is
 diagonion	=:diagonion:	l?:diagonios:
@@ -10100,6 +10128,7 @@ dormitio	=:dormitio:ne,,nem,nis,ni,nes
 dormitorium	=:dormitori:um,a
 dormitorius	=:dormitori:um,a
 doronicum	=:doronic:i,um
+dorsalis	=:dorsal:is,i,ibus,em,es,ium,e,ia
 dorsuale	=:dorsuali:,a
 dorsualis	=:dorsuali:,a
 dorsuarius	=:dorsuariam:	l?:dossuari:um,ae,os,us,j
@@ -10139,6 +10168,7 @@ dragagantum	=:dragagant:i,um
 dragantum	=:dragant:i,um	l?:tragacanth:a,i,um,o	r:draganthum:
 dragma	=:dragm:arum,is,a,as,am,ae
 drama	=:drama:ta,,te,tis
+drasticus	=:drastic:a,is,um,o,orum,i,am
 drey	=:drey:	r:drei:
 dromadarius	l?:dromedari:os,um,i,orum
 dromas	=:dromad:es,em,e,as
@@ -10398,6 +10428,7 @@ effigiatus	=:effigiatu:m,s
 effigies	=:effigie:m,,s,i
 effigium	=?:effigi:a,o
 efflatus	=:efflatu:m,s,
+efflorescentia	=:efflorescenti:a,ae,is,as,am,arum,js
 effluentia	=:effluentia:,m
 effluuium	=:efflu:via,viis,uium,viorum,vium,uia,uio,vio,uijs,uij,uiis,vii,uiorum
 effluus	=:efflu:e,i
@@ -10533,6 +10564,7 @@ elisio	=:elisio:,nem,ne,nes
 elius	=:eli:e,am,a,us,o,i,j,um,os	r:heli:o,a,us,um	r:elli:us,a,um,o	r:aeli:us,o,um
 elix	=:eli:ces,x,cem,cum,cium	=?:elic:i,e,is	r:heli:ces,cis,cem,x,ce,cum,cibus,ci
 elixatio	=:elixatio:,ne,nem,ni,nis,nes
+elixirium	=:elixiri:um,i,a,o,is
 elixum	=:elixum:	=?:elix:a,is,i,o,orum
 elixus	=:elix:a,is,um,ae,i,us,as,os,o,am,orum,e,arum
 elleborine	=:elleborine:	l:helleborine:
@@ -10614,6 +10646,7 @@ emissicius	l:emissiti:j,js,is,a,os
 emissio	=:emissio:ne,,nem,nis,nes,ni
 emissus	=:emissus:	=?:emissum:
 emitonium	r:hemitoni:a,um,o
+emmenagogus	=:emmenagog:is,a,ae,orum,um,am
 emollitio	=:emollitio:,ne,nem,nis,nes
 emolumentum	=:emolument:o,um,i,a,is
 emortualis	=:emortual:i,em,is,es
@@ -10643,6 +10676,7 @@ emptus	=:emptu:s,	=?:emptum:	r:emtu:m,s
 empyema	=:empyema:te,,tis,ta	r:empiema:
 empyicus	=:empyic:orum,is,o,os
 empyreum	=:empyre:um,o,i	r:empire:um,o
+empyreumaticus	=:empyre:umaticum,umatici,vmaticum,umatica,umaticis,umatico,umaticam
 empyreus	=:empyre:um,o,i,us,as
 emulis	=:emuli:s,
 emulsio	=:emulsio:nes,ne,,nem,nibus,nis,num,ni
@@ -10754,6 +10788,7 @@ epidemialis	=:epidemiali:s,
 epidemicus	=:epidemic:a,e,is,ae,i,o,us,am,orum,um,as,arum,os
 epidermis	=:epidermis:	=?:epiderm:ide,idis,idem,e,idi
 epidimia	=:epidimia:,m,e
+epigastricus	=:epigastric:a,ae,am,is,o
 epiglossis	=:epiglossis:	l?:epiglotti:s,dis,de,dem,,di
 epiglottis	=:epiglottis:	=?:epiglotti:dis,de,dem,,di	r:epiglot:is,i,um	l?:epiglossis:
 epigramma	=:epigramma:ta,,te,tum,tis,tibus	r:epigrama:
@@ -10769,6 +10804,7 @@ epiphania	=:epiphania:,e
 epiphanius	=:epiphania:,e
 epiphonema	=:epiphonema:,te,tis
 epiphora	=:epiphor:as,is,a,am,ae
+epiphysis	=:epiphys:es,is,i,in,im,ibus
 episcopa	=:episcopa:	=?:episcopis:
 episcopales	=:episcopales:	=?:episcopal:is,i,em,e,ibus
 episcopalis	=:episcopal:is,i,em,e,es,ibus
@@ -11082,6 +11118,7 @@ exanimatio	=:exanimatio:,nes
 exanimis	=:exanim:is,es,em,i,e,um
 exanimus	=:exanim:is,i,e,um,a,o,as,os
 exanthema	=:exanthema:ta,tum,tibus,tis,,te,ti
+exanthematicus	=:exanthematic:is,a,ae,arum,as,i,um,os,orum,us,o
 exaratum	=:exarat:a,um,is,i,o,orum
 exasper	=?:exasper:a,o
 exasperatio	=:exasperatio:,ne,nem,nes
@@ -11146,8 +11183,11 @@ excornis	=:excorn:is,es
 excors	=:excor:s,des,dem
 excreatio	=:excreatio:nes,nibus,nem,,ne,ni,nis	l:exscreatio:nes,,ne,nem,nibus
 excreatus	=:excreatu:,m,s	l:exscreatu:
+excrementicius	=:excrementici:a,um	l:excrementiti:a,um,am,ae,us,is,i,o,os,as,orum,j,arum,js
+excrementitius	=:excrementiti:a,um,am,ae,us,is,i,o,os,as,orum,j,arum,js	l:excrementici:a,um
 excrementum	=:excrement:a,um,is,orum,i,o
 excrescentia	=:excrescenti:a,ae,as,am,is,arum,js
+excretio	=:excretio:nes,nem,,ne,nibus,nis,num,ni
 excretorius	=:excretori:a,is,orum,os,i,um,us,o,js,ae,arum
 excretum	=:excret:a,is,o,um,i,orum
 excruciatus	=:excruciatu:s,m
@@ -11275,6 +11315,7 @@ exos	=:exos:	=?:exos:um,i,is	l?:exoss:em,is,es,e
 exosa	=:exos:a,am,ae,as,is
 exossis	=:exoss:em,is,es,e	l?:exos:um,i,,is
 exossus	=:exoss:a,e	r:exos:a,us,um,i,am,ae,os,as,o,is	=?:exossis:
+exostosis	=:exostos:es,i,is,ibus,in
 exosus	=:exos:a,us,um,i,am,ae,os,as,o,is
 exotericus	=:exoteric:is,a,i,arum,orum,ae,as
 exotica	=:exotic:arum,a,is,ae,as,am
@@ -11786,6 +11827,7 @@ feba	=:feb:ae,is
 feber	=:feber:	=?:febr:is,e,i
 febricula	=:febricula:,m,e,s
 febriculosus	=:febriculos:a,us,i,o,is,ae
+febrifugus	=:febrifug:a,o,um,e,is,i,orum,us,am,ae,as
 febrilis	=:febril:is,i,em,es,e,ibus,ium,ia
 febris	=:febr:is,e,ibus,es,ium,em,i,im	=?:februm:
 februarius	=:februari:j,i,o,us
@@ -11949,6 +11991,7 @@ fibella	=:fibell:is,as
 fiber	=:fib:er,ri,ro,rorum,ros	=?:fibr:is,um
 fibra	=:fibr:is,as,arum,ae,a,am	=?:fibrum:
 fibrae	=:fibrae:	r:fibre:
+fibrilla	=:fibrill:is,as,ae,arum,a,am
 fibrinum	=:fibrin:um,i,o,a,is
 fibrinus	=:fibrin:um,i,o,a,is
 fibrosus	=:fibros:a,is,ae,am,um,o,as,us,i,arum,os
@@ -12869,8 +12912,11 @@ ganea	=:gane:ae,am,is,a	=?:ganeum:
 ganeo	=:ganeo:nes,nibus,
 ganeum	=:gane:um,orum	=?:gane:is,o,a
 ganeus	=:ganeorum:	=?:gane:is,o,um
+ganglion	=:gangli:on,o,a,i,is,orum
 gangraena	=:gangraen:a,am,ae,as,is,arum	l:gangren:as,ae,a,am,is
+gangraenosus	=:gangraenos:a,um,ae,o,us,is,i,am,as	l:gangrenosa:
 gangrena	=:gangren:as,ae,a,am,is	l:gangraen:a,am,ae,as,is,arum
+gangrenosus	=:gangrenosa:	l:gangraenos:a,um,ae,o,us,is,i,am,as
 gannitus	=:gannitu:m,s,
 gannum	r:gan:um,a,i,is,o,orum	=?:ganni:
 gannus	=:gann:i,e	r:gan:um,i,is,o,orum,us,e
@@ -12895,6 +12941,7 @@ garum	=:gar:o,i,um,is,a	l?:car:o,um,i,a,is	l:garon:
 garus	=:gar:o,i,um,e,is,us
 garyophyllon	=:garyophyll:orum,i,is,a	l?:caryophyll:orum,i,is,um,o,on,a	=?:garyophyllum:
 garyophyllum	=:garyophyll:orum,i,a,is,um	l?:caryophyll:orum,i,is,um,o,a
+gastricus	=:gastric:a,o,ae,us,i,is,am,um,as,os,orum
 gastritis	=:gastriti:de,s,dem
 gastum	=:gast:i,a
 gasum	=:gasi:,s
@@ -12924,6 +12971,7 @@ geda	=:geda:,m
 gehenna	=:gehenna:e,,m
 gelasinus	=:gelasin:us,is
 gelatina	=:gelatin:a,am,ae,as,is,um
+gelatinosus	=:gelatinos:a,um,o,ae,us,am,is,i,as,orum
 gelatio	=:gelatio:ne,,nis,nem
 geli	=:geli:	r:gelli:
 gelicidium	=:gelicidi:a,js,um,is,o
@@ -12974,6 +13022,7 @@ generatiuus	=:generati:ua,uam,uum,va,uus,uae,vam,ui,uo,uis,uas,vum,uos,vae
 generator	=:generator:,is	=?:generatorum:
 generatrix	=:generatrix:	=?:generatric:em,e,is,es,ibus
 generatus	=:generatu:s,	=?:generatum:
+genericus	=:generic:a,o,um,is,e,am,ae,as,orum,us,i,os
 generositas	=:generosita:te,tem,s,tis
 generosus	=:generos:a,i,um,o,us,e,ae,os,is,am,orum,as
 genes	=:genes:i,is,im,,es
@@ -13602,9 +13651,11 @@ haelix	r:heli:ces,cis,cem,x,ce,cum,cibus,ci
 haema	=:haema:,ti,te	r:aema:
 haematites	=:haematites:	=?:haematit:e,is,em,i	r:hematit:es,is,e
 haematitis	=:haematitis:	=?:haematit:es,e,em,i,idis	r:hematit:es,is,e
+haemoptisis	=:haemoptisi:	l:haemoptys:i,in,is,es
 haemoptoicus	=:haemoptoic:is,os,a,i,o,am,us,orum
 haemoptois	=?:haemopto:e,es,i
 haemoptyicus	l?:haemoptoic:is,os,a,i,o,am,us,orum
+haemoptysis	=:haemoptys:i,in,is,es	l:haemoptisi:
 haemorrhagia	=:haemorrhagi:a,am,is,ae,as,arum	r:hemorrhagia:,m,e,s	r:haemorragia:m,,s	r:hoemorrhagia:m,
 haemorrhoida	=:haemorrhoida:s,rum,	l:haemorroidas:	=?:haemorrhoidis:	l?:haemorroidum:
 haemorrhoidalis	=:haemorrhoidal:is,i,es,em,ibus,ium,ia	r:hemorrhoidalis:
@@ -13859,9 +13910,12 @@ hemiolios	l?:hemiolia:,m
 hemionion	=:hemionion:	l:hemionium:
 hemionium	=:hemionium:	l:hemionion:
 hemiplecticus	=:hemiplectic:i,us
+hemiplegia	=:hemiplegia:,e,m
 hemisperium	=:hemisperi:o,j,um	r:hemispaeri:o,um,j
+hemisphaericus	=:hemisphaeric:a,o,us,um,is,ae,e,am,i,os	l:hemispheric:a,ae,o
 hemisphaerion	=:hemisphaeri:um,o,a,j,i,orum,is,js	r:hemispheri:um,o,j,i,a,is	r:haemisphaeri:um,o,a,j,i,orum	l:emisphaerio:
 hemisphaerium	=:hemisphaeri:um,o,a,j,i,orum,is,js	r:hemispheri:um,o,j,i,a,is	r:haemisphaeri:um,o,a,j,i,orum
+hemisphericus	=:hemispheric:a,ae,o	l:hemisphaeric:a,o,us,um,is,ae,e,am,i,os
 hemistichium	=:hemistichi:o,um,a
 hemitonion	=:hemitoni:a,um,o
 hemitonium	=:hemitoni:a,um,o
@@ -14371,6 +14425,7 @@ hydrargyrus	=:hydrargyr:i,o,um,us,os
 hydraulicus	=:hydraulic:is,a,o,ae,um,am,as,orum,arum,i,os,us
 hydria	=:hydri:a,as,am,ae,is,js
 hydrius	=:hydri:a,as,am,ae,is,js
+hydrocephalus	=:hydrocephal:o,us,i,um,is
 hydrogenium	=:hydrogeni:i,um,o
 hydrographia	=:hydrographia:,e
 hydrographicus	=:hydrographic:is,a,ae
@@ -14439,6 +14494,7 @@ hypodorius	=:hypodori:us,j
 hypogaea	=:hypogae:a,is
 hypogaeum	=:hypogae:a,o,is,i	l:hypogeis:
 hypogaeus	=:hypogae:o,i	=?:hypogaeis:
+hypogastricus	=:hypogastric:a,is,ae,am,o,as,um
 hypogeum	=:hypogeis:	l?:hypogae:a,o,is,i
 hypogeus	=:hypogeis:	r:hypogae:a,o,is,i
 hypomochlion	=:hypomochlion:	r:hypomoclion:
@@ -14521,6 +14577,7 @@ iccius	r:ici:o,a,us,um,i,j,am,as,js,e
 ichneumon	=:ichneumon:,em,is,es,e,um,ibus
 ichnographia	=:ichnographia:,m,e,s
 ichor	=:ichor:,e,em,is,es,ibus,um,i	r:icor:,um,e
+ichorosus	=:ichoros:a,am,ae,o,us,i,um,is
 ichthyocolla	=:ichthyocolla:,m,e
 ichthyophagus	=:ichthyophag:i,os,is
 icium	=:ici:a,um	r:iti:a,o,um,i,j,is,js	=?:ici:o,i,j,js
@@ -14554,6 +14611,7 @@ identitas	=:identita:tem,s,te,tis,tes,ti
 iderus	=:ider:e,i
 idioma	=:idioma:te,,tum,tis,ta,tibus,ti	l?:diomate:
 idiopathia	=:idiopathia:,m
+idiopathicus	=:idiopathic:a,um,ae,o,am,i,is,as,os,e
 idiota	=:idiot:is,as,ae,arum,a,am
 idiotismus	=:idiotism:o,um,i,os,is,orum
 idiotus	=:idiot:is,as,ae,arum,a,am,e
@@ -15490,6 +15548,7 @@ infixio	=:infixio:ne,
 inflammabilis	=:inflammabil:is,i,e,em,es,ia,ium,ibus
 inflammabilitas	=:inflammabilita:s,tem,te
 inflammatio	=:inflammatio:,ne,nem,nes,nibus,nis,ni,num	r:inflamatio:ne,nes,,nibus,nem,nis,num
+inflammatorius	=:inflammatori:a,is,ae,us,o,am,i,um,os,as,arum
 inflammatus	=:inflammat:a,is,o,um,i,us,ae,as,os,am,arum,orum
 inflatio	=:inflatio:,nes,nem,ne,nibus,nis,ni,num
 inflatiuus	=:inflati:ua,ui,uus,vum,uam
@@ -16477,6 +16536,7 @@ iuglans	=::iuglandis,juglandis,juglans,iuglandes,iuglans,iuglandium,iuglandibus,
 iugo	=::jugo,iugo
 iugula	=::iugula,jugula,iugulas,jugulas	=?::iugulis,jugulis
 iugulans	=::iugulandos,jugulans,iugulandi,jugulandum,iugulanda	l::iuglandis,juglandis,juglans,iuglandes,iuglans,iuglandium,iuglandibus,juglandes,iuglandem,juglandem,iuglande,iuglandi,juglandium,juglande
+iugularis	=::jugularis,iugularis,iugulares,jugulari,iugulari,jugularem,jugularium,iugulare,iugularibus,jugulares,jugularibus,jugulare,iugularem,iugularium
 iugulatio	=:iugulatione:m,s
 iugulator	=::jugulatorum,iugulatorum
 iugulum	=::iugulum,iugulo,jugulum,iugula,jugulo,iuguli,iugulis,juguli,iugulorum,jugula,jugulis
@@ -16888,9 +16948,9 @@ lariceus	=:larice:a,is
 laridum	=:larid:um,o,i	l?:lard:um,o,i,a
 laridus	=:larid:um,o,i
 larignus	=:larign:a,ae,is,am,o,um,i
-laringa	=:laringis:	r:laryng:is,a
+laringa	r:laryng:is,a	=?:laringis:
 larinus	=:larin:e,a,us
-larinx	=:larinx:	r:larynx:
+larinx	=:larin:ge,x,gis,gem	l:laryn:gis,gem,x,ge,gi
 larissa	=:larissa:,e
 larix	=:lari:ce,cis,x,ci,cem,ces,cum,cibus	l?:larex:
 laros	=:laro:s,n	=?:lar:um,is,i,e,o,orum	l:larus:
@@ -16898,6 +16958,7 @@ lars	=:lar:s,te,tis	l?:lar:um,es,is,i,e,ibus,,em,ium
 larua	=:lar:va,vae,vas,vis,vam,uas,ua,uis,uae,uam,varum,uarum
 laruae	=:lar:vae,uae	r:larue:
 larus	=:lar:us,o,os,orum	=?:lar:um,is,i,e	l:laron:
+larynx	=:laryn:gis,gem,x,ge,gi	l:larin:ge,x,gis,gem
 lasciuia	=:lasci:uia,uiam,via,uiae,viae,viam,uiis
 lasciuium	=?:lasci:uia,via,uiis
 lasciuus	=:lasci:va,ui,ua,uum,vis,uae,uus,uos,vi,vo,ue,uis,vum,uo
@@ -17551,6 +17612,7 @@ lixiuum	=:lixi:vo,vi,uo,ui,ua,uum,va
 lixiuus	=:lixi:vo,vi,uo,ui,ua,uum,va,uus,uam
 lixus	=:lix:a,i,ae,e,is,um,arum,us,am
 loba	=:loba:,s	=?:lob:is,um
+lobulus	=:lobul:is,os,i,orum,us,o,um
 lobus	=:lob:is,os,o,i,us,um,orum,e
 loca	=:loca:	=?:locis:
 localis	=:local:is,i,em,es,ia,ibus,ium,e
@@ -18787,6 +18849,7 @@ merx	=:mer:cibus,cium,ce,x,cem,ci	=?:merc:es,is	l?:mer:s,te,tem,tis,tium,tes
 mesa	=:mesa:	r:mess:is,a,am	=?:mes:is,ae,am
 mesaraicus	=:mesaraic:is,as,ae,arum,a,e,orum
 mese	=:mes:e,en,es,ae	r:mess:is,e,es,en,um	=?:mes:is,um
+mesentericus	=:mesenteric:a,is,us,ae,um,am,as,o,i,os,arum
 meses	=:mes:e,en,es,ae	r:mess:is,e,es,en,um,a	=?:mes:is,a,um,am
 mesis	=:mes:e,is,i,es,em,ibus,ium	l?:mens:e,es,is,ibus,ium,em,i,eis	l?:mess:is,em,e,es,ibus,i,ium,im,um	=?:mesum:
 mesius	=:mesi:us,a	l?:messi:um,as,am	=?:mesium:
@@ -18881,6 +18944,7 @@ mia	=:mi:a,ae,am,is,as,js,arum
 mica	=:mic:a,is,ae,as,am,arum	=?:micum:
 micans	=:mican:tes,s,tibus,tem,te,tia,tis,ti,tum,tium
 micatio	=:micatio:nem,ne,,nes
+microcosmicus	=:microcosmic:o,us,i,a,um,ae,is,e
 microcosmus	=:microcosm:i,o,us,um
 micrometrum	=:micrometr:i,o,um,a,is,orum
 microscopicus	=:microscopic:a,is,as,ae,am
@@ -19620,6 +19684,7 @@ muscipula	=:muscipul:a,is,ae,am,arum
 muscipulum	=?:muscipul:a,is
 muscosus	=:muscos:is,o,a,i,um,us,os,ae,am,as
 muscula	=:muscula:,e,m	=?:musculis:
+muscularis	=:muscular:es,is,i,ium,ibus,em
 musculosus	=:musculos:a,ae,is,um,am,as,us,o,arum,i,os
 musculus	=:muscul:i,orum,is,os,us,um,o	l?:muscle:
 muscus	=:musc:o,i,us,os,orum,e	=?:musc:is,um	r:musch:i,o,us,um
@@ -19794,6 +19859,7 @@ narta	=:nart:a,is
 narthecia	=:narthecia:,m
 narthecium	=:nartheci:a,um
 narus	=:nar:a,us,o,ae,am,os	=?:nar:um,e,i,is	l?:gnar:us,i,um,e,is,os,a,o,am
+nasalis	=:nasal:is,em,i,e,es,ibus,ium
 nascentia	=:nascentia:,m,s,e
 nasciturus	=:nascitur:um,i,o,is,us,a,os,ae,as,am
 nasius	=:nasi:o,us,j,ae
@@ -20063,6 +20129,7 @@ nitidus	=:nitid:a,is,um,o,i,e,us,ae,am,os,as
 nitor	=:nitor:e,em,,is,i,es,um
 nitraria	=:nitrari:is,ae,as,js
 nitratus	=:nitrat:um,i,a,o,us,am,ae,is
+nitricus	=:nitric:o,um,i,a,ae
 nitrosus	=:nitros:o,a,um,i,is,ae,us,am,os,as,orum,arum
 nitrum	=:nitr:i,o,um
 nitura	=:nitur:a,ae,is,am
@@ -20537,6 +20604,7 @@ occidens	=:occiden:tem,te,tis,s,ti,tes,tibus,tia
 occidentalis	=:occidental:i,is,em,es,e,ibus,ium,ia
 occidio	=:occidione:m,
 occiduus	=:occidu:o,um,a,am,i,is,as,us,ae,os,e
+occipitalis	=:occipital:is,e,i,em,es,ium
 occipitium	=:occipiti:um,o,j,i
 occiput	=:occip:ut,itis,ite,iti	=?:occipitium:
 occisio	=:occisio:nem,ne,,nis,nes
@@ -20643,10 +20711,12 @@ oeconomus	=:oeconom:i,us,o,is,um,os,orum
 oecos	l:oec:o,us,is
 oecumenicus	=:oecumenic:a,um,i,is,o
 oecus	=:oec:o,us,is	r:ec:e,um,i,o,us,os,is	r:aec:is,us,i,um,o,e
+oedematosus	=:oedematos:o,us,i,is,os,a,um,ae,am,orum	l:aedematos:os,o,is,us
 oenanthe	=:oenanth:e,en,es,ae	r:aenanthe:
 oenanthinus	=:oenanthin:um,o
 oenius	r:en:ius,ia,iam,ium,io,ii,ie,iis,jus,ij
 oenopola	=:oenopola:e,m
+oesophagus	=:oesophag:i,um,o,us,e	l:aesophag:i,um,o,us
 oestros	=:oestros:	l?:oestr:o,um,i,us,is,orum
 oestrum	=:oestr:o,um,i,is,a,orum	r:aestr:o,um,is,i	r:estr:is,um,i,o,a
 oestrus	=:oestr:o,um,i,us,is,os,orum	r:estr:e,is,um,i,o	r:aestr:o,um,us,is,i
@@ -20669,6 +20739,7 @@ officiarium	=?:officiarij:,s
 officiarius	=:officiari:os,j,js
 officina	=:officin:is,a,arum,ae,as,am
 officinae	=:officinae:	r:officine:
+officinalis	=:officinal:is,e,es,i,ium,ia,ibus,em
 officinum	=:officini:	=?:officin:is,a
 officiosus	=:officios:a,e,us,i,um,am,o,ae,is,os
 officium	=:offici:o,um,a,i,is,j,js,orum,
@@ -21162,6 +21233,7 @@ ouum	=:o:ua,va,ui,uis,vis,vi,vo,uo,vum,uorum,uum,vorum	r:ho:vis,uis,va,vum
 oxa	=:oxa:	=?:oxis:
 oxalis	=:oxalis:	=?:oxalid:is,e,em,i
 oxia	=:oxia:	r:oxya:
+oxigenium	l:oxygeni:i,o,um
 oxus	=:ox:i,o,e,is
 oxybaphus	=:oxybaph:i,um
 oxycras	=?:oxycrat:um,i
@@ -21295,6 +21367,7 @@ pallas	=:palla:s,dis	r:pala:dum,s
 pallea	r:pale:as,is,a,ae,am,arum
 pallearium	r:paleari:a,um
 pallens	=:pallen:tes,s,tibus,tia,tis,te,ti,tem,tium
+palliatiuus	=:palliativ:a,am,um,e
 palliatus	=:palliatus:	=?:palliat:a,i,um,am
 pallidulus	=:pallidul:i,a,os,is,us,um,ae,o
 pallidus	=:pallid:e,a,o,um,us,i,is,ae,am,os,as	r:palid:us,a,e,um
@@ -21361,6 +21434,7 @@ pancia	=:pancia:	r:pantia:,m,e
 pancration	=:pancrati:um,o,on,i
 pancratium	=:pancrati:um,o,i	l:pancration:
 pancreas	=:pancrea:s,tis,te,ti
+pancreaticus	=:pancreatic:o,i,us,um,a,ae,as
 pandecta	=:pandect:is,arum,as,a,ae
 pandectarius	=:pandectari:us,j
 pandectes	=:pandect:is,arum,as,ae	=?:pandecta:
@@ -21669,6 +21743,7 @@ paterae	=:paterae:	r:patherae:
 paterna	=:paterna:	=?:patern:ae,am,is,as,arum
 paternitas	=:paternita:s,tis,tem
 paternus	=:patern:a,o,ae,um,i,am,is,as,os,arum,e,us,orum
+pathema	=:pathema:ta,tibus,te,tis,tum,,ti
 patheticus	=:pathetic:a,is,um,i,e,as,o,os,orum,ae,us	r:patetic:orum,i,is,os
 pathicus	=:pathic:os,o,a	l:patic:i,a,um,os,is,o
 pathognomicus	=:pathognomic:a,um
@@ -21832,6 +21907,7 @@ pediculosus	=:pediculos:is,um
 pediculum	=:pediculum:	=?:pedicul:o,is,i,orum
 pediculus	=:pedicul:o,is,i,os,um,us,orum
 pedicus	=:pedic:is,as,ae,a,am,us
+pediluuium	=:pediluvi:a,is,o,um
 pediolus	=:pediol:o,us	l?:petiol:is,o,i,um,us,os,orum	l?:peciol:o,is
 pedis	=:pedis:	=?:ped:es,ibus,um,e,em,i
 pedisecus	l?:pedissequ:a,am,ae,us,is,as,um,os,i,arum,o	l?:pedisequ:a,us
@@ -21966,6 +22042,7 @@ penuarius	=:penuari:a,um,o,is,i,am,ae	l?:penari:a,um,ae,am,o
 penula	=:penul:a,as,arum,am,ae,is	r:pennul:is,ae,arum,as,a
 penultimus	=:penultim:a,am,o,um,i,ae,us,as,is
 penum	=:pen:um,a,o	=?:peni:s,
+penumbra	=:penumbra:e,,m
 penuria	=:penuria:,m,e	l:paenuria:
 penus	=:pen:u,us,oris,ore,os,ui	=?:pen:i,um,ibus
 peplis	=:peplis:	=?:pepl:um,ium,i
@@ -22094,6 +22171,7 @@ pergus	=:perg:e,o,i	=?:pergis:
 perhonorificus	=:perhonorific:e,um,a
 perhumanus	=:perhuman:us,o,um
 peribolus	=:peribol:o,us
+pericarpium	=:pericarpi:o,um,is,a,i,j,js,orum
 pericla	=:pericla:	=?:periclis:
 periclum	=:pericl:is,i,a,o,um	l?:pericul:um,o,a,is,i,orum
 pericranium	=:pericrani:um,o,i,j
@@ -22101,6 +22179,7 @@ periculosus	=:periculos:a,um,us,ae,is,o,ior,am,i,e,ius,as,iores,issima
 periculum	=:pericul:um,o,a,is,i,orum	l?:pericl:is,i,a,o,um
 peridoneus	=:peridone:a,um,us,o,i,ae,am
 perigium	=:perigi:um,o
+perihelium	=:periheli:o,um,a,i,is
 perihodos	l:period:i,um,o,us,os,is,orum,e
 perillus	=:perilla:m,
 perillustris	=:perillustr:is,i,em,es,e,ibus
@@ -22108,6 +22187,8 @@ perima	=:perima:	=?:perim:as,is
 perimetros	=:perimetr:o,um,i,is,os,orum
 perimetrum	=:perimetr:o,um,i,is,orum
 perimus	=:perimus:	r:perrimus:
+perinaeum	=:perinae:um,o,i	l:perine:um,o
+perineum	=:perine:um,o	l:perinae:um,o,i
 periniquus	=:periniqu:a,e
 perinsignis	=:perinsign:es,is,e
 periocha	=:periocha:e,,s
@@ -22123,6 +22204,7 @@ periplus	=:peripl:o,i,us,um
 peripneumonia	=:peripne:umonia,vmonia,umoniam,umoniae,vmoniam,umonias,umonijs,umoniis
 peripneumonicus	=:peripneumonic:is,a,orum,i,os,am,ae
 periscelis	=:perisceli:s,dis,des
+peristalticus	=:peristaltic:o,us,um,i
 peristroma	=:peristroma:ta,tis,te,
 peristylium	=:peristyli:is,o,a,um,i,js
 peritia	=:peritia:,m,e
@@ -22259,6 +22341,7 @@ perspicillum	=:perspicill:o,a,is,i,orum,um
 perspicuitas	=:perspicuita:te,tem,tis,s,ti,tes
 perspicuus	=:perspicu:um,e,a,i,o,is,us,am,ae,as
 perspirabilis	=:perspirabil:e,is,i,ium,ia,em
+perspiratio	=:perspiratio:nem,,ne,nis,ni,nes
 perspiratus	=:perspiratu:m,,s
 persuasio	=:pers:uasione,uasio,uasionem,uasionibus,uasionis,uasiones,uasioni,vasio,vasionibus
 persuasus	=:pers:uasum,uasus,vasum,uasu
@@ -22336,6 +22419,7 @@ petasum	=:petas:i,um	=?:petaso:
 petasus	=:petas:i,um,us	=?:petaso:
 petaurista	=:petaurista:,s,e
 petauristes	l?:petaurista:,s,e
+petechia	=:petechi:is,ae,arum,as
 petechialis	=:petechial:i,is,ibus,es,e,em,ium
 petia	=:peti:a,am,is,as,ae	r:peci:a,js,am,as
 petica	r:poetic:a,ae,am,is,as,arum
@@ -22378,8 +22462,7 @@ peucedanum	=:peucedan:i,um,o
 pexa	=:pex:a,is,am,as
 pezica	=:pezica:e,s
 pezium	=:pezi:um,o
-phaenomena	=:phaenomena:	r:phoenomena:	r:phenomena:
-phaenomenon	=:phaenomenon:	r:phoenomenon:	r:phenomenon:
+phaenomenon	=:phaenomen:a,is,on,i,orum,o	l:phoenomen:a,on,is,o,i,orum	l:phenomen:a,on,is,i,o,orum
 phagedaena	=:phagedaen:as,a,is,ae	r:phageden:as,ae,is,a
 phagedaenicus	=:phagedaenic:a,um,is
 phagedena	=:phageden:as,ae,is,a	r:phagedaen:as,a,is,ae	r:phagaedena:
@@ -22413,15 +22496,21 @@ pharetra	=:pharetr:a,am,as,ae,is
 pharetratus	=:pharetrat:us,ae,um,a,i
 pharicon	=:pharicon:	l:pharic:um,o
 pharicum	=:pharic:um,o	l:pharicon:
+pharinx	=:pharing:e,is	l:pharyn:gis,gem,ge,x,gi
 pharius	=:pharia:	r:fari:am,a,o,um,us,as,e
 pharmaceuticus	=:pharmace:utica,uticis,uticae,uticum,uticam,vtica,utico,vticis,uticas,vtico,utici,uticus,uticorum,vticae
 pharmacia	=:pharmaci:a,am,is,ae,js,as
+pharmacopaea	=:pharmacopae:is,a	l:pharmacopoe:is,a,am,ae,as	l:pharmacopeis:
+pharmacopea	=:pharmacopeis:	l:pharmacopoe:is,a,am,ae,as	l:pharmacopae:is,a
+pharmacopoea	=:pharmacopoe:is,a,am,ae,as	l:pharmacopae:is,a	l:pharmacopeis:
+pharmacopoeia	l:pharmacopoe:is,a,am,ae,as	l:pharmacopae:is,a	l:pharmacopeis:
 pharmacopola	=:pharmacopol:ae,is,a,arum,as,am	l:pharmacopole:
 pharmacopoles	=:pharmacopol:ae,is,a,arum,as,am,e
 pharmacopolium	=:pharmacopoli:is,o,js,a,um,orum,i
 pharmacum	=:pharmac:um,a,is,o,orum,i	r:farmacum:
 pharmacus	=:pharmace:	=?:pharmac:um,is,o,orum,i
 pharus	=:phar:um,i,o,us,os,is,e	r:far:i,e,um,o,is,us
+pharynx	=:pharyn:gis,gem,ge,x,gi	l:pharing:e,is
 phase	=:phase:	r:fase:
 phaselos	=:phaselos:	l:phasel:um,o,i,is,us
 phaselus	=:phasel:um,o,i,is,os,us	r:faselus:
@@ -22434,6 +22523,7 @@ phasma	=:phasma:ta,,tis
 phaulius	=:phaulia:,e
 phauo	r:fa:uo,vo,uonium,vonium,uoni
 pheno	=:pheno:	r:phaeno:	r:feno:	r:phoeno:
+phenomenon	=:phenomen:a,on,is,i,o,orum	l:phaenomen:a,is,on,i,orum,o	l:phoenomen:a,on,is,o,i,orum
 pheo	=:pheo:	r:fe:ine,o,inem	r:phaeo:
 pheos	l?:phleos:	r:phaeos:
 pheretrum	=:pheretr:o,um	l:feretr:um,o,i,a
@@ -22471,6 +22561,7 @@ phlegmagogus	=:phlegmagog:a,um
 phlegmaticus	=:phlegmatic:a,is,ae,um,i,o,as,am,us,arum,os,orum,e	r:flegmatic:a,um,am,o,us,ae,i,os
 phlegmon	=:phlegmon:	l:flegmon:
 phlegmone	=:phlegmone:	r:phlegmonae:
+phlogisticus	=:phlogistic:a,is,ae,um,us,o,i,am,os
 phlomis	=:phlomis:	=?:phlomides:
 phlomus	=:phlom:os,is,us,o	r:flomus:
 phlyctaena	=:phlyctaen:is,a,ae,as,am
@@ -22489,12 +22580,14 @@ phoenicius	=:phoenici:a,o,am,ae	=?:phoenicium:
 phoenicobalanus	=:phoenicobalan:us,i
 phoenicopterus	=:phoenicopter:o,us,um,i
 phoenix	=:phoeni:x,cem,ce,cis,ces,cum,ci,cibus	r:phaeni:x,cis,ce	=?:phoenicium:
+phoenomenon	=:phoenomen:a,on,is,o,i,orum	l:phaenomen:a,is,on,i,orum,o	l:phenomen:a,on,is,i,o,orum
 phollis	r:foll:is,es,ibus,ium,e,em,i	r:pholis:
 phonascus	=:phonasc:i,us
 phonitus	r:fonitu:m,s
 phono	=:phono:	r:fono:
 phonos	=:phonos:	r:fonos:
 phosphoreus	=:phosphore:a,i
+phosphoricus	=:phosphoric:um,i,o,am,us
 phragmites	=:phragmites:	=?:phragmit:is,em
 phrasis	=:phrasis:	=?:phras:i,es,ibus,ium,e
 phrenesis	=:phrenes:is,i,im,es	r:frenesi:m,s
@@ -22630,6 +22723,7 @@ pinax	=:pina:ce,x,cem
 pinca	=:pinc:a,is
 pincerna	=:pincern:a,ae,am,as,is
 pinea	=:pine:ae,a,is,arum,am,as
+pinealis	=:pineal:is,i,em,e
 pineta	=:pinet:is,a
 pinetum	=:pinet:is,a,o,orum
 pineum	=:pineum:	=?:pine:a,is,i,orum,o
@@ -22669,6 +22763,7 @@ piraticus	=:piratic:am,a,o,as,is,ae,um,os
 piratus	=:pirat:arum,as,is,ae,a,am,e	l:pyrat:a,ae,is,arum,as
 piretrum	=:piretr:i,um	l:pyrethr:um,i,o	r:pirethr:i,um	r:pyretr:i,um,o
 piretrus	=:piretri:	=?:piretrum:
+piriformis	=:piriformi:,bus	l:pyriform:is,i,e,ibus,es,em
 pirius	=:piria:	r:pyri:o,i,us,um,j,os
 pirra	r:pir:a,is,ae,am
 pirum	=:pir:a,is,i,um,orum,o	l:pyr:i,a,o,is,um,orum
@@ -22863,6 +22958,8 @@ pleonasmus	=:pleonasm:um,o
 pleps	l?:pleb:e,s,is,em,i,es
 plerum	=:pler:um,i,o,a	=?:pleris:	r:plaer:um,a,is
 plerus	=:pler:um,i,us,o,a,os,ae,as	=?:pler:e,is
+plethora	=:plethora:,m,e
+pletora	l:plethora:,m,e
 pletoricus	r:plethoric:is,a,o,um,i,us,ae,os,am,orum,as
 pletum	=:pletum:	=?:plet:a,i,o,is
 pletus	=:plet:a,i,um,us,o,am,as,ae,e,os	=?:pletis:
@@ -23683,6 +23780,7 @@ prisana	=:prisana:e,,m,s	r:prissana:,e,m
 priscus	=:prisc:is,i,a,orum,os,ae,o,um,am,us,arum,as
 prisis	=:prisis:	=?:pris:e,es,i,um
 prisma	=:prisma:,tis,te,ta,tum,tibus,ti
+prismaticus	=:prismatic:a,is,ae,um,i,us,o,as,am,os
 prista	=:prista:,e	l?:pristes:	=?:pristis:
 pristes	=:pristes:	l?:prist:is,a,ae
 pristina	=:pristina:m,e,,s,rum	=?:pristinis:
@@ -24049,6 +24147,7 @@ prototypus	=:prototyp:o,i,um,a,am,is,ae,as,os,us
 protractio	=:protractio:,nem,ne
 protractus	=:protractu:s,m
 protritus	=:protrit:a,um,is,ae,us,am
+protuberantia	=:protuberanti:a,ae,am,is,as,arum
 protus	=:prot:e,i,um,o,am,us,is,a,ae,as
 protypum	=:protyp:a,um
 prouectio	=:pro:uectio,vectionem,uectione
@@ -24120,8 +24219,10 @@ ptarmicus	=:ptarmic:a,ae,is,e,i
 pteris	=:pteris:	=?:pteres:
 pterygium	=:pterygi:a,o,um,js,is,i,orum
 pthisis	=:pthisi:s,	l?:phthis:i,is,im,es
+ptialismus	l:ptyalism:o,us,um
 ptisana	=:ptisan:a,ae,am,is,as	r:ptissana:,e,m	r:ptysana:
 ptolemaeum	=:ptolemae:i,o
+ptyalismus	=:ptyalism:o,us,um
 ptyas	=:ptyas:	r:ptias:	=?:ptyade:s,m
 pubens	=:pubent:ibus,es,ia,i,em,e
 puber	=:puber:	l?:pube:s,rum	=?:puber:es,ibus,em,e,is
@@ -24214,6 +24315,7 @@ pulmentaris	=?:pulmentari:a,um
 pulmentarium	=:pulmentari:a,um,j,o
 pulmentum	=:pulment:um,a,o,i,is,orum
 pulmo	=:pulmo:nis,nes,num,nem,,ne,nibus,ni
+pulmonalis	=:pulmonal:is,i,es,em,ium,ibus,ia
 pulmonarius	=:pulmonari:us,a,ae,am,um,js,o,i,j,os,is
 pulo	=:pulo:	r:pull:o,inis
 pulpa	=:pulp:a,ae,am,is,arum,as
@@ -24394,6 +24496,7 @@ pyrenaeus	=:pyrenae:um,i
 pyrenaicus	=:pyrenaic:a,um,us
 pyrethrum	=:pyrethr:um,i,o	l?:piretr:i,um	r:pirethr:i,um	r:pyretr:i,um,o
 pyreum	=:pyre:um,i,o,a
+pyriformis	=:pyriform:is,i,e,ibus,es,em	l:piriformi:,bus
 pyrites	=:pyrit:e,es,is,ae,en,arum,as,um
 pyritis	=:pyritis:	=?:pyrit:e,es,em,i,um,idis,ibus
 pyrius	=:pyri:o,i,us,um,j,os
@@ -24682,6 +24785,7 @@ ramentum	=:rament:a,is,um,o,orum,i
 rames	=:rames:	=?:ram:is,i,um
 rameus	=:rame:is,a,um
 ramex	=:ram:ex,icem,ice,ices,ici,icis,icibus,icum
+ramificatio	=:ramificatio:nes,nibus,ne,,num,nem,nis
 ramix	=?:ramic:em,e,es,i,is,ibus,um
 rammum	r:ram:is,i,orum,o,um
 ramnius	r:rani:e,a,o,um,ae,us,i
@@ -24858,6 +24962,7 @@ recreandus	=:recreand:i,um,os,is,o,as,us,a,ae,am,orum
 recreatio	=:recreatio:nem,nis,ne,,nibus,ni,nes
 recrementum	=:recrement:a,um,is,o,i,orum
 recta	=:rect:a,ae,am,is,as,arum
+rectangulum	=:rectangul:um,o,i,a,is,orum
 rectificatio	=:rectificatio:ne,,nem,nis,nes,ni,nibus
 rectilineus	=:rectiline:o,um,a,is,i,us,ae,orum,am,arum,as,os
 rectio	=:rectio:ne,,nem,nis,nes,num,nibus,ni
@@ -24934,6 +25039,7 @@ refractarius	=:refractari:a,um,us,os,is,i,o,am,ae,as
 refractio	=:refractio:nis,,nem,ne,nes,num,nibus,ni
 refractiuus	=:refracti:ui,uum,va,vam,vum,vae
 refractus	=:refractu:s,m,
+refrangibilis	=:refrangibil:es,ibus,is,ium,em,i,ia
 refrangibilitas	=:refrangibilita:tis,tem,te,s
 refrigeratio	=:refrigeratio:ne,,nem,nis,nes,ni,nibus
 refrigeratiuus	=:refrigeratiu:um,a
@@ -25164,6 +25270,7 @@ resona	=:resona:	=?:reson:is,ae,as,am
 resonantia	=:resonantia:,m,e
 resonus	=:reson:o,is,i,a,ae,as,um,am
 resor	=:resor:,um
+resorptio	=:resorptio:,nem,ne,ni
 respectiuus	=:respecti:ve,va,ue,vam,vum,vo,vae,vis,uum,ua,vus,vos,vas,vi
 respectum	=:respect:um,a,is,o	=?:respecti:
 respectus	=:respectu:,m,s	=?:respecti:
@@ -25817,6 +25924,7 @@ salinum	=:salin:a,is,o,um,i,orum
 salinus	=:salin:a,is,ae,o,as,um,i,arum,am,orum,us,os,e
 salitura	=:salitura:	=?:salitura:e,m
 saliua	=:sali:va,ua,vam,uam,vae,uae,uis,vis
+saliualis	=:sali:valis,vales,vali,valem,valibus,ualis,valium,uali,valia,ualem,uales,ualibus
 saliuaris	=:sali:varis,uaris	=?:sali:varem,uarem,vares,vare,uare,uarium
 saliuarium	=:saliuari:o,um
 saliuarius	=:saliuari:o,um
@@ -25929,6 +26037,7 @@ sandarax	=:sandara:x,ce
 sandix	=:sandix:	l:sandy:x,cis,ce,cem	=?:sandic:e,is,em
 sandyx	=:sandy:x,cis,ce,cem	l:sandi:x,ce,cis,cem
 sanguen	=:sanguen:	l?:sang:uinis,uinem,uis,uine,uini,vinis,vinem
+sanguificatio	=:sang:uificationis,uificatio,uificationem,uificatione,uificationi,vificationis
 sanguifluus	=:sanguiflu:a,am,is
 sanguinalis	=:sanguinal:is,em,e,i
 sanguinaria	=:sanguinaria:	=?:sanguinari:am,ae,as,is
@@ -25963,6 +26072,7 @@ sapinus	=:sapin:os,us,um,i
 sapium	=?:sapi:o,a,i
 sapius	=:sapi:us,as,am,e,o,a,i
 sapo	=:sapo:,ne,nis,nem,nes,ni
+saponaceus	=:saponace:a,is,um,am,ae,i,o,as,us
 saponarius	=:saponari:a,ae,am,orum,i,o,us,j
 saponatum	=:saponat:um,o,a
 sapor	=:sapor:e,is,em,,es,um,ibus,i
@@ -26275,6 +26385,7 @@ scitus	=:scitu:,s	=?:scit:e,o,is,a,um,am,i,as
 sciurus	=:sciur:i,um,us,o,orum,is,os
 scius	=:sci:um,a,e,us,ae,js,is,i,arum,j,os	=?:sci:o,am,as	r:sti:um,o,a,us,am,ae,as,is,js,arum,i,j,orum,e	r:schi:e,um,us,i
 sciuus	=:sciue:	r:sti:uum,vo,ue,uus,ve,uo,vis	=?:sci:vi,ui
+scleroticus	=:sclerotica:e,,m
 sclopeta	=:sclopeta:,s,rum	=?:sclopetis:
 sclopetarius	=:sclopetari:um,a,o,is,orum,us,i,ae,os
 sclopetum	=:sclopet:i,orum,o,is,um,a
@@ -26312,6 +26423,7 @@ scopulum	=:scopul:um,a	=?:scopul:is,i,o,orum
 scopulus	=:scopul:is,os,i,o,orum,um,us
 scopus	=:scop:um,us,o,i,is,os
 scor	=:scor:,i,e	=?:scorum:	r:schor:,um
+scorbuticus	=:scorbutic:a,is,o,i,am,um,ae,us,orum,os,as
 scorbutus	=:scorbut:o,i,um,us
 scordion	=:scordion:	l:scordi:i,um,j,o
 scordium	=:scordi:i,um,j,o	l:scordion:
@@ -26365,9 +26477,11 @@ scrobs	=:scrobs:	l?:scrob:e,ibus,es,em,ium,is,i
 scrofa	=:scrof:a,ae,arum,as,am,is	r:scroph:a,ae,am,is,as
 scrofula	=:scroful:is,as,arum,a,ae	l:scrophul:as,is,a,ae,arum,am
 scrofulae	=:scrofulae:	r:scrophulae:
+scrofulosus	l:scrophulos:a,o,is,i,um,am
 scropha	=:scroph:a,ae,am,as,is	r:scrof:a,ae,arum,as,am,is
 scrophula	=:scrophul:as,is,a,ae,arum,am	l:scroful:is,as,arum,a,ae
 scrophulae	=:scrophulae:	r:scrophule:	r:scrofulae:
+scrophulosus	=:scrophulos:a,o,is,i,um,am
 scrotum	=:scrot:um,i,o,a	l?:serot:um,i,o
 scruposus	=:scrupos:a,um,o
 scrupula	=:scrupul:a,is	=?:scrupulum:
@@ -26442,6 +26556,7 @@ secreta	=:secret:a,is,am,ae,as,arum
 secretarium	=:secretarium:	=?:secretari:j,o,i,orum
 secretarius	=:secretari:us,um,j,o,i,orum,os
 secretio	=:secretio:,nem,nes,ne,nis,ni,nibus,num
+secretorius	=:secretori:a,is,orum,os,um,i,o,us
 secretum	=:secret:a,is,um,orum,o,i
 secretus	=:secret:a,is,um,orum,o,i,am,us,iora,ae,ioribus,ioris,os,as
 secta	=:sect:a,ae,is,am,as,arum
@@ -26482,6 +26597,7 @@ secutores	=:secutores:	=?:secutor:um,em
 secuus	=:secu:us,o,e,a,um	=?:secui:
 seda	=:seda:,m,s	=?:sedis:	r:soeda:
 sedatio	=:sedatio:,nem,ne,nis,ni
+sedatiuus	=:sedati:uum,ua,vum,vo,vi,vus,uae,ui,uo,vorum
 sedatus	=:sedat:us,um,a,o,is,i,e,os,am,ae,as
 sedda	l:sell:a,ae,am,is,as,arum
 sedentarii	=:sedentari:i,j
@@ -27504,6 +27620,7 @@ spartum	=:spart:um,o,i,a,is,orum	l:sparton:
 sparum	=:spar:um,i,o,is,a
 sparus	=:spar:um,us,i,o,is,e
 spasma	=:spasma:,ta,ti
+spasmodicus	=:spasmodic:a,is,o,i,os,ae,as,us,am,e,um,orum
 spasmos	=:spasmos:	l?:spasm:o,us,um,is,i,orum,e
 spasmus	=:spasm:o,us,um,is,i,os,orum,e
 spasticus	=:spastic:a,is,as,o,am,ae,i,os,e,us
@@ -28336,6 +28453,7 @@ sucinus	l?:succin:um,i,o,a,is,orum
 suco	=:suco:	l?:succ:o,inum,ini	l?:sacco:	r:sucho:
 sucosus	l:succos:a,us,um,is,ae,am,i,o,os,as
 sucrum	=:sucr:a,um,is,i,o
+suctio	=:suctio:ne,,nem,nis,nes,nibus,ni	r:succio:,ne
 suctus	=:suctu:,m,s,i
 sucula	=:sucul:a,ae,am,as,arum,is	l?:succul:ae,a,arum,is,as,am
 suculentus	l:succulent:a,is,um,ae,us,o,i,am,as,os,orum,arum
@@ -28414,12 +28532,14 @@ sulfur	=:sulfur:,e,is,a,i,um,ibus	l:sulphur:,is,e,i,a
 sulfurata	=:sulfurata:	r:sulphurata:
 sulfuratus	=:sulfurat:o,a,i	r:sulphurat:a,um,o,i,is,us,ae,orum,as
 sulfureus	=:sulfure:a,o,is,i,um,ae,us,os,as,am,arum,e	l:sulphure:a,is,o,ae,um,i,us,as,am,arum,os,orum
+sulfuricus	l:sulphuric:um,i,o
 sulfurosus	=:sulfuros:a,i,ae,um	r:sulphuros:a,ae,um,i,is
 sulla	=:sulla:	r:sul:a,is,am,ae,um,as,arum
 sulphur	=:sulphur:,is,e,i,a	l:sulfur:,e,is,a,i,um,ibus
 sulphurata	=:sulphurata:	r:sulfurata:
 sulphuratus	=:sulphurat:a,um,o,i,is,us,ae,orum,as
 sulphureus	=:sulphure:a,is,o,ae,um,i,us,as,am,arum,os,orum	l:sulfure:a,o,is,i,um,ae,us,os,as,am,arum,e
+sulphuricus	=:sulphuric:um,i,o
 sulpur	l:sulphur:,is,e,i,a	l:sulfur:,e,is,a,i,um,ibus
 sulpuratus	l?:sulphurat:a,um,o,i,is,us,ae,orum,as
 sulpureus	l:sulphure:a,is,o,ae,um,i,us,as,am,arum,os,orum	l?:sulfure:a,o,is,i,um,ae,us,os,as,am,arum,e
@@ -28693,6 +28813,7 @@ symphytum	=:symphyt:um,i,o	r:symphit:i,um,o	l:symphyton:
 symposion	l:symposi:o,is,um,a,js,orum
 symposium	=:symposi:o,is,um,a,js,orum
 symptoma	=:symptoma:ta,tum,,tibus,tis,te,ti	r:symtoma:ta,tibus,
+symptomaticus	=:symptomatic:a,us,e,is,ae,um,am,i,o,as,arum
 synagoga	=:synagog:ae,a,is,am,as
 synceritas	=:syncerita:te,s,tem,tis,ti	l:sincerita:te,tem,s,tis,ti
 syncerus	=:syncer:a,um,us,o,e,am,i,ae,is,as,os	l?:sincer:a,um,e,o,us,i,am,ae,ius,is,as,os,ior,iorem
@@ -28998,6 +29119,7 @@ tencia	r:tenti:a,am,ae,as,js,arum,is
 tenda	=:tenda:,e	=?:tend:is,as,am
 tendicula	=:tendicul:is,as,am,a,ae
 tendines	=:tendines:	=?:tendin:em,e,ibus,um,is,i
+tendinosus	=:tendinos:a,is,um,ae,am,us,o,as,i,arum
 tendo	=:tend:ines,o,inem,ine,inibus,inum,inis,ini
 tenebra	=:tenebr:is,as,ae,arum,a
 tenebrae	=:tenebrae:	r:tenebre:
@@ -29312,6 +29434,7 @@ thor	=:thor:,i,is,es,e,ibus,em	r:tor:um,,is,es,e,em,i,ibus,ium	=?:thorum:
 thora	=:thora:,e,m,s	=?:thoris:
 thoraca	=:thoraca:	=?:thoracis:	l?:thorace:
 thorace	=:thorace:	l?:thorac:is,a	r:torace:
+thoracicus	=:thoracic:um,i,o,us,is,a,ae,orum,os,as
 thorax	=:thora:cis,ce,cem,x,ci,ces	=?:thoracium:
 thorius	r:tori:a,um,o,us,ae,j,i,is,js,am,orum,os,as,e
 thorum	=:thor:a,o,um	l?:tor:um,is,o,i,a	=?:thori:,s
@@ -30002,6 +30125,7 @@ tryphera	=:tryphera:	r:triphera:,e
 tuba	=:tuba:,e,rum,m,s	=?:tub:um,is
 tubalis	=:tubali:s,
 tuber	=:tuber:a,,ibus,e,um,is,es,i
+tuberculosus	=:tuberculos:a,us,um,o,is,i,ae
 tuberculum	=:tubercul:a,is,um,o,i,orum
 tubernium	=:tuberni:o,um
 tuberositas	=:tuberosita:te,tes,s,tem,tis
@@ -30187,6 +30311,7 @@ uaga	=::vaga,vagis,vagae,vagam,uaga,vagas,uagis,uagae,uagas,uagam,vagarum,uagaru
 uagabundus	=::vagabunda,vagabundus,vagabundum,vagabundi,vagabundo,vagabundis,vagabundos,uagabundus,uagabundum
 uagantes	=::vagantes,uagantes	=?::vagantem,vagantibus,vagante,vagantum,vagantium,vagantis,uagantem,uagantibus,vaganti,uagantium,uagante,uagantum
 uagina	=::vagina,vaginae,vaginam,vaginis,vaginas,uaginis,uaginas,vaginarum,uaginarum	l?:bagina:
+uaginalis	=:vaginal:is,i,em,e,ibus,es
 uaginula	=:vaginul:is,a,am,ae,as,arum
 uagitus	=::vagitus,vagitu,vagitibus,vagitum,uagitus
 uagor	=::vagor,uagor	=?:vagorum:
@@ -30275,6 +30400,7 @@ uaricosus	=::varicosa,varicosis,varicosum,varicosus,varicosae,uaricosi,uaricosum
 uaricus	=:varico:	=?::varicum,uaricum,varice,varicis,uaricis,uarice
 uarietas	=::varietate,varietas,varietatem,varietates,uarietate,uarietas,uarietatem,varietatis,varietatibus,varietatum,uarietates,varietati,uarietatis,uarietati
 uariola	=:variol:is,arum,as,ae,a,am
+uariolosus	=:variolos:a,o,um,ae,i,is,us,am,as
 uarium	=::varium,uarium	=?::varia,variis,vario,varii,varijs,uaria,uarijs,variorum,varij,uarij,uario,uariorum
 uarius	=::varia,variis,varias,varie,variae,varios,vario,varii,varijs,uaria,uarijs,variorum,varius,varium
 uarix	=::varices,uarices,varicibus,varicum,uaricibus,varix,uaricum,uarix,varice,varicem,varicis,uaricis,uarice
@@ -30399,6 +30525,7 @@ uemens	=:vemens:	l?::vehemens,vehementi,vehementius,vehementia,uehemens,vehement
 uena	=::venae,venis,uenae,vena,venas,uena,venarum,uenis,venam,uenas,uenarum,uenam	=?::venum,uenum
 uenabula	=::venabula,uenabula,venabulis,uenabulis
 uenabulum	=::venabula,uenabula,uenabulo,venabulo,venabulis,venabulum,venabuli,uenabulis
+uenaesectio	=:venaesectio:ne,,nem,nis,nes,nibus,ni,num
 uenales	=::venales,uenales	=?::venalis,uenalis,venale,venalem,venalium,venali,uenalem,uenali,uenale,venalibus,uenalium,uenalibus
 uenalia	=::venalia,uenalia
 uenalis	=::venalis,uenalis,venales,venale,venalem,venalia,uenales,venalium,venali,uenalem,uenali,uenalia,uenale,venalibus	=?:uenali:um,bus	r:vaenal:em,is,e,es
@@ -30441,6 +30568,7 @@ ueneri	=::veneri,ueneri	=?:venerium:
 ueneris	=::veneris,ueneris	=?::venerem,venere,uenerem,uenere,veneri,veneres,ueneri,venerum,ueneres
 uenerius	=:veneri:a,o	=?:venerium:
 uenerus	=?::veneris,venere,ueneris,uenere,veneri,ueneri,venera,venerum,uenera,venero,veneram,uenero,ueneram
+uenesectio	l:venaesectio:ne,,nem,nis,nes,nibus,ni,num
 uenethi	r::veneti,ueneti
 ueneti	=::veneti,ueneti
 uenetum	=::venetum,uenetum	=?::veneti,veneta,veneto,venetorum,ueneto,ueneti
@@ -30594,6 +30722,7 @@ uerta	=::verta,uerta	=?::vertas,vertis,vertam,uertas,uertis,uertam
 uertagus	=:vertag:us,i
 uertebra	=::vertebrarum,vertebris,vertebrae,uertebrae,uertebrarum,uertebris,vertebra,vertebras,vertebram,uertebra,uertebras,uertebram	=?:uertebrum:
 uertebrae	=::vertebrae,uertebrae	r::vertebre,uertebre
+uertebralis	=:vertebral:is,es,i,ium,ibus,em,e
 uertebrum	=:uertebr:o,um	=?::vertebris,uertebris,vertebra,uertebra
 uertex	=::vertice,verticem,vertex,vertices,uertice,uerticem,verticis,vertici,verticibus,uertex,uerticis,uertices,uertici,uerticibus	l:vort:icis,ice,ices,icibus,ex,icem,icum,ici
 uertibilis	=::uertibilis,vertibilis
@@ -30634,6 +30763,7 @@ uesica	=::vesicae,vesica,uesicae,vesicam,uesica,uesicam,vesicas,vesicis,uesicis,
 uesicalis	=::vesicalis,vesicali,uesicalis,vesicale,vesicales,vesicalem
 uesicaria	=::vesicaria,vesicariae,vesicariam,uesicariae,vesicarias,vesicariis,uesicariam
 uesicarius	=::vesicaria,vesicarium,vesicarius,vesicariae,vesicariam,vesicario,uesicarium,vesicarii,uesicariae,vesicarias,vesicariis,uesicariam
+uesicatorium	=::vesicatoria,vesicatoriis,vesicatorium,vesicatoriorum,vesicatorio,vesicatorii,uesicatorium
 uesicula	=::vesicula,vesiculae,vesiculis,vesiculas,vesiculam,vesicularum,uesiculae,uesicula,uesiculam
 uesiculosus	=:vesiculos:a,um,o,us,is,am,i,ae,as
 uespa	=::vespae,vesparum,vespas,vespa,vespis,uesparum,uespae,vespam,uespas,uespis,uespa,uespam
@@ -31023,6 +31153,7 @@ uitriaria	=:vitriaria:	l?::vitraria,vitrariae,vitrariis,vitrariam,uitrarijs,vitr
 uitriarius	=:vitriari:orum,a,us,i,ae,is,am,o,os	l?::vitraria,vitrariorum,vitrarii,uitrarij,vitrariae,vitrarius,vitrarij,vitrariis,vitrariam,uitrarijs,vitrarijs
 uitricus	=:vitric:um,o,us
 uitrificatio	=:vitrificatio:,ne,nis,nem
+uitriolicus	=:vitriolic:o,i,um,a,ae,us,is,as,am
 uitriolum	=::vitrioli,vitriolum,vitriolo,uitriolum,vitriola,vitriolis
 uitrum	=::vitrum,vitro,vitri,vitra,uitri,vitris,uitrum,uitro,vitrorum,uitra
 uitrus	=::vitrum,vitro,vitri,uitri,vitris,uitrum,uitro,vitrorum
@@ -31101,6 +31232,7 @@ ululatus	=::ululatus,ululatu,ululatum,ululatibus,vlulatus,vlulatu,vlulatum,vlula
 umbella	=::umbella,vmbella,umbellis,umbellam,umbellae,vmbellis,vmbellam,vmbellae,umbellas,umbellarum,vmbellas,vmbellarum
 umbellum	=:umbelli:	=?::umbella,vmbella,umbellis,vmbellis
 umber	=:umber:	=?::umbra,vmbra,umbrae,umbram,vmbrae,vmbram,umbras,umbris,vmbras,umbrarum,vmbris,vmbrarum,vmbre,umbre	=?::umbro,vmbro,umbri,umbros	l?:ombr:e,a,ae,am
+umbilicalis	=::umbilicalis,umbilicali,umbilicalem,umbilicalia,umbilicales,umbilicalium,vmbilicalis,vmbilicales,umbilicalibus,vmbilicalia,vmbilicalem,vmbilicalium,vmbilicalibus,vmbilicali
 umbilicatus	=::umbilicata,umbilicato,umbilicatus,umbilicati,umbilicatis,vmbilicata,umbilicatae,umbilicatum,vmbilicato,umbilicatas,vmbilicatis,vmbilicatus,vmbilicatum,umbilicatam
 umbilicus	=::umbilicum,umbilico,vmbilicum,umbilici,umbilicus,vmbilico,vmbilicus,vmbilici,umbilicos,umbilicis,umbilicorum,vmbilicis,vmbilicos
 umbo	=::umbone,umbo,umbonem,vmbone,vmbonem,vmbo,umbonibus,umbones,umbonis,vmbonis,umboni,vmbones,vmboni	l?:ambo:
@@ -31344,8 +31476,10 @@ urigo	=::urigo,vrigo
 urina	=::urina,urinae,urinam,vrinam,vrina,vrinae,urinas,urinis,vrinas,urinarum,vrinis,vrinarum	=?::urinum,vrinum
 urinale	=::urinale,vrinale	l?::urinalis,urinalibus,urinali,vrinali,urinalia,urinalium
 urinalis	=::urinales,urinalis,urinalibus,urinali,urinalem,vrinali,urinalia,urinale,vrinalem,vrinale,urinalium,vrinales
+urinarius	=::urinariae,urinaria,urinarium,urinarius,urinarias,urinariis,urinarii,urinariam,urinario,urinarios,vrinaria,urinarij,vrinarios,vrinarium
 urinator	=::urinatores,vrinatores,urinator,urinatoribus,vrinatoribus,urinatorem,urinatorum,vrinator,urinatori,vrinatorum,urinatoris,vrinatorem,urinatore
 urinatrix	=:urinatrix:	=?:urinatrice:m,s
+urinosus	=::urinosum,urinoso,urinosi,urinosus,urinosis,urinosa,vrinosum,urinosos,vrinosa,urinosorum,urinosam
 urinus	=::urina,urinae,urinam,vrinam,vrina,vrinae,urinas,urinis,vrinas,urine,urinarum,vrinis,vrine,vrinarum
 urium	=::uria,vria,urii,urium,urio
 urna	=::urna,urnam,vrna,urnas,urnae,urnis,vrnam,vrnas,urnarum,vrnae,vrnis,urnum	l?:orn:a,as,is,am,arum

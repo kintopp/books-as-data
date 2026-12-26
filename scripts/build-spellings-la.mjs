@@ -7,6 +7,7 @@
 // <whitakers-words>  checkout of https://github.com/mk270/whitakers-words (DICTLINE.GEN, INFLECTS.LAT)
 // <noscemus>         folder with the unpacked texts of https://zenodo.org/records/15040256
 //                    (unpack with `python3 -m zipfile -e`: unzip fails on some file names)
+// latin-words.tsv   beside this script: scholarly words that both sources lack, with endings, by hand
 // --until YEAR       read only texts printed up to that year: for scoring on later ones
 //
 // LiLa and Whitaker say which spellings belong to a word and how it is declined, and one-letter
@@ -174,6 +175,12 @@ function readLila(file) {
   }));
 }
 
+// Words written by hand: their endings are given, so none is guessed.
+const readWords = (file) => readFileSync(file, 'utf8').trim().split('\n').filter((l) => !l.startsWith('#')).map((line) => {
+  const [cls, endings, ...stems] = line.split('\t');
+  return { cls, spellings: stems.map((stem) => endings.split(' ').map((e) => stem + e)) };
+});
+
 // ---- Whitaker's Words ---------------------------------------------------------------
 
 function readWhitaker(dir) {
@@ -306,6 +313,19 @@ async function main() {
       for (const s of l.spellings) listed(word, s, declined.get(s));
     }
   }
+  // Read by hand as one word: chymia and chemia fold apart.
+  const vetted = new Set();
+  for (const { cls, spellings } of readWords(fileURLToPath(new URL('latin-words.tsv', import.meta.url)))) {
+    for (const forms of spellings) {
+      const word = wordOf(cls, forms[0]);
+      word.entry = true;
+      addForms(word.own, forms.map((f) => [f, PLAIN]));
+      for (const other of spellings) {
+        listed(word, other[0], other.map((f) => [f, PLAIN]));
+        vetted.add(`${forms[0]} ${other[0]}`);
+      }
+    }
+  }
   const byFold = new Map();
   const byHead = new Map();
   for (const e of whitaker) {
@@ -402,7 +422,7 @@ async function main() {
       addAll(taken, forms);
       const doubtful = doubted(declined, () => false);
       const plain = forms.filter((f) => !doubtful.has(f));
-      if (otherShare(plain) <= MAX_OTHER_SHARE && sure(w.head, spelling)) {
+      if (vetted.has(`${w.head} ${spelling}`) || (otherShare(plain) <= MAX_OTHER_SHARE && sure(w.head, spelling))) {
         addGroup('l', plain);
         addGroup('l?', forms.filter((f) => doubtful.has(f)));
       } else addGroup('l?', forms);

@@ -54,6 +54,8 @@ Adapted from:
 - **Whitaker's Words**, copyright William A. Whitaker (1936–2010), https://github.com/mk270/whitakers-words, free for any use: further words, spellings and endings.
 - **Noscemus Digital Sourcebook**, by Stefan Zathammer, https://doi.org/10.5281/zenodo.15040256, CC BY 4.0: which forms occur in print, in Latin scientific texts of 1500–1899, and in which letters.
 
+About 120 scholarly words that LiLa and Whitaker lack (*pharmacopoea*, *oesophagus*) were added by hand from the Noscemus texts (`scripts/latin-words.tsv` in the source repository).
+
 The file is licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 
 **Changes made.** Nouns and adjectives were declined, further spellings made by changing one letter, and every form kept only if at least three authors print it. No text was taken over, only words.

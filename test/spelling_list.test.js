@@ -107,6 +107,16 @@ test('a Latin word is sure of the endings it takes, and of no other word built o
   }
 });
 
+test('a scholarly word that the Latin dictionaries lack has its endings and old spellings', () => {
+  const sure = (term) => latinSpellings(term).filter((g) => g.sure).flatMap((g) => g.forms);
+  for (const [term, forms] of [
+    ['chemia', ['chemiae', 'chymia', 'chymiae']], ['chymicus', ['chymica', 'chemicus', 'chemica']], ['chemicus', ['chymicus']],
+    ['pharmacopoea', ['pharmacopoeam', 'pharmacopaea']], ['oesophagus', ['oesophagi', 'aesophagus']],
+    ['phaenomenon', ['phaenomena', 'phoenomena']], ['larynx', ['laryngis', 'larynge']], ['venaesectio', ['venaesectione']],
+  ]) assert.deepEqual(forms.filter((f) => !sure(term).includes(f)), [], term);
+  assert.deepEqual(latinHeadwords('oesophagum'), ['oesophagus']);
+});
+
 test('a Latin ending leads back to its dictionary form, and never by an ending that is in doubt', () => {
   assert.deepEqual(latinHeadwords('judicis'), ['iudex']);
   assert.deepEqual(latinHeadwords('Lacrimis'), ['Lacrima']);
