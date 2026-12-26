@@ -58,10 +58,19 @@ function respell(word) {
   return [...seen.values()];
 }
 
-/** The regular plural of a French noun or adjective; none for a word that already ends like one. */
+const IRREGULAR_PLURALS = new Map(Object.entries({
+  œil: ['yeux'], ciel: ['cieux'], aïeul: ['aïeux', 'aïeuls'],
+  bail: ['baux'], corail: ['coraux'], émail: ['émaux'], soupirail: ['soupiraux'], travail: ['travaux'], vantail: ['vantaux'], vitrail: ['vitraux'],
+  bijou: ['bijoux'], caillou: ['cailloux'], chou: ['choux'], genou: ['genoux'], hibou: ['hiboux'], joujou: ['joujoux'], pou: ['poux'],
+  bleu: ['bleus'], pneu: ['pneus'], landau: ['landaus'],
+}));
+
+/** The plurals of a French noun or adjective; none for a word that already ends like one. */
 export function frenchPlurals(term) {
   const word = term.normalize('NFC');
   if (!/\p{L}$/u.test(word) || /[sxz]$/i.test(word)) return [];
+  const irregular = IRREGULAR_PLURALS.get(word.toLowerCase());
+  if (irregular) return irregular;
   if (/al$/i.test(word)) return [`${word.slice(0, -1)}ux`, `${word}s`];
   return [/(?:eau|eu|au)$/i.test(word) ? `${word}x` : `${word}s`];
 }

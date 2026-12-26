@@ -49,6 +49,14 @@ test('plurals follow the regular endings, and a doubtful one is never plainly a 
   assert.equal(group('sûr', 'sur'), 'change');
 });
 
+test('an irregular plural is the plural, with its old spellings', () => {
+  for (const [term, plurals] of [
+    ['œil', ['yeux']], ['ciel', ['cieux']], ['travail', ['travaux']], ['aïeul', ['aïeux', 'aïeuls']], ['genou', ['genoux']],
+    ['bleu', ['bleus']], ['détail', ['détails']], ['clou', ['clous']],
+  ]) assert.deepEqual(frenchPlurals(term), plurals, term);
+  assert.ok(frenchRuleForms('Œil').forms.some((f) => f.form === 'Yeux'));
+});
+
 test('a capital stays, and a decomposed accent is found', () => {
   assert.ok(frenchRuleForms('Siècle').forms.every((f) => f.form.startsWith('S')));
   assert.deepEqual(frenchRuleForms('sie\u0300cle'), frenchRuleForms('siècle'));

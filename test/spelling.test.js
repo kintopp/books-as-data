@@ -678,6 +678,16 @@ test('a spelling that the two French lists file under different words is checked
   assert.equal(hardly.guere.outcome, 'keep');
 });
 
+test('the old spellings of an irregular plural are found under the singular', async () => {
+  const totals = { 'yeux -œil': 9000, 'yeus -œil': 60, 'travaux -travail': 9000, 'trauaux -travail': 40, 'cieus -ciel': 30 };
+  install({ totals, langs: asFrench(totals) });
+  for (const [term, plural, old] of [['œil', 'yeux', 'yeus'], ['travail', 'travaux', 'trauaux'], ['ciel', null, 'cieus']]) {
+    const f = byForm((await run({ term, word_language: 'fr' }, 1793)).structured);
+    assert.equal(f[old].outcome, 'check', old);
+    if (plural) assert.equal(f[plural].outcome, 'keep', plural);
+  }
+});
+
 test('an accent rule that makes another modern word is checked', async () => {
   const totals = { 'prés -près': 700, 'pres -près': 900, 'romans -romand': 800, 'siécle -siècle': 500 };
   install({ totals, langs: asFrench(totals) });

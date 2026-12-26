@@ -168,7 +168,7 @@ avocat	advocat:8:97	advocatz:5:100
 avènement	advenement:4:100	avenement:3:100	avénement:2:100
 aîné	aisné:8:95	ainé:2:100
 aïe	ayeux:5:100
-aïeul	ayeul:6:100	ayeule:3:100	ayeulx:3:50
+aïeul	ayeul:6:100	ayeule:3:100	ayeulx:3:100
 bailliage	baillage:3:100
 balai	balay:4:80	ballay:2:100
 ballot	balot:2:100
@@ -331,7 +331,7 @@ chèvre	chevres:5:100	chevre:4:100	chievres:4:87
 chétif	chetives:3:100	chetive:3:66	chetif:2:100	chetifs:2:100
 chêne	chesne:8:76	chesnes:4:100
 chœur	choeur:8:100	choeurs:3:100
-ciel	cieulx:4:100
+ciel	cieulx:4:100	cieus:2:100
 cigale	cigalles:2:100
 cimetière	cimetiere:5:100	cimetieres:3:100
 cinquième	cinquieme:2:100	cinquiéme:2:100
@@ -1937,6 +1937,7 @@ tranquillité	tranquilité:8:100
 transparent	transparens:2:100
 transsubstantiation	transubstantiation:2:100
 trappe	trape:2:100
+travail	travaulx:4:100
 traînée	trainnee:2:100
 traître	traistre:7:100	traistres:4:100	traitres:4:100	traitre:4:100
 treizième	treiziéme:2:100
@@ -2208,6 +2209,6 @@ zéphyr	zéphirs:4:100	zéphir:2:71
 évêque	evesque:6:96	evesques:5:100	evêque:2:88	evêques:2:100
 être	estre:4:100	étre:2:100
 île	isle:13:97	isles:9:98	ille:3:100	ile:2:97	iles:2:100
-œil	oeil:28:100
+œil	oeil:28:100	yeulx:5:100	ieux:2:50	yeus:2:92
 œuf	oeufs:8:100	oeuf:7:100	oeufz:5:100
 œuvre	oeuvre:21:98	oeuvres:15:99
