@@ -222,6 +222,8 @@ export const SPELLING_MAX_RARE_FORMS = 8;
 export const SPELLING_COMMON_SAMPLES = 2;
 export const SPELLING_RARE_SAMPLES = 3;
 export const SPELLING_SAMPLED_FORMS = 4;
+// How many of an entry's forms are tried when the first ones have no passage.
+export const SPELLING_SAMPLED_FORMS_MAX = 8;
 export const SPELLING_SAMPLE_MAX_CHARS = 120;
 export const SPELLING_SAMPLE_MAX_RANK = 2500;
 export const SPELLING_RARE_PAGE_SIZE = 10;

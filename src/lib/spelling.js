@@ -20,7 +20,7 @@ import {
   SPELLING_RARE_SAMPLES, SPELLING_SAMPLE_MAX_CHARS, SPELLING_SAMPLE_MAX_RANK, SPELLING_RARE_PAGE_SIZE,
   SPELLING_LANGUAGE_FACET_SIZE, SPELLING_DEADLINE_MS, SPELLING_REQUEST_TIMEOUT_MS, SPELLING_MAX_RETRIES,
   SPELLING_CALL_CONCURRENCY, SPELLING_SHARED_CONCURRENCY, SPELLING_COUNT_CACHE_MAX, SPELLING_COUNT_CACHE_TTL_MS,
-  SPELLING_SAMPLED_FORMS, SPELLING_MAX_OUTSIDE_FORMS, SPELLING_MAX_DICTIONARY_WORDS,
+  SPELLING_SAMPLED_FORMS, SPELLING_SAMPLED_FORMS_MAX, SPELLING_MAX_OUTSIDE_FORMS, SPELLING_MAX_DICTIONARY_WORDS,
 } from '../config.js';
 
 const counts = createAsyncCache({ max: SPELLING_COUNT_CACHE_MAX, ttlMs: SPELLING_COUNT_CACHE_TTL_MS });
@@ -171,7 +171,7 @@ export async function runSpellingVariants(args, { signal, report = noop } = {}) 
   // highlighter reads one word at a time.
   async function samplesOf(e, sampler, wanted) {
     const found = new Map();
-    for (const [i, form] of e.forms.entries()) {
+    for (const [i, form] of e.forms.slice(0, SPELLING_SAMPLED_FORMS_MAX).entries()) {
       if (i >= SPELLING_SAMPLED_FORMS && found.size) break;
       const samples = await sampler({ form, added: e.added });
       for (const s of e.forms.length === 1 ? samples : samples.filter((x) => !found.has(x.id)).slice(0, 1)) found.set(s.id, s);

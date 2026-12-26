@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { runSpellingVariants } from '../src/lib/spelling.js';
 import { spellingInputSchema, spellingOutputSchema } from '../src/tools/spelling-schema.js';
 import { clearGraphqlCache, graphqlRequest } from '../src/graphql/client.js';
-import { SPELLING_DEADLINE_MS } from '../src/config.js';
+import { SPELLING_DEADLINE_MS, SPELLING_SAMPLED_FORMS_MAX } from '../src/config.js';
 import { SEARCH_QUERY } from '../src/graphql/operations.js';
 import { buildSearchVariables } from '../src/search/compiler.js';
 import { installFetchStub, makeRouter, record, searchPayload, facetPayload } from './stub-backend.js';
@@ -723,4 +723,14 @@ test('a word the lists do not know is called unknown, in both channels', async (
   assert.equal(structured.in_word_lists, false);
   assert.match(text, /not in the Latin word list.*nouns and adjectives.*dictionary form/);
   assert.equal((await run({ term: 'lacrima', word_language: 'la' }, 1790)).structured.in_word_lists, true);
+});
+
+test('an entry without passages does not cost a search for every ending', async () => {
+  const calls = install({ totals: {}, langs: {} });
+  const { structured } = await run({ term: 'caecus', word_language: 'la' }, 1789);
+  const [entry] = structured.forms.filter((f) => f.inflections.length > SPELLING_SAMPLED_FORMS_MAX);
+  assert.ok(entry && !entry.samples?.length, 'the case needs a long entry without passages');
+  const own = new Set([entry.form, ...entry.inflections]);
+  const asked = new Set(calls.filter((c) => c.variables?.size > 0).map((c) => c.variables.query).filter((q) => own.has(q)));
+  assert.equal(asked.size, SPELLING_SAMPLED_FORMS_MAX);
 });

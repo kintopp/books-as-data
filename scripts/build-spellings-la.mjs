@@ -350,9 +350,10 @@ async function main() {
     addGroup('=', w.own.difference(foreign));
     addGroup('=?', foreign);
     const unclaimed = (forms) => [...forms].filter((f) => !taken.has(f));
-    // Coeli can be caelus as well as caelum, but so can caeli: no new doubt. Annus for anus is one.
+    // Coeli can be caelus as well as caelum, but so can caeli: no new doubt. Annus for anus is one,
+    // and so is coeli for caeles, whose own caeli is already caelum's.
     const headFold = fold(w.head);
-    const shared = new Set([...w.own].flatMap((f) => [...owners.get(f) ?? []].map(fold)));
+    const shared = new Set([...w.own.difference(foreign)].flatMap((f) => [...owners.get(f) ?? []].map(fold)));
     const otherShare = (forms) => {
       const uses = forms.reduce((n, f) => n + usesOf(f), 0);
       const other = forms.filter((f) => [...owners.get(f) ?? []].some((h) => !cluster.has(h) && (fold(h) === headFold || !shared.has(fold(h)))));
