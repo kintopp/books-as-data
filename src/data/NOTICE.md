@@ -58,7 +58,7 @@ About 120 scholarly words that LiLa and Whitaker lack (*pharmacopoea*, *oesophag
 
 The file is licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 
-**Changes made.** Nouns and adjectives were declined, further spellings made by changing one letter, and every form kept only if at least three authors print it. No text was taken over, only words.
+**Changes made.** Nouns and adjectives were declined, further spellings made by changing one letter, and every form kept only if at least three authors print it. A form kept with u or i was given its later spelling with v or j as well (*salvatoris* beside *saluatoris*), whether or not the texts have it. No text was taken over, only words.
 
 **Format.** The dictionary form (with i for j and u for v), then one field per spelling: `mark:stem:endings`. The mark is `=` for the word's own spelling, `=?` for its forms that may be another word's (also one of the same dictionary form: *contracta* under the noun *contractus*) or whose stem was only inferred, `l` for one the sources list, `l?` for one that may be another
 word or whose stem was only inferred, and `r` for one made by changing a letter.

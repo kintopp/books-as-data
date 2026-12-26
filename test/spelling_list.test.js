@@ -73,6 +73,18 @@ test('Latin is looked up under j or i and v or u, and answers with the letters o
   assert.ok(latinSpellings('Silva').flatMap((g) => g.forms).every((f) => f.startsWith('S')));
 });
 
+test('a Latin form printed with u or i is offered with the v or j of later print too', () => {
+  for (const [term, forms] of [
+    ['salvator', ['salvator', 'salvatoris', 'salvatori', 'salvatorem']], ['evangelium', ['evangelia', 'evangeliorum', 'evangeliis']],
+    ['iudex', ['judici', 'judicum']], ['iuvenis', ['juvenis', 'iuvenis']], ['magnus', ['majores']],
+  ]) {
+    const all = latinSpellings(term).flatMap((g) => g.forms);
+    assert.deepEqual(forms.filter((f) => !all.includes(f)), [], term);
+  }
+  const letters = ['aqua', 'lingua'].flatMap((w) => latinSpellings(w).filter((g) => g.kind === 'own').flatMap((g) => g.forms)).join('');
+  assert.doesNotMatch(letters, /v/);
+});
+
 test('a Latin spelling that is another word, or that only a rule makes, is not sure', () => {
   const unsure = (term, form) => latinSpellings(term).find((g) => g.forms.includes(form))?.sure === false;
   assert.ok(unsure('anus', 'annus'));

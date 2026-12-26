@@ -189,6 +189,20 @@ const readWords = (file) => readFileSync(file, 'utf8').trim().split('\n').filter
 
 // ---- Whitaker's Words ---------------------------------------------------------------
 
+// key -> the form with v and j where they are consonants, as Whitaker writes them
+const withConsonants = new Map();
+// For a word he lacks: u before a vowel, and at the start or after a vowel, is v; i at the start is j.
+// A letter so changed is no vowel to the next one (iuuenis, uulnus).
+const guessConsonants = (key) => [...key].reduce((form, c, i) => {
+  const free = /^$|[aeiouy]$/.test(form) && /[aeiouy]/.test(key[i + 1] ?? '');
+  return form + (free && c === 'u' ? 'v' : free && c === 'i' && i === 0 ? 'j' : c);
+}, '');
+// The letters of 1700-1899 for a form that the texts, mostly older, may show with u and i only.
+function modernPrint(key) {
+  const form = withConsonants.get(key) ?? guessConsonants(key);
+  return /[vj]/.test(form) ? [form, form.replaceAll('j', 'i')] : [];
+}
+
 function readWhitaker(dir) {
   const inflections = { N: [], ADJ: [], PRON: [], V: [], VPAR: [] };
   // How many fields follow the declension before the stem number.
@@ -224,6 +238,7 @@ function readWhitaker(dir) {
         if (!stems[stem - 1]) continue;
         const form = latinKey(stems[stem - 1] + x.ending);
         addForm(forms, form, x.common ? PLAIN : SELDOM);
+        if (pos === 'N' || pos === 'ADJ') withConsonants.set(form, (stems[stem - 1] + x.ending).toLowerCase());
         const nominative = x.tag[0] === 'NOM' && x.tag[1] === 'S' && (pos === 'N' ? x.common : 'MCX'.includes(x.tag[2]) && x.tag[3] === (kind === 'X' ? 'POS' : kind));
         if ((pos === 'N' || pos === 'ADJ') && nominative) head ??= form;
       }
@@ -460,9 +475,10 @@ async function main() {
     const addGroup = (mark, forms) => {
       const seen = [...forms].filter((f) => byKey.has(f));
       const uses = seen.reduce((n, f) => n + usesOf(f), 0);
-      const strings = seen.filter((f) => usesOf(f) >= uses * MIN_ENDING_SHARE).flatMap((f) => byKey.get(f).strings)
+      const printed = seen.filter((f) => usesOf(f) >= uses * MIN_ENDING_SHARE).flatMap((f) => byKey.get(f).strings)
         .sort((a, b) => b[1] - a[1]).slice(0, MAX_ENDINGS).map(([s]) => s);
-      if (strings.length) groups.push({ mark, uses, strings, forms: seen });
+      const strings = new Set(printed.flatMap((s) => [s, ...mark === 'r' ? [] : modernPrint(latinKey(s))]));
+      if (printed.length) groups.push({ mark, uses, printed, strings: [...strings] });
     };
     // Litera and litis decline out of litus too, but in print they are littera and lis.
     // Caelo, a verb's dictionary form, is caelum's dative far more often: such a word counts only
@@ -514,7 +530,7 @@ async function main() {
       addAll(taken, forms);
       addGroup('r', forms);
     }
-    if (groups.length < 2 && !(groups[0]?.strings.length > 1)) continue;
+    if (groups.length < 2 && !(groups[0]?.printed.length > 1)) continue;
     count += groups.filter((g) => !g.mark.startsWith('=')).length;
     lines.set(w.head, [...lines.get(w.head) ?? [], ...groups]);
   }
