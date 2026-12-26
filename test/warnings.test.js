@@ -408,6 +408,12 @@ test('a narrowed zero for one bare word still warns', () => {
   assert.deepEqual(detectSpellingWarnings({ ...args, filters: { language: ['Deutsch', 'Latein'] } }, 0), [SPELLING_WARNING]);
 });
 
+test('excluding only a variety of German leaves the advice in place', () => {
+  const args = { query: 'Lawine', scope: 'all', exclude: { language: ['Niederdeutsch'] } };
+  assert.deepEqual(detectSpellingWarnings(args, 0), [SPELLING_WARNING]);
+  assert.deepEqual(detectSpellingWarnings(args, 3), [SPELLING_HINT]);
+});
+
 test('a zero in a search that cannot reach German gets no German spelling advice', () => {
   const base = { query: 'enfants', scope: 'all' };
   for (const args of [

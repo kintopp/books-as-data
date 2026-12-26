@@ -250,6 +250,8 @@ export const SPELLING_DEFAULT_YEAR_FROM = 1700;
 export const SPELLING_DEFAULT_YEAR_TO = 1900;
 export const SPELLING_SCOPES = Object.freeze(['all', 'fulltext', 'title', 'subject']);
 export const SPELLING_GERMAN_RE = /deutsch/i;
+// The facet value of German itself: excluding only a variety (Niederdeutsch) leaves it in.
+export const SPELLING_GERMAN_VALUE = 'Deutsch';
 
 // Public front-end (SvelteKit) base URL, used to build shareable viewer
 // deep-links: `${base}/en/detail/{id}` (append `?page={n}` to open a scanned

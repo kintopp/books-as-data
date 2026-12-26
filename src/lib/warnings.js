@@ -34,7 +34,7 @@ import { clashCause, narrowsDimension } from './applied.js';
 import { ToolError } from './errors.js';
 import { listedSpellings } from './spelling_list.js';
 import {
-  SPELLING_GERMAN_RE, SPELLING_HINT_MAX_FORMS,
+  SPELLING_GERMAN_RE, SPELLING_GERMAN_VALUE, SPELLING_HINT_MAX_FORMS,
   AVAILABILITY_FULLTEXT_VALUES, FACET_DIMENSIONS, FULLTEXT_ONLY_DIMENSION, TYPICAL_PAGE_LONG_EDGE,
 } from '../config.js';
 
@@ -278,7 +278,7 @@ export function detectSpellingWarnings(args, total, check) {
   if (!SPELLING_SCOPES.has(args?.scope)) return [];
   const isGerman = (l) => SPELLING_GERMAN_RE.test(l);
   const languages = args.filters?.language ?? [];
-  if ((languages.length && !languages.some(isGerman)) || args.exclude?.language?.some(isGerman)) return [];
+  if ((languages.length && !languages.some(isGerman)) || args.exclude?.language?.includes(SPELLING_GERMAN_VALUE)) return [];
   if (total > 0) {
     if (args.year_from >= 1850 || !languages.every(isGerman)) return [];
     const query = printedQuery(word);
