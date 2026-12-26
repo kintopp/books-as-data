@@ -12,6 +12,7 @@ const FILES = Object.freeze({
   }),
 });
 const LATIN_FILE = 'latin-spellings.tsv';
+const FRENCH_LONG_S_WORDS = 'french-long-s-words.tsv';
 const LONG_S_TRAPS = Object.freeze({ la: 'latin-long-s-traps.tsv', fr: 'french-long-s-traps.tsv' });
 
 /** The word lists, as they appear in a form's `origin`. */
@@ -76,8 +77,16 @@ export function listedSpellings(term, language = 'de') {
   };
 }
 
-/** Whether the German or the French lists have a line for `word`. */
-export const isListed = (word, language) => load(language).lists.some(({ words }) => words.has(word.normalize('NFC').toLowerCase()));
+let frenchLongSWords;
+
+/** Whether the German or the French lists have `word`; for French, also the common words with a long s and no old spelling. */
+export function isListed(word, language) {
+  const key = word.normalize('NFC').toLowerCase();
+  if (load(language).lists.some(({ words }) => words.has(key))) return true;
+  if (language !== 'fr') return false;
+  frenchLongSWords ??= readTable(FRENCH_LONG_S_WORDS);
+  return frenchLongSWords.has(key);
+}
 
 /** The key of a Latin word: j and i, v and u, and the ligatures are one spelling. */
 export const latinKey = (word) => word.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()

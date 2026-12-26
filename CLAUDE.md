@@ -422,7 +422,7 @@ tool → shaper):
   once. Clients pass only their fetch options, an `onOk` body extractor, and a
   `makeError` factory.
 - **`src/data/`** — the word lists behind `sgbr_spelling_variants` and the search hint,
-  **not MIT**: CC BY-SA 4.0, and CC BY-NC-SA 4.0 for the three files made from LEM17, which is why those are
+  **not MIT**: CC BY-SA 4.0, and CC BY-NC-SA 4.0 for the four files made from LEM17, which is why those are
   files of their own (`NOTICE.md` there must ship with them). Generated: never edit them by hand.
   `scripts/build-spellings.mjs` (German), `-fr.mjs` and `-la.mjs` rebuild them from local downloads
   (commands in their headers); `scripts/latin-words.tsv` and `latin-words-law-church.tsv` (sourced, `check` only) are the hand-written parts of the Latin list. Rerun the first two after a change to `src/lib/spelling_rules.js` or
