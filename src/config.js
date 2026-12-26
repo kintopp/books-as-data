@@ -210,6 +210,8 @@ export const SPELLING_LANGUAGE_SHARE_MIN = 0.5;
 export const SPELLING_MAX_RULE_FORMS = 14;
 // Roman type gave up the long s about 1800, but some OCR reads it as f for decades more. Fraktur kept it: no limit there.
 export const SPELLING_LONG_S_BEFORE = 1850;
+// Searches that start later gain too little from the long s for a hint: half a per cent for French, 3.5 for Latin.
+export const SPELLING_LONG_S_HINT_BEFORE = 1820;
 // A shorter misreading is too often another word, or a piece of one, to be used unread.
 export const SPELLING_OCR_SURE_LETTERS = 5;
 export const SPELLING_MAX_CANDIDATES = 10;

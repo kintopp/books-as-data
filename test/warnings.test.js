@@ -474,6 +474,40 @@ test('a word the list does not know still gets its form with the long s, where f
   assert.deepEqual(detectSpellingWarnings({ query: 'Sommerhaus', scope: 'all' }, 3), [SPELLING_HINT]);
 });
 
+const queryIn = (args, total = 3) => /Search again with: ([^\s.]+)/.exec(detectSpellingWarnings(args, total)[0] ?? '')?.[1];
+
+test('a French or Latin word with a long s gets both readings of it, by the filter or by the lists', () => {
+  const scope = 'all';
+  assert.deepEqual(detectSpellingWarnings({ query: 'possessio', scope, filters: { language: ['Latein'] } }, 3), [
+    'If this is a Latin word: in books of before about 1820 the full text mostly has its long s as f or ſ, which a search with s misses. Search again with: possessio|poffeffio|poſſeſſio (the f is a misreading: quote the word with s). For a thorough search, sgbr_spelling_variants with word_language "la" then finds its endings and period spellings. Skip both if the user has asked for this spelling alone.',
+  ]);
+  assert.equal(queryIn({ query: 'possessio', scope }), 'possessio|poffeffio|poſſeſſio', 'no filter');
+  assert.equal(queryIn({ query: 'possessio', scope, year_from: 1700 }, 0), 'possessio|poffeffio|poſſeſſio', 'no records');
+  assert.equal(queryIn({ query: 'raison', scope: 'fulltext', filters: { language: ['Französisch'] } }), 'raison|raifon|raiſon');
+  assert.equal(queryIn({ query: 'raison', scope, filters: { language: ['Französisch', 'Latein'] } }), 'raison|raifon|raiſon');
+  assert.equal(queryIn({ query: 'Status', scope, filters: { language: ['Latein'] } }), 'Status|Ftatus|ſtatus', 'an initial S too');
+  assert.equal(queryIn({ query: 'quaestio', scope, filters: { language: ['Latein'] } }), 'quaestio|quæstio|quaeftio|quæftio|quaeſtio|quæſtio');
+});
+
+test('no f-form that is a word of its own, or too short, is put in the query', () => {
+  const French = { scope: 'all', filters: { language: ['Französisch'] } };
+  assert.equal(queryIn({ ...French, query: 'sorte' }), 'sorte|ſorte');
+  assert.equal(queryIn({ ...French, query: 'sang' }), 'sang|ſang');
+  // Forte is a Latin word as well: one of the two languages is enough.
+  assert.equal(queryIn({ ...French, query: 'sorte', filters: { language: ['Latein', 'Französisch'] } }), 'sorte|ſorte');
+  for (const query of ['Reise', 'Haus', 'Statue', 'Gesundheit']) assert.doesNotMatch(detectSpellingWarnings({ query, scope: 'all' }, 3)[0], /Reife|French|Latin/, query);
+});
+
+test('the French and Latin hint stays away where the long s does not matter', () => {
+  const base = { query: 'raison', scope: 'all', filters: { language: ['Französisch'] } };
+  for (const args of [
+    { ...base, year_from: 1820 }, { ...base, scope: 'title' }, { ...base, query: 'temps' }, { ...base, query: 'raison|raifon' },
+    { ...base, filters: { language: ['Italienisch'] } }, { ...base, filters: { language: ['Französisch', 'Italienisch'] } },
+  ]) assert.deepEqual(detectSpellingWarnings(args, 3), [], JSON.stringify(args));
+  assert.ok(queryIn({ ...base, year_from: 1819 }));
+  assert.doesNotMatch(detectSpellingWarnings({ query: 'possessio', scope: 'all', exclude: { language: ['Latein'] } }, 3)[0], /Latin/);
+});
+
 test('a short word gets no spelling that only a few texts print', () => {
   // Goht is geht, and siehn is sehen: three or four texts, and no better form.
   for (const query of ['Gott', 'Sinn']) assert.deepEqual(detectSpellingWarnings({ query, scope: 'all' }, 3), [SPELLING_HINT], query);

@@ -260,7 +260,8 @@ far more records than `Heirat` alone.
   query. Its spellings were printed in German books of 1700–1899. Leave out any
   that also has another meaning you do not want (*Thor* is gate and fool). The
   list behind it has gaps, dialect forms above all: a word without such a query
-  may still have other spellings.
+  may still have other spellings. For a French or Latin word with an s, the warning
+  holds only the readings of its long s, no endings and no period spellings.
 - First search with the spellings you know, OR-ed. For an overview that is
   usually enough. When the user wants everything, or a dialect or early form is
   likely, call `sgbr_spelling_variants` with the word, and the forms you searched
@@ -331,7 +332,7 @@ far more records than `Heirat` alone.
   for *Gesetz*). An entry marked `ligature` holds the word with *æ* or *œ*, and
   one marked `long_s`, in all three languages, the word with the printed ſ
   (*Verfaſſung*); neither is another spelling. The latter covers the forms in
-  `used_forms` too, so search a German word's endings first. No search hint points to French or Latin spellings.
+  `used_forms` too, so search a German word's endings first.
 - **A title-scoped hit may not show your phrase in its displayed title.**
   `search.title` also indexes variant and uniform titles, so
   `"Alemannische Gedichte"` (scope `title`) returns an item shown as

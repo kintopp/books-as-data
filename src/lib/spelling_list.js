@@ -76,6 +76,9 @@ export function listedSpellings(term, language = 'de') {
   };
 }
 
+/** Whether the German or the French lists have a line for `word`. */
+export const isListed = (word, language) => load(language).lists.some(({ words }) => words.has(word.normalize('NFC').toLowerCase()));
+
 /** The key of a Latin word: j and i, v and u, and the ligatures are one spelling. */
 export const latinKey = (word) => word.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
   .replaceAll('æ', 'ae').replaceAll('œ', 'oe').replaceAll('j', 'i').replaceAll('v', 'u');
@@ -111,8 +114,8 @@ export function latinSpellings(term) {
 /** A lower-case word as OCR gives it from roman type: every s but a final one was printed ſ and is read as f. */
 export const longSAsF = (word) => word.replace(/s(?!$)/g, 'f');
 
-/** The same word where the OCR kept the ſ. */
-export const longSKept = (word) => word.replace(/s(?=\p{L})/gu, 'ſ');
+/** The same French or Latin word where the OCR kept the ſ; also for an initial S, since search folds case. */
+export const longSKept = (word) => word.replace(/[sS](?=\p{L})/gu, 'ſ');
 
 /** The same word with ae and oe set as one letter each, which the full text keeps apart from two. */
 export const withLigatures = (word) => word.replaceAll('ae', 'æ').replaceAll('oe', 'œ').replaceAll('Ae', 'Æ').replaceAll('Oe', 'Œ');

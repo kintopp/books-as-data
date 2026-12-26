@@ -32,10 +32,11 @@
 
 import { clashCause, narrowsDimension } from './applied.js';
 import { ToolError } from './errors.js';
-import { listedSpellings } from './spelling_list.js';
+import { isListed, latinHeadwords, latinSpellings, listedSpellings, longSKept, longSMisread, withLigatures } from './spelling_list.js';
 import { germanLongS } from './spelling_rules.js';
 import {
   SPELLING_GERMAN_RE, SPELLING_GERMAN_VALUE, SPELLING_HINT_MAX_FORMS, SPELLING_HINT_SHORT_LEN,
+  SPELLING_LONG_S_HINT_BEFORE, SPELLING_OCR_SURE_LETTERS,
   AVAILABILITY_FULLTEXT_VALUES, FACET_DIMENSIONS, FULLTEXT_ONLY_DIMENSION, TYPICAL_PAGE_LONG_EDGE,
 } from '../config.js';
 
@@ -273,13 +274,55 @@ function printedQuery(word, scope) {
   return forms.length ? [...all, ...longSForm(all, scope)].join('|') : null;
 }
 
+// How the language facet names each language of the hint below, and how its text does.
+const LONG_S_LANGUAGES = Object.freeze({
+  fr: Object.freeze({ facet: /französisch/i, name: 'French' }), la: Object.freeze({ facet: /latein/i, name: 'Latin' }),
+});
+
+// Which of French and Latin the search is about: those it is filtered to, and without a language filter
+// those whose lists have the word, unless the German one has it too.
+function longSLanguages(word, args) {
+  const codes = Object.keys(LONG_S_LANGUAGES);
+  const languages = args.filters?.language ?? [];
+  if (languages.length) {
+    const isOne = (l) => codes.some((c) => LONG_S_LANGUAGES[c].facet.test(l));
+    return languages.every(isOne) ? codes.filter((c) => languages.some((l) => LONG_S_LANGUAGES[c].facet.test(l))) : [];
+  }
+  if (isListed(word, 'de')) return [];
+  const has = { fr: () => isListed(word, 'fr'), la: () => latinSpellings(word).length > 0 || latinHeadwords(word).length > 0 };
+  return codes.filter((c) => !args.exclude?.language?.some((l) => LONG_S_LANGUAGES[c].facet.test(l)) && has[c]());
+}
+
+/**
+ * The hint for a French or Latin word with a long s, or null. Unlike German Fraktur, the roman type of
+ * these books is mostly read with f. The f-form is offered to no other word, since it can be a German
+ * one (Reise, Reife).
+ */
+function longSHint(word, args, total) {
+  if ((args.scope !== 'all' && args.scope !== 'fulltext') || args.year_from >= SPELLING_LONG_S_HINT_BEFORE) return null;
+  if (longSKept(word) === word) return null;
+  const codes = longSLanguages(word, args);
+  if (!codes.length) return null;
+  const printed = [...new Set([word, ...(codes.includes('la') ? [withLigatures(word)] : [])])];
+  const misread = word.length < SPELLING_OCR_SURE_LETTERS ? []
+    : printed.filter((w) => codes.every((c) => longSMisread([w], c).length)).flatMap((w) => longSMisread([w], codes[0]));
+  const query = [...new Set([...printed, ...misread, ...printed.map(longSKept)])].join('|');
+  const names = codes.map((c) => LONG_S_LANGUAGES[c].name).join(' or ');
+  return (total > 0 ? '' : 'No records for this single word, which is not proof of absence. ')
+    + `If this is a ${names} word: in books of before about 1820 the full text ${misread.length ? 'mostly has its long s as f or ſ' : 'often keeps its long s (ſ)'}, `
+    + `which a search with s misses. Search again with: ${query}${misread.length ? ' (the f is a misreading: quote the word with s)' : ''}. `
+    + `For a thorough search, sgbr_spelling_variants with word_language ${codes.map((c) => `"${c}"`).join(' or ')} then finds its endings and period spellings. `
+    + 'Skip both if the user has asked for this spelling alone.';
+}
+
 const SPELLING_SCOPES = new Set(['all', 'fulltext', 'title', 'subject']);
 
 /**
  * Point a search for one bare word at the period spellings, unless its language
  * narrowing leaves out German. A zero then gets the warning; a search with hits only
  * while it can still reach German before 1850. It does not try to detect German in
- * the word itself: the model judges that. A query that already
+ * the word itself: the model judges that. A word that is French or Latin by the filter or the lists gets
+ * the hint of those languages instead. A query that already
  * ORs several words gets nothing, since a hint on every such search would be ignored.
  * Nor does a zero that an unknown filter value (`check`) already explains.
  * When the word list knows the word, the text carries a ready query, else at most the form with the long s. Forms that only the
@@ -290,6 +333,8 @@ export function detectSpellingWarnings(args, total, check) {
   const word = String(args?.query ?? '').trim();
   if (!/^\p{L}{2,}$/u.test(word)) return [];
   if (!SPELLING_SCOPES.has(args?.scope)) return [];
+  const longS = longSHint(word, args, total);
+  if (longS) return [longS];
   const isGerman = (l) => SPELLING_GERMAN_RE.test(l);
   const languages = args.filters?.language ?? [];
   if ((languages.length && !languages.some(isGerman)) || args.exclude?.language?.includes(SPELLING_GERMAN_VALUE)) return [];
