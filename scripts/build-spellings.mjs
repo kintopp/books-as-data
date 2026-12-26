@@ -24,11 +24,12 @@ const MERGE_RATIO = 10;
 // Pairs below that ratio that are two words; the other pairs were read and are one.
 const TWO_WORDS = new Set(['masse', 'maße', 'massen', 'maßen', 'floss', 'floß', 'schoss', 'schoß']);
 
-const fold = (s) => s.replaceAll('ſ', 's').replaceAll('ꝛ', 'r').replace(/([aouAOU])\u0364/g, '$1\u0308').normalize('NFC').toLowerCase();
+const fold = (s) => s.replaceAll('ſ', 's').replaceAll('ꝛ', 'r').replace(/([aouAOU])\u0364/g, '$1\u0308').normalize('NFC');
 const words = (s) => fold(s).match(/\p{L}+/gu) ?? [];
+const isCapital = (w) => w[0] !== w[0].toLowerCase();
 const swiss = (w) => w.replaceAll('ß', 'ss');
 
-// "modern\tprinted" -> [uses, texts]; sentences whose word counts differ are skipped.
+// "modern\tprinted" -> [uses, texts, uses as a noun]; sentences whose word counts differ are skipped.
 function countFiles(files) {
   const total = new Map();
   for (const file of files) {
@@ -42,19 +43,23 @@ function countFiles(files) {
       const modern = words(d.norm);
       if (printed.length !== modern.length) continue;
       for (let i = 0; i < printed.length; i++) {
-        const key = `${modern[i]}\t${printed[i]}`;
-        inText.set(key, (inText.get(key) ?? 0) + 1);
+        const key = `${modern[i]}\t${printed[i]}`.toLowerCase();
+        const e = inText.get(key) ?? [0, 0];
+        inText.set(key, e);
+        e[0]++;
+        // The first word of a sentence has a capital, noun or not.
+        if (i && isCapital(modern[i])) e[1]++;
       }
     }
-    for (const [key, uses] of inText) {
+    for (const [key, [uses, nouns]] of inText) {
       const e = total.get(key);
-      if (e) { e[0] += uses; e[1] += 1; } else total.set(key, [uses, 1]);
+      if (e) { e[0] += uses; e[1] += 1; e[2] += nouns; } else total.set(key, [uses, 1, nouns]);
     }
   }
   return total;
 }
 
-// modern -> printed -> { uses, texts }
+// modern -> printed -> { uses, texts, nouns }
 async function readPairs(dir, splits) {
   const files = splits.flatMap((split) => readdirSync(join(dir, split), { recursive: true })
     .filter((f) => f.endsWith('.jsonl')).map((f) => join(dir, split, f))).sort();
@@ -66,12 +71,12 @@ async function readPairs(dir, splits) {
   })));
   const pairs = new Map();
   for (const part of parts) {
-    for (const [key, [uses, texts]] of part) {
+    for (const [key, [uses, texts, nouns]] of part) {
       const [m, o] = key.split('\t');
       if (!pairs.has(m)) pairs.set(m, new Map());
       const forms = pairs.get(m);
-      const e = forms.get(o) ?? { uses: 0, texts: 0 };
-      forms.set(o, { uses: e.uses + uses, texts: e.texts + texts });
+      const e = forms.get(o) ?? { uses: 0, texts: 0, nouns: 0 };
+      forms.set(o, { uses: e.uses + uses, texts: e.texts + texts, nouns: e.nouns + nouns });
     }
   }
   return { pairs, texts: files.length };
@@ -97,8 +102,8 @@ function mergeTwins(pairs) {
       (uses * MERGE_RATIO > mainUses ? undecided : merged).push([mainUses, uses, main, k]);
       const into = pairs.get(main);
       for (const [o, e] of pairs.get(k)) {
-        const t = into.get(o) ?? { uses: 0, texts: 0 };
-        into.set(o, { uses: t.uses + e.uses, texts: Math.max(t.texts, e.texts) });
+        const t = into.get(o) ?? { uses: 0, texts: 0, nouns: 0 };
+        into.set(o, { uses: t.uses + e.uses, texts: Math.max(t.texts, e.texts), nouns: t.nouns + e.nouns });
       }
       pairs.delete(k);
     }
@@ -129,6 +134,18 @@ function editDistance(a, b) {
 
 const LETTERS = /^[a-zß-öø-ÿ]+$/;
 const LETTER_SWAPS = [['s', 'f'], ['n', 'u']];
+
+// Macht is a noun and a verb, machet only the verb. Told apart by the verb's ending or vowel (stund), since
+// a plain respelling that the texts happen to have in the verb alone (Greiffen) is one of the noun too.
+const MIN_NOUN_SHARE = 0.1;
+const MAX_VERB_FORM_PCT = 50;
+function isVerbForm(word, form, forms) {
+  const verbal = (/(?<!e)t$/.test(word) && /et$/.test(form)) || (/and$/.test(word) && /uh?nd$/.test(form));
+  if (!verbal) return false;
+  const nounShare = (es) => es.reduce((n, e) => n + e.nouns, 0) / es.reduce((n, e) => n + e.uses, 0);
+  const share = nounShare([...forms.values()]);
+  return share >= MIN_NOUN_SHARE && nounShare([forms.get(form)]) < share * 0.2;
+}
 
 // Why a listed form is not a spelling of `word`, or null. `known` is the word and its other forms.
 function defect(word, form, texts, known) {
@@ -181,6 +198,7 @@ async function main() {
   for (const m of [...pairs.keys()].sort()) {
     const forms = pairs.get(m);
     const share = (o) => (forms.get(o)?.uses ?? 0) / printed.get(o).uses;
+    const pct = (o) => Math.min(Math.floor(share(o) * 100), isVerbForm(m, o, forms) ? MAX_VERB_FORM_PCT : 100);
     const listed = [...forms].filter(([o, e]) => o !== m && e.texts >= MIN_TEXTS && share(o) >= MIN_SHARE)
       .sort((a, b) => b[1].texts - a[1].texts || b[1].uses - a[1].uses || (a[0] < b[0] ? -1 : 1));
     const known = [[m, forms.get(m)?.texts ?? 0], ...listed.map(([o, e]) => [o, e.texts])];
@@ -193,7 +211,7 @@ async function main() {
     count += kept.length;
     // A word with a twin is written even without forms: its line says that it is a word of its own.
     if (kept.length || apart.has(m)) {
-      list.push([m, ...kept.map(([o, e]) => `${o}:${e.texts}:${Math.floor(share(o) * 100)}`)].join('\t'));
+      list.push([m, ...kept.map(([o, e]) => `${o}:${e.texts}:${pct(o)}`)].join('\t'));
     }
     if (!wordFits || Math.max(...[...forms.values()].map((e) => e.texts)) < MIN_TEXTS) continue;
     const { forms: ruled, overflow } = ruleForms(m);

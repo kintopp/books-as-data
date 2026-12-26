@@ -2724,7 +2724,7 @@ aufsieden	auffsieden:3:66
 aufsitzen	auffsitzen:3:100
 aufsperren	auffsperren:3:100
 aufsprosst	aufsproßt:3:100
-aufstand	aufstund:15:100	auffstand:8:100
+aufstand	aufstund:15:50	auffstand:8:100
 aufstanden	aufstunden:11:100
 aufstecken	auffstecken:3:100
 aufstehe	auffstehe:3:100
@@ -4835,7 +4835,7 @@ besseren	bessern:679:99	beßern:17:100	beßeren:5:100
 besserer	beßrer:28:100	bessrer:25:100
 besseres	bessers:161:99	beßres:26:100	beßeres:8:100
 besserung	beßerung:10:100	bessrung:4:100
-bestand	bestund:79:100
+bestand	bestund:79:50
 bestanden	bestunden:53:94
 bestandene	bestandne:3:100
 bestandteil	bestandtheil:176:99
@@ -12968,7 +12968,7 @@ geißelung	geisselung:16:100	geiselung:3:100
 geißen	geissen:12:100	geisen:5:90
 geißler	geisler:7:94	geissler:3:100
 gejagt	gejaget:47:100	geiaget:3:100
-gekalbt	gekalbet:4:100
+gekalbt	gekalbet:4:50
 gekannt	gekant:24:100	gekennet:24:100	gekennt:12:95	gekandt:8:93
 gekauft	gekaufft:36:99	gekaufet:18:100	gekauffet:15:100
 gekaufte	gekauffte:4:100
@@ -13158,7 +13158,7 @@ gemalte	gemahlte:47:98
 gemalten	gemahlten:73:100
 gemalter	gemahlter:14:100
 gemaltes	gemahltes:12:100
-gemaust	gemauset:3:100
+gemaust	gemauset:3:50
 gemaßregelt	gemassregelt:3:100
 gemehrt	gemehret:30:100
 gemeindebeschluss	gemeindebeschluß:4:100
@@ -13535,7 +13535,7 @@ geradezu	gradezu:80:100
 geradheit	gradheit:11:100
 geradlinige	geradlinigte:11:100
 gerard	gérard:10:100
-gerast	geraset:8:100
+gerast	geraset:8:50
 gerat	gerath:14:90
 gerate	gerathe:130:98
 geraten	gerathen:716:99	gerahten:21:98
@@ -13635,7 +13635,7 @@ gerungenen	gerungnen:5:100
 gerupft	gerupffet:4:100	gerupfft:4:100
 gerächt	gerochen:58:55	gerächet:17:100
 gerännet	gerennet:8:100
-gerät	geräth:403:99	geräht:9:100	gähret:8:100	gerätht:4:100
+gerät	geräth:403:99	geräht:9:100	gähret:8:50	gerätht:4:100
 geräte	geräthe:199:99
 geräten	geräthen:53:100
 gerätes	geräthes:18:92
@@ -16183,7 +16183,7 @@ heimatstaates	heimathstaates:4:100
 heimatstadt	heimathstadt:3:100
 heimfällt	heimfället:3:100
 heimgegangenen	heimgegangnen:3:100
-heimgeholt	heimgeholet:3:100
+heimgeholt	heimgeholet:3:50
 heimgestellt	heimgestellet:7:100
 heimgesucht	heimgesuchet:27:100
 heimkunft	heimkunfft:3:100
@@ -20205,7 +20205,7 @@ kommandos	commandos:18:100
 kommandostab	commandostab:10:100
 kommandowort	commandowort:4:100
 kommandoworte	commandoworte:5:100
-komme	kome:6:60
+komme	kome:6:63
 kommemoration	commemoration:3:100
 kommen	komen:18:100	kommmen:4:100
 kommende	commende:6:100
@@ -23504,7 +23504,7 @@ macchiafellismus	macchiavellismus:4:100
 macedoniae	macedoniæ:3:100
 machiavelli	machiavell:16:87
 machinae	machinæ:3:100
-macht	machet:297:99
+macht	machet:297:50
 machtbefugnis	machtbefugniß:4:100
 machte	machete:42:98
 machteinfluss	machteinfluß:3:100
@@ -25877,7 +25877,7 @@ neumeier	neumeyer:3:80
 neun	neune:50:100
 neunerlei	neunerley:4:100
 neunmal	neunmahl:8:100
-neunt	neunet:3:100
+neunt	neunet:3:50
 neunte	neundte:17:100
 neunten	neundten:14:100
 neunter	neundter:5:100
@@ -33437,7 +33437,7 @@ stammvater	stamvater:3:100
 stammvokal	stammvocal:3:100
 stampfe	stampffe:3:100
 stampfen	stampffen:6:100
-stand	stund:210:64	stuhnd:20:99	standt:13:95
+stand	stund:210:50	stuhnd:20:50	standt:13:95
 standesbewusstsein	standesbewußtsein:4:100
 standesgemäß	standesgemäss:3:100
 standesgemäßen	standesgemässen:6:100
@@ -34659,7 +34659,7 @@ tausendmalen	tausendmahlen:3:100
 tausendteil	tausendtheil:4:100
 tausendteilchen	tausendtheilchen:3:100
 tausendteile	tausendtheile:6:100
-taut	thaut:30:100	thauet:13:95
+taut	thaut:30:100	thauet:13:50
 taute	thaute:16:100
 tauten	thauten:3:100
 tautropfe	thautropfe:5:100
@@ -38464,7 +38464,7 @@ verspüret	verspühret:35:100
 verspürt	verspührt:12:100
 verspürte	verspührte:13:100	verspürete:10:100
 verspürten	verspüreten:3:100	verspühreten:3:100
-verstand	verstund:71:100	verstuhnd:10:100
+verstand	verstund:71:50	verstuhnd:10:50
 verstanden	verstunden:54:100
 verstandene	verstandne:4:100
 verstandenen	verstandnen:4:100
@@ -39860,7 +39860,7 @@ warnten	warneten:5:100
 warnton	warneton:4:100
 warnungen	wahrnungen:3:100
 warst	warest:90:100
-wart	waret:53:100
+wart	waret:53:50
 wartebruch	warthebruch:3:100
 wartturm	wartthurm:9:100
 warum	warumb:31:99
@@ -40483,7 +40483,7 @@ widerspruch	wiederspruch:47:100
 widerspruchs	wiederspruchs:6:100
 widersprüche	wiedersprüche:11:100
 widersprüchen	wiedersprüchen:3:100
-widerstand	wiederstand:53:99	widerstund:12:100
+widerstand	wiederstand:53:99	widerstund:12:50
 widerstanden	wiederstanden:6:100
 widerstandes	wiederstandes:3:85
 widerstehe	wiederstehe:4:100

@@ -20,7 +20,7 @@ its uses stand for the modern word. Entries that are probably misprints, inflect
 **Format.** One modern word per line, fields separated by tabs.
 
 - `german-spellings.tsv`: the modern word, then its printed spellings, the one in most texts first, each as
-  `spelling:texts:percent`. `percent` is the share of the spelling's uses that stand for this word. A word without spellings is listed
+  `spelling:texts:percent`. `percent` is the share of the spelling's uses that stand for this word, given as 50 at most for a verb's form of a word that is also a noun (*machet* under *Macht*). A word without spellings is listed
   because it differs from another word only in ss and ß.
 - `german-rule-traps.tsv`: the modern word, then forms that the spelling rules derive from it but that mostly stand for another word.
 

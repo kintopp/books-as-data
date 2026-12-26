@@ -28,6 +28,14 @@ test('Masse and Maße stay two words', () => {
   assert.ok(listedSpellings('Maße').traps.has('masse'));
 });
 
+test('a spelling of the verb alone is not sure for the noun it shares its letters with', () => {
+  const find = (term, form) => listedSpellings(term).forms.find((f) => f.form === form);
+  for (const [term, form] of [['Macht', 'Machet'], ['Stand', 'Stund'], ['Verstand', 'Verstund'], ['Widerstand', 'Widerstund']]) {
+    assert.deepEqual([find(term, form).sure, find(term, form).ambiguous], [false, true], form);
+  }
+  for (const [term, form] of [['Samt', 'Sammet'], ['Zimt', 'Zimmet'], ['Heirat', 'Heirath']]) assert.ok(find(term, form).sure, form);
+});
+
 test('an unknown word, a phrase and a property name give nothing', () => {
   for (const w of ['Xyzzy', 'Dampf-Maschine', 'constructor', '__proto__']) {
     assert.deepEqual(listedSpellings(w), { forms: [], traps: new Set() }, w);
