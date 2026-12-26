@@ -1,13 +1,20 @@
-// Printed spellings of a modern word, from the word lists in src/data/ (source and
-// licence: src/data/NOTICE.md). Each list is read on first use, so that a session that
+// Printed spellings of a modern word, from the word lists in src/data/ (sources and
+// licences: src/data/NOTICE.md). Each list is read on first use, so that a session that
 // needs none pays nothing.
 
 import { readFileSync } from 'node:fs';
 import { SPELLING_LIST_SURE_TEXTS, SPELLING_LIST_SURE_PCT } from '../config.js';
 
 const FILES = Object.freeze({
-  de: Object.freeze({ spellings: 'german-spellings.tsv', traps: 'german-rule-traps.tsv' }),
+  de: Object.freeze({ lists: { dtak: 'german-spellings.tsv' }, traps: 'german-rule-traps.tsv' }),
+  fr: Object.freeze({
+    lists: { lem17: 'french-lem17.tsv', wikisource: 'french-wikisource.tsv' }, traps: 'french-rule-traps.tsv',
+  }),
 });
+const LATIN_FILE = 'latin-spellings.tsv';
+
+/** The word lists, as they appear in a form's `origin`. */
+export const LIST_NAMES = Object.freeze([...Object.values(FILES).flatMap((f) => Object.keys(f.lists)), 'latin']);
 
 const swiss = (word) => word.replaceAll('ß', 'ss');
 
@@ -24,40 +31,69 @@ function readTable(name) {
 const loaded = new Map();
 function load(language) {
   if (!loaded.has(language)) {
-    const spellings = readTable(FILES[language].spellings);
+    const lists = Object.entries(FILES[language].lists).map(([origin, file]) => ({ origin, words: readTable(file) }));
     const twins = new Map();
-    for (const word of spellings.keys()) if (/ß|ss/.test(word)) twins.set(swiss(word), word);
-    loaded.set(language, { spellings, traps: readTable(FILES[language].traps), twins });
+    for (const { words } of lists) for (const word of words.keys()) if (/ß|ss/.test(word)) twins.set(swiss(word), word);
+    loaded.set(language, { lists, traps: readTable(FILES[language].traps), twins });
   }
   return loaded.get(language);
 }
 
+const isUpper = (word) => word.charAt(0) !== word.charAt(0).toLowerCase();
+const capitalise = (form) => form.charAt(0).toUpperCase() + form.slice(1);
+
 /**
- * What the list knows of `term`; forms take the term's initial case, commonest first.
+ * What the lists know of `term`; forms take the term's initial case, commonest first.
  *
- * A word without a line of its own is looked up as its ss/ß twin, which is then a form too:
+ * A German word without a line of its own is looked up as its ss/ß twin, which is then a form too:
  * Strasse gives Straße and its spellings. Masse and Maße each have a line, so neither gives the other.
  *
- * @returns {{forms: {form: string, sure: boolean, ambiguous: boolean}[], traps: Set<string>}}
- *   `sure`: common enough, and rarely another word. `ambiguous`: often another word.
- *   `traps`: lower-case rule-made forms that mostly are another word.
+ * @returns {{forms: {form: string, origin: string, sure: boolean, ambiguous: boolean}[], traps: Set<string>}}
+ *   `sure`: common enough, and rarely another word; never true of a list without counts.
+ *   `ambiguous`: often another word. `traps`: lower-case rule-made forms that mostly are another word.
  */
 export function listedSpellings(term, language = 'de') {
-  const { spellings, traps, twins } = load(language);
+  const { lists, traps, twins } = load(language);
   const word = term.normalize('NFC');
   const lower = word.toLowerCase();
-  const key = spellings.has(lower) ? lower : twins.get(swiss(lower)) ?? lower;
-  const upper = word.charAt(0) !== lower.charAt(0);
-  const cased = (form) => (upper ? form.charAt(0).toUpperCase() + form.slice(1) : form);
-  const line = spellings.get(key);
-  const forms = (line ? line.split('\t') : []).map((field) => {
+  const known = lists.some(({ words }) => words.has(lower));
+  const key = known || language !== 'de' ? lower : twins.get(swiss(lower)) ?? lower;
+  const cased = (form) => (isUpper(word) ? capitalise(form) : form);
+  const forms = lists.flatMap(({ origin, words }) => (words.get(key)?.split('\t') ?? []).filter(Boolean).map((field) => {
     const [form, texts, pct] = field.split(':');
     const ambiguous = Number(pct) < SPELLING_LIST_SURE_PCT;
-    return { form, sure: !ambiguous && Number(texts) >= SPELLING_LIST_SURE_TEXTS, ambiguous };
-  });
-  if (key !== lower) forms.unshift({ form: key, sure: true, ambiguous: false });
+    return { form, origin, sure: !ambiguous && Number(texts) >= SPELLING_LIST_SURE_TEXTS, ambiguous };
+  }));
+  if (key !== lower) forms.unshift({ form: key, origin: lists[0].origin, sure: true, ambiguous: false });
   return {
     forms: forms.filter((f) => f.form !== lower).map((f) => ({ ...f, form: cased(f.form) })),
     traps: new Set(traps.get(key)?.split('\t')),
   };
+}
+
+/** The key of a Latin word: j and i, v and u, and the ligatures are one spelling. */
+export const latinKey = (word) => word.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+  .replaceAll('æ', 'ae').replaceAll('œ', 'oe').replaceAll('j', 'i').replaceAll('v', 'u');
+
+let latin;
+
+/**
+ * The Latin list's spellings of `term` (a dictionary form), each with its endings as printed.
+ * The first group is the term's own spelling, `kind` "own". `sure` is false for a spelling that
+ * only a rule made or that is also a form of another word.
+ * @returns {{forms: string[], kind: 'own'|'listed'|'rule', sure: boolean}[]} the commonest form first
+ */
+export function latinSpellings(term) {
+  latin ??= readTable(LATIN_FILE);
+  const word = term.normalize('NFC');
+  const line = latin.get(latinKey(word));
+  return (line ? line.split('\t') : []).map((group) => {
+    const [mark, stem, endings] = group.split(':');
+    const forms = endings.split(',').map((e) => stem + e);
+    return {
+      forms: isUpper(word) ? forms.map(capitalise) : forms,
+      kind: { '=': 'own', r: 'rule' }[mark.charAt(0)] ?? 'listed',
+      sure: mark === '=' || mark === 'l',
+    };
+  });
 }

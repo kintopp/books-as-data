@@ -1,0 +1,389 @@
+#!/usr/bin/env node
+// Builds src/data/latin-spellings.tsv. Run by hand, never by the build or by CI.
+//
+//   node scripts/build-spellings-la.mjs <lila_db.sql.gz> <whitakers-words> <noscemus> [--out DIR] [--until YEAR]
+//
+// <lila_db.sql.gz>   dump of the LiLa Lemma Bank, https://github.com/CIRCSE/LiLa_Lemma-Bank
+// <whitakers-words>  checkout of https://github.com/mk270/whitakers-words (DICTLINE.GEN, INFLECTS.LAT)
+// <noscemus>         folder with the unpacked texts of https://zenodo.org/records/15040256
+//                    (unpack with `python3 -m zipfile -e`: unzip fails on some file names)
+// --until YEAR       read only texts printed up to that year: for scoring on later ones
+//
+// LiLa and Whitaker say which spellings belong to a word and how it is declined, and one-letter
+// rules add regular ones. The texts then decide which of all these forms is kept, and give its
+// printed string: full text tells j from i and v from u, which both sources fold or mix.
+
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { availableParallelism } from 'node:os';
+import { basename, dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
+import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
+import { gunzipSync } from 'node:zlib';
+import { latinKey } from '../src/lib/spelling_list.js';
+import { SPELLING_TERM_MIN_LEN, SPELLING_TERM_MAX_LEN } from '../src/config.js';
+
+const YEARS = [1500, 1899];
+// The library's own period, whose j, i, v and u count beside those of all texts together.
+const LATE = 1700;
+const MIN_AUTHORS = 3;
+// A printed string or an ending rarer than this share of its form or group is a misreading or not worth a search term.
+const MIN_STRING_SHARE = 0.05;
+const MIN_ENDING_SHARE = 0.005;
+const MAX_ENDINGS = 14;
+// A rule-made spelling needs this share of the word's uses, and either the dictionary form or this many endings.
+const MIN_RULE_SHARE = 0.002;
+const MIN_RULE_ENDINGS = 4;
+// One changed letter in a shorter word gives another word more often than not.
+const MIN_RULE_LETTERS = 4;
+// From this share of its uses on that another word could claim, a spelling needs a look.
+const MAX_OTHER_SHARE = 0.2;
+
+// Spellings that fold alike may be one word: ae/oe/e, y/i, h, ti/ci, doubled letters …
+const fold = (key) => key.replace(/ae|oe/g, 'e').replaceAll('y', 'i').replaceAll('ph', 'f').replaceAll('h', '')
+  .replace(/t(?=i[aeiou])/g, 'c').replace(/mp(?=[tsn])/g, 'm').replaceAll('mn', 'n').replaceAll('xs', 'x').replace(/(.)\1/g, '$1');
+
+// Folds the regular differences of prefixes and Greek endings as well (inmensus, adpono, exsanguis, tonos).
+const regular = (key) => fold(key.replace(/^in(?=[mlrpb])/, (_, i, w) => (/[pbm]/.test(w[2]) ? 'im' : `i${w[2]}`))
+  .replace(/^ad(?=[pcgflnrst])/, (_, i, w) => `a${w[2]}`).replace(/^exs/, 'ex').replace(/o(?=[ns]$)/, 'u').replace(/n$/, 'm'));
+// Shorter words are too often one letter from another word to be used unread.
+const MIN_SURE_LETTERS = 5;
+
+// ---- the texts ----------------------------------------------------------------------
+
+// printed string -> { uses, late, authors }, for tokens that fold like a known form
+function countTexts({ files, folds }) {
+  const known = new Set(folds);
+  const out = new Map();
+  for (const { file, author, year } of files) {
+    const text = readFileSync(file, 'utf8').replace(/[¬\-=⸗]\s*\n\s*(?=[a-zæœ])/g, '');
+    const inText = new Map();
+    for (const [w] of text.matchAll(/\p{L}{3,}/gu)) inText.set(w, (inText.get(w) ?? 0) + 1);
+    for (const [w, uses] of inText) {
+      // A capital marks a name or a sentence; names collide with common words.
+      if (w[0] !== w[0].toLowerCase()) continue;
+      const printed = w.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replaceAll('ſ', 's').replaceAll('æ', 'ae').replaceAll('œ', 'oe');
+      if (!known.has(fold(latinKey(printed)))) continue;
+      const e = out.get(printed) ?? { uses: 0, late: 0, authors: new Set() };
+      e.uses += uses;
+      if (year >= LATE) e.late += uses;
+      e.authors.add(author);
+      out.set(printed, e);
+    }
+  }
+  return out;
+}
+
+async function readTexts(dir, until, folds) {
+  const files = readdirSync(dir, { recursive: true }).filter((f) => f.endsWith('.txt')).sort().flatMap((f) => {
+    const year = Number([...f.matchAll(/(1[4-9]\d\d)(?:-\d+)?_pdf/g)].at(-1)?.[1]);
+    return year >= YEARS[0] && year <= until ? [{ file: join(dir, f), year, author: basename(f).split('_-_')[0] }] : [];
+  });
+  const n = Math.min(6, availableParallelism());
+  const parts = await Promise.all(Array.from({ length: n }, (_, k) => new Promise((ok, fail) => {
+    const worker = new Worker(fileURLToPath(import.meta.url), { workerData: { files: files.filter((_f, i) => i % n === k), folds } });
+    worker.once('message', ok);
+    worker.once('error', fail);
+  })));
+  const total = new Map();
+  for (const part of parts) {
+    for (const [w, { uses, late, authors }] of part) {
+      const e = total.get(w);
+      if (!e) total.set(w, { uses, late, authors });
+      else { e.uses += uses; e.late += late; for (const a of authors) e.authors.add(a); }
+    }
+  }
+  const byKey = new Map();
+  for (const [w, { uses, late, authors }] of total) {
+    if (authors.size < MIN_AUTHORS) continue;
+    const key = latinKey(w);
+    if (!byKey.has(key)) byKey.set(key, []);
+    byKey.get(key).push([w, uses, late]);
+  }
+  for (const [key, strings] of byKey) {
+    const uses = strings.reduce((s, [, u]) => s + u, 0);
+    const late = strings.reduce((s, [, , l]) => s + l, 0);
+    const kept = strings.filter(([, u, l]) => u >= uses * MIN_STRING_SHARE || (l && l >= late * MIN_STRING_SHARE));
+    // The commonest of the library's period first.
+    byKey.set(key, { uses, strings: kept.sort((a, b) => b[2] - a[2] || b[1] - a[1]).map(([w, u]) => [w, u]) });
+  }
+  return { byKey, texts: files.length };
+}
+
+// ---- LiLa ---------------------------------------------------------------------------
+
+const ENDINGS = Object.fromEntries(Object.entries({
+  n1: 'a ae am arum as is', n2: 'us i o um orum os is e', n2n: 'um i o a orum is', n4: 'us ui um u uum ibus', n5: 'es ei em e erum ebus',
+  n6: 'us a um i ae o am os as orum arum is e', n7: 'is e i em es ia ium ibus', n3: 'is i em e es um ibus a ium ia',
+}).map(([k, v]) => [k, v.split(' ')]));
+// Third declension: how the dictionary form ends, and how its stem then does.
+const STEMS = [
+  ['io', 'ion'], ['tas', 'tat'], ['tudo', 'tudin'], ['go', 'gin'], ['do', 'din'], ['or', 'or'], ['ns', 'nt'], ['rs', 'rt'], ['ex', 'ic', 'eg'],
+  ['ix', 'ic', 'ig'], ['ax', 'ac'], ['ox', 'oc'], ['ux', 'uc', 'ug'], ['men', 'min'], ['us', 'or', 'er', 'ut', 'ur'], ['is', '', 'id'],
+  ['es', '', 'it', 'et'], ['er', 'er', 'r'], ['ps', 'p'], ['al', 'al'], ['ar', 'ar'], ['o', 'on', 'in'], ['ma', 'mat'], ['as', 'at', 'ad'],
+  ['os', 'ot', 'or'], ['ys', 'y'], ['el', 'el'], ['ur', 'ur', 'or'],
+];
+function decline(word, category) {
+  const k = category.startsWith('n2n') ? 'n2n' : category.slice(0, 2);
+  const forms = new Set([word]);
+  const add = (stem, kind) => ENDINGS[kind].forEach((e) => forms.add(stem + e));
+  const cut = (n) => word.slice(0, -n);
+  if (k === 'n1' && word.endsWith('a')) add(cut(1), k);
+  else if ((k === 'n2' || k === 'n6') && word.endsWith('us')) add(cut(2), k);
+  else if ((k === 'n2' || k === 'n6') && word.endsWith('er')) { add(word, k); add(`${cut(2)}r`, k); }
+  else if (k === 'n2n' && word.endsWith('um')) add(cut(2), k);
+  else if (k === 'n4' && word.endsWith('us')) add(cut(2), k);
+  else if (k === 'n5' && word.endsWith('es')) add(cut(2), k);
+  else if (k === 'n7' && word.endsWith('is')) add(cut(2), k);
+  else if (k === 'n3' || k === 'n7') {
+    const [end, ...stems] = STEMS.find(([e]) => word.endsWith(e)) ?? [];
+    if (end) for (const s of stems) add(cut(end.length) + s, 'n3');
+  }
+  return forms;
+}
+
+function readLila(file) {
+  const spellings = new Map();
+  const lemmas = [];
+  for (const line of gunzipSync(readFileSync(file)).toString('utf8').split('\n')) {
+    if (line.startsWith('INSERT INTO `lemma_wr`')) {
+      for (const [, id, w] of line.matchAll(/\((\d+),'((?:[^'\\]|\\.)*)','[^']*'\)/g)) {
+        if (!spellings.has(id)) spellings.set(id, new Set());
+        spellings.get(id).add(latinKey(w));
+      }
+    } else if (line.startsWith('INSERT INTO `lemma`')) {
+      for (const [, id, category, label, pos] of line.matchAll(
+        /\((\d+),(?:NULL|'([^']*)'),(?:NULL|'[^']*'),(?:NULL|'[^']*'),(?:NULL|'[^']*'),'((?:[^'\\]|\\.)*)',(?:NULL|'[^']*'),'(\w+)','[^']*',\d+\)/g,
+      )) lemmas.push({ id, category: category ?? '', head: latinKey(label), pos });
+    }
+  }
+  const plain = (w) => /^[a-z]+$/.test(w);
+  return lemmas.filter((l) => plain(l.head)).map((l) => ({
+    ...l, spellings: new Set([l.head, ...spellings.get(l.id) ?? []].filter(plain)),
+  }));
+}
+
+// ---- Whitaker's Words ---------------------------------------------------------------
+
+function readWhitaker(dir) {
+  const inflections = { N: [], ADJ: [], V: [], VPAR: [] };
+  // How many fields follow the declension before the stem number.
+  const tags = { N: 3, ADJ: 4, V: 5, VPAR: 6 };
+  for (const line of readFileSync(join(dir, 'INFLECTS.LAT'), 'latin1').split('\n')) {
+    const p = line.split('--')[0].trim().split(/\s+/);
+    if (!(p[0] in tags)) continue;
+    const rest = p.slice(3 + tags[p[0]]);
+    const ending = Number(rest[1]) ? rest[2] : '';
+    if (ending.length !== Number(rest[1])) throw new Error(`INFLECTS.LAT: ${line}`);
+    inflections[p[0]].push({ decl: p[1], variant: p[2], tag: p.slice(3, 3 + tags[p[0]]), stem: Number(rest[0]), ending, common: rest.at(-1) === 'A' });
+  }
+  const entries = [];
+  for (const line of readFileSync(join(dir, 'DICTLINE.GEN'), 'latin1').split('\n')) {
+    const stems = [0, 19, 38, 57].map((i) => line.slice(i, i + 19).trim()).map((s) => (s === 'zzz' ? '' : s));
+    const [pos, decl, variant, kind] = line.slice(76).trim().split(/\s+/);
+    if (!stems[0] || !pos) continue;
+    const forms = new Set();
+    let head;
+    for (const t of { N: ['N'], ADJ: ['ADJ'], V: ['V', 'VPAR'] }[pos] ?? []) {
+      for (const x of inflections[t]) {
+        if ((x.decl !== decl && x.decl !== '0') || (x.variant !== variant && x.variant !== '0')) continue;
+        let { stem } = x;
+        if (pos === 'N') {
+          const g = x.tag[2];
+          if (stem > 2 || (g !== 'X' && kind !== 'X' && g !== kind && !(g === 'C' && 'MF'.includes(kind)) && !(kind === 'C' && 'MF'.includes(g)))) continue;
+        } else if (pos === 'ADJ') {
+          if (['POS', 'COMP', 'SUPER'].includes(kind) && x.tag[3] !== kind) continue;
+          if (kind === 'COMP' || kind === 'SUPER') stem = 1;
+        }
+        if (!stems[stem - 1]) continue;
+        const form = latinKey(stems[stem - 1] + x.ending);
+        forms.add(form);
+        const nominative = x.tag[0] === 'NOM' && x.tag[1] === 'S' && (pos === 'N' ? x.common : 'MCX'.includes(x.tag[2]) && x.tag[3] === (kind === 'X' ? 'POS' : kind));
+        if (pos !== 'V' && nominative) head ??= form;
+      }
+    }
+    if (!forms.size) stems.filter(Boolean).forEach((s) => forms.add(latinKey(s)));
+    entries.push({ head: head ?? latinKey(stems[0]), pos, forms, meaning: line.slice(110).trim() });
+  }
+  return entries;
+}
+// Two entries that translate alike are one word in two spellings; anus and annus are not.
+const senses = (meaning) => new Set(meaning.toLowerCase().match(/[a-z]{4,}/g) ?? []);
+const sameMeaning = (a, b) => {
+  const [x, y] = [senses(a), senses(b)];
+  return x.intersection(y).size * 2 >= Math.min(x.size, y.size) && x.intersection(y).size > 0;
+};
+
+// ---- one-letter rules ---------------------------------------------------------------
+
+const PAIRS = [['ae', 'e'], ['ae', 'oe'], ['oe', 'e'], ['i', 'y'], ['t', 'th'], ['c', 'ch'], ['ph', 'f'], ['r', 'rh'], ['ti', 'ci'], ['mpt', 'mt'], ['n', 'mn'],
+  ...[...'lmnprstcf'].map((c) => [c, c + c])];
+const SUBSTITUTIONS = [...PAIRS, ...PAIRS.map(([a, b]) => [b, a]), ['mps', 'ms']];
+// Each spelling a rule makes of `head`, with the function that respells its other forms the same way.
+function* ruleSpellings(head) {
+  for (const [from, to] of SUBSTITUTIONS) {
+    for (let i = head.indexOf(from); i >= 0; i = head.indexOf(from, i + 1)) {
+      const start = head.slice(0, i + from.length);
+      yield (form) => (form.startsWith(start) ? head.slice(0, i) + to + form.slice(start.length) : null);
+    }
+  }
+  if (/^[aeiou]/.test(head)) yield (form) => `h${form}`;
+  if (head.startsWith('h')) yield (form) => form.slice(1);
+}
+
+// ---- the list -----------------------------------------------------------------------
+
+async function main() {
+  const { values: opts, positionals } = parseArgs({
+    allowPositionals: true,
+    options: {
+      out: { type: 'string', default: resolve(dirname(fileURLToPath(import.meta.url)), '../src/data') },
+      until: { type: 'string', default: String(YEARS[1]) },
+    },
+  });
+  if (positionals.length !== 3) {
+    console.error('usage: build-spellings-la.mjs <lila_db.sql.gz> <whitakers-words> <noscemus> [--out DIR] [--until YEAR]');
+    process.exit(2);
+  }
+  const lila = readLila(positionals[0]);
+  const whitaker = readWhitaker(positionals[1]);
+
+  // Every word by class and dictionary form: noun and adjective of one form are two words.
+  const words = new Map();
+  const wordOf = (cls, head) => {
+    const id = `${cls} ${head}`;
+    if (!words.has(id)) words.set(id, { cls, head, own: new Set([head]), listed: new Map(), entry: false });
+    return words.get(id);
+  };
+  const addAll = (set, forms) => { for (const f of forms) set.add(f); };
+  const listed = (word, spelling, forms) => {
+    if (spelling === word.head) return;
+    if (!word.listed.has(spelling)) word.listed.set(spelling, new Set([spelling]));
+    addAll(word.listed.get(spelling), forms);
+  };
+  const CLASS = { NOUN: 'N', ADJ: 'A', N: 'N' };
+  for (const l of lila) {
+    if (!(l.pos === 'NOUN' || l.pos === 'ADJ')) continue;
+    // Each spelling can be asked for, and then has the others as its variants.
+    for (const head of l.spellings) {
+      const word = wordOf(CLASS[l.pos], head);
+      word.entry ||= head === l.head;
+      addAll(word.own, decline(head, l.category));
+      for (const s of l.spellings) listed(word, s, decline(s, l.category));
+    }
+  }
+  const byFold = new Map();
+  const byHead = new Map();
+  for (const e of whitaker) {
+    if (e.pos !== 'N' && e.pos !== 'ADJ') continue;
+    e.cls = e.pos === 'N' ? 'N' : 'A';
+    const word = wordOf(e.cls, e.head);
+    word.entry = true;
+    addAll(word.own, e.forms);
+    byHead.set(e.head, [...byHead.get(e.head) ?? [], e.meaning]);
+    const id = `${e.cls} ${fold(e.head)}`;
+    byFold.set(id, [...byFold.get(id) ?? [], e]);
+  }
+  for (const group of byFold.values()) {
+    for (const a of group) for (const b of group) {
+      if (a.head !== b.head && sameMeaning(a.meaning, b.meaning)) listed(wordOf(a.cls, a.head), b.head, b.forms);
+    }
+  }
+
+  // LiLa links palma with parma and odium with odeum: Whitaker translates them as two words.
+  const twoWords = (a, b) => byHead.has(a) && byHead.has(b) && !byHead.get(a).some((x) => byHead.get(b).some((y) => sameMeaning(x, y)));
+  const confirmed = (a, b) => byHead.has(a) && byHead.has(b) && !twoWords(a, b);
+  const sure = (a, b) => Math.min(a.length, b.length) >= MIN_SURE_LETTERS && !twoWords(a, b) && (regular(a) === regular(b) || confirmed(a, b));
+
+  const folds = new Set();
+  for (const w of words.values()) for (const set of [w.own, ...w.listed.values()]) for (const f of set) folds.add(fold(f));
+  console.error(`${words.size} words, ${folds.size} folded forms; reading the texts …`);
+  const { byKey, texts } = await readTexts(positionals[2], Number(opts.until), [...folds]);
+  const usesOf = (form) => byKey.get(form)?.uses ?? 0;
+
+  // form -> the dictionary forms it can belong to, verbs and the rest included
+  const owners = new Map();
+  const own = (form, head) => {
+    if (!byKey.has(form)) return;
+    if (!owners.has(form)) owners.set(form, new Set());
+    owners.get(form).add(head);
+  };
+  for (const w of words.values()) for (const f of w.own) own(f, w.head);
+  for (const e of whitaker) for (const f of e.forms) own(f, e.head);
+  for (const l of lila) for (const s of l.spellings) own(s, l.head);
+
+  const lines = new Map();
+  let count = 0;
+  for (const w of words.values()) {
+    // LiLa also lists spellings of inscriptions (imperiom), which nobody looks up.
+    if (!w.entry && !byKey.has(w.head)) continue;
+    if (w.head.length < SPELLING_TERM_MIN_LEN || w.head.length > SPELLING_TERM_MAX_LEN) continue;
+    const respellings = w.head.length < MIN_RULE_LETTERS ? [] : [...ruleSpellings(w.head)];
+    // A listed spelling that a rule makes too declines like the word itself (hyems, hyeme).
+    for (const respell of respellings) {
+      const set = w.listed.get(respell(w.head));
+      if (set) addAll(set, [...w.own].map(respell).filter(Boolean));
+    }
+    const taken = new Set(w.own);
+    const cluster = new Set([w.head, ...w.listed.keys()]);
+    const groups = [];
+    const addGroup = (mark, forms) => {
+      const seen = [...forms].filter((f) => byKey.has(f));
+      const uses = seen.reduce((n, f) => n + usesOf(f), 0);
+      const strings = seen.filter((f) => usesOf(f) >= uses * MIN_ENDING_SHARE).flatMap((f) => byKey.get(f).strings)
+        .sort((a, b) => b[1] - a[1]).slice(0, MAX_ENDINGS).map(([s]) => s);
+      if (strings.length) groups.push({ mark, uses, strings, forms: seen });
+    };
+    addGroup('=', w.own);
+    const unclaimed = (forms) => [...forms].filter((f) => !taken.has(f));
+    // Coeli can be caelus as well as caelum, but so can caeli: no new doubt. Annus for anus is one.
+    const headFold = fold(w.head);
+    const shared = new Set([...w.own].flatMap((f) => [...owners.get(f) ?? []].map(fold)));
+    const otherShare = (forms) => {
+      const uses = forms.reduce((n, f) => n + usesOf(f), 0);
+      const other = forms.filter((f) => [...owners.get(f) ?? []].some((h) => !cluster.has(h) && (fold(h) === headFold || !shared.has(fold(h)))));
+      return other.reduce((n, f) => n + usesOf(f), 0) / (uses || 1);
+    };
+    for (const [spelling, set] of w.listed) {
+      const forms = unclaimed(set);
+      addAll(taken, forms);
+      addGroup(otherShare(forms) <= MAX_OTHER_SHARE && sure(w.head, spelling) ? 'l' : 'l?', forms);
+    }
+    const ownUses = [...w.own].reduce((n, f) => n + usesOf(f), 0);
+    for (const respell of respellings) {
+      const forms = unclaimed(new Set([...w.own].map(respell).filter(Boolean)));
+      const seen = forms.filter((f) => byKey.has(f));
+      if ((seen.length < MIN_RULE_ENDINGS && !seen.includes(respell(w.head))) || twoWords(w.head, respell(w.head))) continue;
+      if (seen.reduce((n, f) => n + usesOf(f), 0) < ownUses * MIN_RULE_SHARE) continue;
+      // Litterae is no form of litus. Coecus has a dictionary entry of its own, yet is caecus.
+      if (!seen.some((f) => [...owners.get(f) ?? [w.head]].some((h) => fold(h) === headFold))) continue;
+      addAll(taken, forms);
+      addGroup('r', forms);
+    }
+    if (groups.length < 2 && !(groups[0]?.strings.length > 1)) continue;
+    count += groups.filter((g) => g.mark !== '=').length;
+    lines.set(w.head, [...lines.get(w.head) ?? [], ...groups]);
+  }
+  const written = ({ mark, strings }) => {
+    let stem = strings[0];
+    while (!strings.every((s) => s.startsWith(stem))) stem = stem.slice(0, -1);
+    return `${mark}:${stem}:${strings.map((s) => s.slice(stem.length)).join(',')}`;
+  };
+  // A noun and an adjective of one dictionary form share a line, and what both have is written once.
+  const merge = (groups) => {
+    const taken = new Set();
+    const ownStrings = [...new Set(groups.filter((g) => g.mark === '=').flatMap((g) => g.strings))];
+    const rest = groups.filter((g) => g.mark !== '=').sort((a, b) => b.uses - a.uses);
+    return [...ownStrings.length ? [{ mark: '=', strings: ownStrings }] : [], ...rest].flatMap(({ mark, strings }) => {
+      const fresh = strings.filter((x) => !taken.has(x));
+      addAll(taken, fresh);
+      return fresh.length ? [written({ mark, strings: fresh })] : [];
+    });
+  };
+  const out = [...lines].sort(([a], [b]) => (a < b ? -1 : 1)).map(([head, groups]) => [head, ...merge(groups)].join('\t'));
+  writeFileSync(join(opts.out, 'latin-spellings.tsv'), `${out.join('\n')}\n`);
+  console.error(`${texts} texts: ${count} old spellings; ${lines.size} words`);
+}
+
+if (isMainThread) await main();
+else parentPort.postMessage(countTexts(workerData));

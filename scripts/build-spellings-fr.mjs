@@ -1,0 +1,112 @@
+#!/usr/bin/env node
+// Builds the French word lists in src/data/. Run by hand, never by the build or by CI.
+// Rerun it after a change to src/lib/spelling_rules_fr.js, since the traps are computed from the rules.
+//
+//   node scripts/build-spellings-fr.mjs <raw.json> <lem17.tsv.gz> <modern.txt> [--out DIR] [--skip TEXT,…]
+//
+// <raw.json>      the wikitext of Wikisource:Dictionnaire/A … /Z, one MediaWiki API reply:
+//                 https://fr.wikisource.org/w/api.php?action=query&prop=revisions&rvprop=ids|timestamp|content
+//                 &rvslots=main&format=json&formatversion=2&titles=Wikisource:Dictionnaire/A|…|Wikisource:Dictionnaire/Z
+// <lem17.tsv.gz>  Data/presto_max_v4.tsv of https://github.com/e-ditiones/LEM17, gzipped
+// <modern.txt>    modern French words with their inflections, one per line (Grammalecte's lexicon); only a
+//                 filter, so that no modern word is taken for an old spelling
+// --skip          LEM17 texts to leave out, by the start of their file name: for scoring on unseen texts
+
+import { readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { gunzipSync } from 'node:zlib';
+import { parseArgs } from 'node:util';
+import { frenchPlurals, frenchRuleForms } from '../src/lib/spelling_rules_fr.js';
+import { SPELLING_TERM_MIN_LEN, SPELLING_TERM_MAX_LEN } from '../src/config.js';
+
+const MIN_TEXTS = 2;
+const MIN_SHARE = 0.5;
+// Nouns and adjectives: a verb's forms share a lemma without sharing a spelling.
+const TAGS = new Set(['Nc', 'Ag']);
+
+const { values: opts, positionals } = parseArgs({
+  allowPositionals: true,
+  options: {
+    out: { type: 'string', default: resolve(dirname(fileURLToPath(import.meta.url)), '../src/data') },
+    skip: { type: 'string', default: '' },
+  },
+});
+if (positionals.length !== 3) {
+  console.error('usage: build-spellings-fr.mjs <raw.json> <lem17.tsv.gz> <modern.txt> [--out DIR] [--skip TEXT,…]');
+  process.exit(2);
+}
+const [rawFile, lem17File, modernFile] = positionals;
+const skip = opts.skip.split(',').filter(Boolean);
+
+// No tilde: it marks an abbreviation of early print (enfãt), which nobody searches for.
+const LETTERS = /^[a-zàâäçéèêëîïôöùûüÿœæ]+$/;
+const fits = (w) => LETTERS.test(w) && w.length >= SPELLING_TERM_MIN_LEN && w.length <= SPELLING_TERM_MAX_LEN;
+const byText = (a, b) => (a < b ? -1 : Number(a > b));
+const save = (name, lines) => writeFileSync(join(opts.out, name), `${lines.join('\n')}\n`);
+
+const modern = new Set(readFileSync(modernFile, 'utf8').normalize('NFC').split('\n').map((l) => l.trim()).filter((w) => w && w === w.toLowerCase()));
+
+// Wikisource: "*old: modern" lines, inverted. A line of several words is a phrase, not a spelling.
+const wiki = new Map();
+const plain = (s) => s.normalize('NFC').replace(/\s+/g, ' ').trim().toLowerCase();
+for (const page of JSON.parse(readFileSync(rawFile, 'utf8')).query.pages) {
+  for (const line of page.revisions[0].slots.main.content.split('\n')) {
+    if (!line.startsWith('*')) continue;
+    const parts = line.replace(/^\*+/, '').split(':');
+    const [old, word] = parts.map(plain);
+    if (parts.length !== 2 || !fits(old) || !fits(word) || old === word) continue;
+    if (!wiki.has(word)) wiki.set(word, new Set());
+    wiki.get(word).add(old);
+  }
+}
+save('french-wikisource.tsv', [...wiki].sort(([a], [b]) => byText(a, b)).map(([w, forms]) => [w, ...[...forms].sort(byText)].join('\t')));
+
+// LEM17: form -> lemma, by text.
+const pairs = new Map();
+const printed = new Map();
+let text;
+const bump = (map, key) => {
+  const e = map.get(key) ?? { uses: 0, texts: new Set() };
+  e.uses++;
+  e.texts.add(text);
+  map.set(key, e);
+};
+for (const line of gunzipSync(readFileSync(lem17File)).toString('utf8').split('\n')) {
+  const [form, lemma, tag] = line.split('\t');
+  if (form.endsWith('.tsv')) { text = skip.some((s) => form.startsWith(s)) ? null : form; continue; }
+  if (!text || !tag || form === 'form') continue;
+  const [f, l] = [form, lemma].map((w) => w.normalize('NFC').toLowerCase());
+  if (!fits(f) || !fits(l)) continue;
+  bump(printed, f);
+  if (!pairs.has(l)) pairs.set(l, { tagged: new Map(), all: new Map() });
+  bump(pairs.get(l).all, f);
+  if (TAGS.has(tag)) bump(pairs.get(l).tagged, f);
+}
+const share = (lemma, form) => (pairs.get(lemma).all.get(form)?.uses ?? 0) / printed.get(form).uses;
+const lemmasOf = new Map();
+for (const [lemma, { all }] of pairs) {
+  for (const [f, e] of all) if (e.uses > (lemmasOf.get(f)?.uses ?? 0)) lemmasOf.set(f, { lemma, uses: e.uses });
+}
+const mainLemma = (form) => lemmasOf.get(form)?.lemma;
+const lem17 = [];
+const traps = [];
+let count = 0;
+for (const lemma of [...pairs.keys()].sort(byText)) {
+  const kept = !modern.has(lemma) ? [] : [...pairs.get(lemma).tagged]
+    .filter(([f, e]) => f !== lemma && !modern.has(f) && e.texts.size >= MIN_TEXTS && share(lemma, f) >= MIN_SHARE)
+    .sort((a, b) => b[1].texts.size - a[1].texts.size || b[1].uses - a[1].uses || byText(a[0], b[0]));
+  count += kept.length;
+  if (kept.length) lem17.push([lemma, ...kept.map(([f, e]) => `${f}:${e.texts.size}:${Math.floor(share(lemma, f) * 100)}`)].join('\t'));
+  if (!modern.has(lemma)) continue;
+  // LEM17 gives attachés and attachans to the verb: no other word for someone who asks for attaché.
+  const own = new Set([lemma, ...frenchPlurals(lemma)].map(mainLemma));
+  const { forms, overflow } = frenchRuleForms(lemma);
+  const other = [...forms, ...overflow].filter((f) => f.rules.join() !== 'plural').map((f) => f.form)
+    .filter((f) => (printed.get(f)?.texts.size ?? 0) >= MIN_TEXTS && share(lemma, f) < MIN_SHARE && !own.has(mainLemma(f)));
+  if (other.length) traps.push([lemma, ...other].join('\t'));
+}
+save('french-lem17.tsv', lem17);
+save('french-rule-traps.tsv', traps);
+const wikiCount = [...wiki.values()].reduce((n, s) => n + s.size, 0);
+console.error(`Wikisource: ${wikiCount} spellings of ${wiki.size} words; LEM17: ${count} of ${lem17.length}; ${traps.length} words with traps`);

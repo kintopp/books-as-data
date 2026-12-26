@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { listedSpellings } from '../src/lib/spelling_list.js';
+import { latinSpellings, listedSpellings } from '../src/lib/spelling_list.js';
 
 const formsOf = (term) => listedSpellings(term).forms.map((f) => f.form);
 const linesOf = (name) => readFileSync(new URL(`../src/data/${name}`, import.meta.url), 'utf8').trimEnd().split('\n');
@@ -43,4 +43,60 @@ test('every line of the lists is well formed and gives no word as its own spelli
     ...linesOf('german-rule-traps.tsv').filter((l) => !traps.test(l)),
   ];
   assert.deepEqual(bad.slice(0, 5), []);
+});
+
+test('a French word gives the spellings of both lists, and only the counted one can be sure', () => {
+  const { forms } = listedSpellings('savoir', 'fr');
+  assert.deepEqual([...new Set(forms.map((f) => f.origin))], ['lem17', 'wikisource']);
+  assert.ok(forms.some((f) => f.form === 'sçavoir' && f.origin === 'lem17' && f.sure));
+  assert.ok(forms.filter((f) => f.origin === 'wikisource').every((f) => !f.sure));
+  assert.ok(listedSpellings('enfant', 'fr').forms.some((f) => f.form === 'enfans'));
+  assert.ok(listedSpellings('mur', 'fr').forms.every((f) => f.form !== 'mur'));
+});
+
+test('a Latin word gives its spellings with their endings, its own endings first', () => {
+  const [own, ...others] = latinSpellings('lacrima');
+  assert.equal(own.kind, 'own');
+  assert.ok(['lacrimae', 'lacrimis', 'lacrimas'].every((f) => own.forms.includes(f)));
+  for (const s of ['lacryma', 'lachryma']) {
+    const group = others.find((g) => g.forms.includes(s));
+    assert.ok(group?.sure, s);
+    assert.ok(group.forms.includes(`${s}s`), `${s}s`);
+  }
+});
+
+test('Latin is looked up under j or i and v or u, and answers with the letters of print', () => {
+  const forms = latinSpellings('silva').flatMap((g) => g.forms);
+  assert.ok(['silva', 'sylva', 'sylvae'].every((f) => forms.includes(f)));
+  assert.deepEqual(latinSpellings('silua'), latinSpellings('silva'));
+  assert.ok(latinSpellings('maior').flatMap((g) => g.forms).includes('major'));
+  assert.ok(latinSpellings('Silva').flatMap((g) => g.forms).every((f) => f.startsWith('S')));
+});
+
+test('a Latin spelling that is another word, or that only a rule makes, is not sure', () => {
+  const unsure = (term, form) => latinSpellings(term).find((g) => g.forms.includes(form))?.sure === false;
+  assert.ok(unsure('anus', 'annus'));
+  assert.ok(unsure('caecus', 'coecus'));
+  assert.ok(!latinSpellings('palma').some((g) => g.sure && g.forms.includes('parma')));
+});
+
+test('an unknown French or Latin word gives nothing', () => {
+  for (const w of ['xyzzy', 'hasOwnProperty', '__proto__', "aujourd'hui"]) {
+    assert.deepEqual(listedSpellings(w, 'fr'), { forms: [], traps: new Set() }, w);
+    assert.deepEqual(latinSpellings(w), [], w);
+  }
+});
+
+test('every line of the French and Latin lists is well formed', () => {
+  const fr = '[a-zàâäçéèêëîïôöùûüÿœæ]{2,40}';
+  const la = '(?:l\\??|r|=):[a-z]*:[a-z]*(?:,[a-z]*)*';
+  const wellFormed = {
+    'french-wikisource.tsv': new RegExp(`^${fr}(?:\\t${fr})+$`),
+    'french-lem17.tsv': new RegExp(`^${fr}(?:\\t${fr}:\\d+:(?:[5-9]\\d|100))+$`),
+    'french-rule-traps.tsv': new RegExp(`^${fr}(?:\\t${fr})+$`),
+    'latin-spellings.tsv': new RegExp(`^[a-ik-tu-z]{2,40}(?:\\t${la})+$`),
+  };
+  for (const [name, re] of Object.entries(wellFormed)) {
+    assert.deepEqual(linesOf(name).filter((l) => !re.test(l)).slice(0, 5), [], name);
+  }
 });
