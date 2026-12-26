@@ -283,6 +283,11 @@ form alone — and that ratio worsens the further back you go.
   `raison|raifon`. Without it many of the older books are missed. Leave it out where
   it is a word of its own (Latin *sero*/*fero*). German Fraktur is little affected.
   Quote the word with s.
+- **Latin words with *ae* or *oe* and French words with *œ*, in books of any year:** the
+  full text often has the pair as one letter (*æ*, *œ*), and full-text search does not
+  match the two. OR both, in endings too: `naturae|naturæ`, `coeur|cœur`. If the word
+  also has an s, most books of before about 1820 need both changes at once:
+  `quaestio|quæstio|quaeftio|quæftio`. In titles the plain spelling finds both.
 
 ## OCR text
 
