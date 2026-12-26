@@ -262,6 +262,12 @@ form alone — and that ratio worsens the further back you go.
   contributor of matching records, not just people named X, and its counts are
   scoped to your query — take the form from the facet, the count from
   `sgbr_search`; see topic `facets`.)
+- **Latin and French words with an s, in books of before about 1820:** roman type
+  printed a long s (ſ) that the OCR mostly reads as f, and search does not match the
+  two. OR the f-form, with every s but a final one changed: `possessio|poffeffio`,
+  `raison|raifon`. Without it many of the older books are missed. Leave it out where
+  it is a word of its own (Latin *sero*/*fero*). German Fraktur is little affected.
+  Quote the word with s.
 
 ## OCR text
 
