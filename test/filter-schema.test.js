@@ -132,3 +132,27 @@ test('enrichmentDims flags the machine-derived dimensions and not the catalogued
 test('rangeInputs declares exactly the RANGE_FILTERS bounds', () => {
   assert.deepEqual(Object.keys(rangeInputs).sort(), [...RANGE_KEYS].sort());
 });
+
+test('a filter dimension given at the top level is refused with the place it belongs; other keys keep the plain message', async () => {
+  await withClient('misplaced-filter', async (client) => {
+    const error = async (name, args) => {
+      const res = await client.callTool({ name, arguments: args });
+      assert.equal(res.isError, true, name);
+      return res.content[0].text;
+    };
+    for (const [name, args] of [
+      ['sgbr_search', {}],
+      ['sgbr_facet_values', { facet: 'year' }],
+      ['sgbr_facet_breakdown', { facet: 'library', breakdown: 'genre' }],
+    ]) {
+      const text = await error(name, { ...args, query: 'Lawine', language: ['Deutsch'] });
+      assert.match(text, /Put `language` inside `filters`, e\.g\. \{"filters": \{"language": \["<value>"\]\}\}\./, name);
+      assert.doesNotMatch(text, /Unrecognized/, name);
+    }
+    assert.match(
+      await error('sgbr_search', { query: 'Lawine', genre: ['Karte'], library: ['x'], colour: 'red' }),
+      /Put `genre`, `library` inside `filters`.* Unrecognized: "colour"\./,
+    );
+    assert.match(await error('sgbr_search', { query: 'Lawine', colour: 'red' }), /Unrecognized key: "colour"/);
+  });
+});
