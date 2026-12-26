@@ -39,6 +39,11 @@ const MIN_RULE_ENDINGS = 4;
 const MIN_RULE_LETTERS = 4;
 // From this share of its uses on that another word could claim, a spelling needs a look.
 const MAX_OTHER_SHARE = 0.2;
+// Of two nouns of one dictionary form (frons: leaf, forehead) one is taken to be meant only if its own
+// endings are this many times as common. Between a noun and an adjective (contractus) it is the noun,
+// unless the adjective is that much commoner (distinctus).
+const MAIN_NOUN_RATIO = 3;
+const MAIN_ADJECTIVE_RATIO = 20;
 
 // Spellings that fold alike may be one word: ae/oe/e, y/i, h, ti/ci, doubled letters …
 const fold = (key) => key.replace(/ae|oe/g, 'e').replaceAll('y', 'i').replaceAll('ph', 'f').replaceAll('h', '')
@@ -128,6 +133,7 @@ const STEMS = [
 // ending the word seldom takes, or plainly.
 const [GUESSED, SELDOM, PLAIN] = [0, 1, 2];
 const addForm = (forms, form, grade) => forms.set(form, Math.max(grade, forms.get(form) ?? GUESSED));
+const addForms = (into, forms) => { for (const [f, grade] of forms) addForm(into, f, grade); };
 
 // pattern (class, stem, ending) -> [form, grade]. The same pattern in two spellings of a word is the same form.
 function decline(word, category, gender) {
@@ -193,6 +199,8 @@ function readWhitaker(dir) {
     const rest = p.slice(3 + tags[p[0]]);
     const ending = Number(rest[1]) ? rest[2] : '';
     if (ending.length !== Number(rest[1])) throw new Error(`INFLECTS.LAT: ${line}`);
+    // In print animad is half of animadvertere, never the old ablative.
+    if (p[0] === 'N' && ending === 'ad') continue;
     inflections[p[0]].push({ decl: p[1], variant: p[2], tag: p.slice(3, 3 + tags[p[0]]), stem: Number(rest[0]), ending, common: rest.at(-1) === 'A' });
   }
   const entries = [];
@@ -231,6 +239,53 @@ const sameMeaning = (a, b) => {
   const [x, y] = [senses(a), senses(b)];
   return x.intersection(y).size * 2 >= Math.min(x.size, y.size) && x.intersection(y).size > 0;
 };
+
+/**
+ * The words that share the dictionary form `head`, each as a map form -> grade. Whitaker gives a noun
+ * with several senses as several entries of the same endings: those are one word, and so is an
+ * adjective with the noun that takes no endings but its own (omnis: every, everyone).
+ */
+function wordsOfHead(entries, lilaOnly) {
+  const out = [];
+  const within = (a, b) => [...a].every(([f, grade]) => grade !== PLAIN || b.has(f));
+  for (const { cls, forms, meaning } of entries) {
+    const same = out.find((w) => w.cls === cls && (cls === 'A' || w.meanings.some((m) => sameMeaning(m, meaning))
+      || (within(forms, w.forms) && within(w.forms, forms))));
+    if (same) {
+      addForms(same.forms, forms);
+      same.meanings.push(meaning);
+    } else out.push({ cls, forms: new Map(forms), meanings: [meaning], known: true });
+  }
+  const adjective = out.find((w) => w.cls === 'A');
+  for (const noun of adjective ? out.filter((w) => w.cls === 'N' && within(w.forms, adjective.forms)) : []) out.splice(out.indexOf(noun), 1);
+  // Whitaker knows filius as a noun only: the adjective is LiLa's, and what it shares with filia is hers.
+  return [...out, ...lilaOnly.map((w) => ({ cls: w.cls, forms: w.own, meanings: [], known: false }))];
+}
+
+/**
+ * Which forms of `head` belong to one of its words only, by word, and which of these are not to be
+ * used unread since that word may not be the one meant.
+ * @returns {{cls: string, forms: Set<string>, known: boolean, rivalled: boolean}[]} the words in doubt;
+ *   `rivalled`: no other word of this form is the one mostly meant
+ */
+function wordsInDoubt(head, words, { usesOf, isOtherNoun, isNoNoun }) {
+  const only = words.map(() => new Set());
+  for (const form of new Set(words.flatMap((w) => [...w.forms.keys()]))) {
+    if (form === head || !usesOf(form)) continue;
+    const best = Math.max(...words.map((w) => w.forms.get(form) ?? -1));
+    const of = words.flatMap((w, i) => (w.forms.get(form) === best ? [i] : []));
+    if (of.length === 1) only[of[0]].add(form);
+  }
+  // Sine is a preposition far more often than the vocative of sinus.
+  const uses = only.map((forms) => [...forms].reduce((n, f) => n + (isNoNoun(f) ? 0 : usesOf(f)), 0));
+  const rivals = words.flatMap((w, i) => (w.known && only[i].size ? [i] : []));
+  const ratio = (a, b) => (a.cls === b.cls ? MAIN_NOUN_RATIO : a.cls === 'A' ? MAIN_ADJECTIVE_RATIO : 1 / MAIN_ADJECTIVE_RATIO);
+  const main = rivals.find((i) => rivals.every((j) => i === j || uses[i] > ratio(words[i], words[j]) * uses[j]));
+  return words.flatMap(({ cls, known }, i) => {
+    const forms = known ? only[i] : new Set([...only[i]].filter(isOtherNoun));
+    return forms.size && i !== main && (!known || rivals.length > 1) ? [{ cls, forms, known, rivalled: known && main === undefined }] : [];
+  });
+}
 
 // ---- one-letter rules ---------------------------------------------------------------
 
@@ -274,7 +329,6 @@ async function main() {
     return words.get(id);
   };
   const addAll = (set, forms) => { for (const f of forms) set.add(f); };
-  const addForms = (into, forms) => { for (const [f, grade] of forms) addForm(into, f, grade); };
   const listed = (word, spelling, forms) => {
     if (spelling === word.head) return;
     if (!word.listed.has(spelling)) word.listed.set(spelling, new Map([[spelling, PLAIN]]));
@@ -372,6 +426,22 @@ async function main() {
   }
   const weightOf = (head) => Math.max(usesOf(head), alone.get(head) ?? 0);
 
+  // head -> its words whose own endings need a look
+  const inDoubt = new Map();
+  const entriesOf = Map.groupBy(whitaker.filter((e) => e.cls), (e) => e.head);
+  const nounsOf = new Map();
+  for (const e of whitaker) if (e.pos === 'N') for (const [f, grade] of e.forms) if (grade === PLAIN) nounsOf.set(f, (nounsOf.get(f) ?? new Set()).add(e.head));
+  const noNouns = new Set(whitaker.filter((e) => !e.cls && e.pos !== 'V').flatMap((e) => [...e.forms.keys()]));
+  for (const [head, entries] of entriesOf) {
+    const lilaOnly = ['N', 'A'].filter((cls) => !entries.some((e) => e.cls === cls)).flatMap((cls) => words.get(`${cls} ${head}`) ?? []);
+    const doubt = wordsInDoubt(head, wordsOfHead(entries, lilaOnly), {
+      usesOf, isOtherNoun: (f) => [...nounsOf.get(f) ?? []].some((h) => h !== head), isNoNoun: (f) => noNouns.has(f),
+    });
+    if (doubt.length) inDoubt.set(head, doubt);
+  }
+  // Filiam is filia's, whatever LiLa's adjective filius says.
+  const cedes = (head, form) => (inDoubt.get(head) ?? []).some((w) => !w.known && w.forms.has(form));
+
   const lines = new Map();
   let count = 0;
   for (const w of words.values()) {
@@ -401,12 +471,17 @@ async function main() {
     const rival = (h) => h !== w.head && (w.own.has(h) ? alone.get(h) ?? 0 : weightOf(h)) > mine;
     // Oratorium is a seldom form of orator, and a plain one of oratorius.
     const doubted = (forms, isRival) => new Set([...forms].filter(([f, grade]) => grade === GUESSED
-      || [...owners.get(f) ?? []].some((h) => isRival(h) || (grade === SELDOM && !cluster.has(h)))).map(([f]) => f));
+      || [...owners.get(f) ?? []].some((h) => (isRival(h) && !cedes(h, f)) || (grade === SELDOM && !cluster.has(h)))).map(([f]) => f));
     const foreign = doubted(w.own, rival);
     foreign.delete(w.head);
     const certain = new Set(w.own.keys()).difference(foreign);
-    addGroup('=', certain);
-    addGroup('=?', foreign);
+    const doubt = inDoubt.get(w.head) ?? [];
+    addGroup('=', doubt.reduce((forms, d) => forms.difference(d.forms), certain));
+    addGroup('=?', doubt.reduce((forms, d) => forms.difference(d.forms), foreign));
+    for (const d of doubt) if (d.cls === w.cls) addGroup('=?', d.forms);
+    // The other spellings of a word in doubt are in doubt with it, but for what its namesake shares.
+    const namesake = words.get(`${w.cls === 'N' ? 'A' : 'N'} ${w.head}`);
+    const allInDoubt = doubt.some((d) => d.cls === w.cls) && namesake && !doubt.some((d) => d.cls === namesake.cls && !d.rivalled);
     const unclaimed = (forms) => [...forms].filter((f) => !taken.has(f));
     // Coeli can be caelus as well as caelum, but so can caeli: no new doubt. Annus for anus is one,
     // and so is coeli for caeles, whose own caeli is already caelum's.
@@ -421,6 +496,7 @@ async function main() {
       const forms = unclaimed(declined.keys());
       addAll(taken, forms);
       const doubtful = doubted(declined, () => false);
+      if (allInDoubt) for (const f of declined.keys()) if (!namesake.listed.get(spelling)?.has(f)) doubtful.add(f);
       const plain = forms.filter((f) => !doubtful.has(f));
       if (vetted.has(`${w.head} ${spelling}`) || (otherShare(plain) <= MAX_OTHER_SHARE && sure(w.head, spelling))) {
         addGroup('l', plain);

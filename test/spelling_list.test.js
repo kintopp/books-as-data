@@ -107,6 +107,28 @@ test('a Latin word is sure of the endings it takes, and of no other word built o
   }
 });
 
+test('endings of a second word with the same dictionary form are apart, and not sure', () => {
+  for (const [term, own, others] of [
+    ['contractus', ['contractu', 'contractuum'], ['contracta', 'contractis', 'contracto', 'contractae', 'contractam', 'contractas', 'contracte']],
+    ['status', ['statu', 'statuum'], ['stata', 'statas']],
+    ['cultus', ['cultu', 'cultui'], ['culta', 'cultissima', 'cultiores']],
+    ['fides', ['fidei', 'fidem'], ['fidibus', 'fidium', 'fidis']],
+    ['synodus', ['synodi', 'synodum'], ['synodontis', 'synodontes', 'synodonte']],
+    ['filius', ['filii', 'filium'], ['filia', 'filiam', 'filiae', 'filias']],
+    ['dominus', ['domini', 'dominum'], ['domina', 'dominae', 'dominam']],
+    ['distinctus', ['distincta', 'distincti'], []],
+    ['frons', [], ['frontis', 'frondis']],
+    ['omnis', ['omnia', 'omnium'], []],
+  ]) {
+    const groups = latinSpellings(term);
+    const sure = groups.filter((g) => g.sure).flatMap((g) => g.forms);
+    assert.deepEqual(own.filter((f) => !sure.includes(f)), [], `${term}: its own endings`);
+    assert.deepEqual(others.filter((f) => sure.includes(f)), [], `${term}: its namesake's`);
+    assert.ok(others.every((f) => groups.some((g) => g.kind === 'own' && g.forms.includes(f))), `${term}: still offered`);
+  }
+  assert.ok(!latinSpellings('anima').some((g) => g.forms.includes('animad')), 'half of animadvertere');
+});
+
 test('a scholarly word that the Latin dictionaries lack has its endings and old spellings', () => {
   const sure = (term) => latinSpellings(term).filter((g) => g.sure).flatMap((g) => g.forms);
   for (const [term, forms] of [
