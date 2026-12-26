@@ -63,6 +63,9 @@ is cheaper and more informative than paging through search results.
 - The user has no query box or filters in this chat. Do not give them a query to
   run or settings to choose: name the spellings you searched, and offer to rerun or
   change the search yourself.
+- When the user asks for everything on a word or subject, search all fields (the
+  default `scope`), not only titles. Use the title hits as the list of books
+  mainly about it.
 - Describe a large result from its counts, not its first hits. Before offering to
   read a book or quote from it, check that its full text is available.
 
@@ -235,6 +238,13 @@ form alone — and that ratio worsens the further back you go.
   spelling variant everywhere, so OR that too.
 - Typical shifts: *th*→*t* (Thal/Tal), *ey*→*ei* (Arzney/Arznei), *C*→*K*
   (Carte/Karte), *ck*→*k*, Latinised names (Jacobus/Jakob).
+- **OR the endings too, for each spelling.** The index matches whole words, so
+  `Lawine|Lauine` misses *Lawinen* and *Lauinen*, and `Welschkorn` misses
+  *Welschkorns*. A stem (`Lawine*`) finds all the endings, but use one only when no
+  other word begins with it: `Lauin*` also finds the town of *Lauingen*, and
+  `Gefangn*` (for *Gefangniß*, prison) mostly finds *Gefangnen*, prisoners. To see
+  what a stem brings in, exclude the forms you know
+  (`Lauin* -Lauine -Lauinen`) and read some of the hits.
 - For any term where recall matters, OR the era spellings (`Thal|Tal`) or add
   a fuzzy `~1`; a mid-word wildcard (`Bur*hardt`) finds nothing in the
   catalogue scopes.
