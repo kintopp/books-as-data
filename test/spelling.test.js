@@ -571,10 +571,10 @@ test('a form the word list is sure of is kept, whichever rule makes it or none',
   assert.match(text, /keep {3}Haaken {3}\+40 added, 100% German {3}\[word list dtak\]/);
 });
 
-test('a rule form that mostly means another word is checked, in both directions of ß and ss', async () => {
-  install({ totals: { 'Hacken -Haken': 700, 'Masse -Maße': 700, 'Maße -Masse': 700, 'Consens -Konsens': 700 } });
+test('a rule form that mostly means another word is checked, in both directions', async () => {
+  install({ totals: { 'Hacken -Haken': 700, 'Haken -Hacken': 700, 'Masse -Maße': 700, 'Maße -Masse': 700, 'Consens -Konsens': 700 } });
   // Consens is in the word list, but under 80% of its uses mean this word.
-  for (const [term, form] of [['Haken', 'Hacken'], ['Maße', 'Masse'], ['Masse', 'Maße'], ['Konsens', 'Consens']]) {
+  for (const [term, form] of [['Haken', 'Hacken'], ['Hacken', 'Haken'], ['Maße', 'Masse'], ['Masse', 'Maße'], ['Konsens', 'Consens']]) {
     const f = byForm((await run({ term }, 1734)).structured)[form];
     assert.deepEqual([f.outcome, f.flags], ['check', ['rule_can_change_word']], form);
   }

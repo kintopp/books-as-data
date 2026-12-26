@@ -17,6 +17,9 @@ export const RULES = Object.freeze([
   rule('k_c', 'respell', /^k(?=[aoulr])/g, 'c'),
   rule('k_ck', 'respell', new RegExp(`(?<=[${V}])k(?=[${V}lr])`, 'g'), 'ck'),
   rule('z_tz', 'respell', new RegExp(`(?<=[${V}lnr])z`, 'g'), 'tz'),
+  // One rule, since a printer who set Stük also set Saz: two would add mixed forms (Grundstücksaz).
+  // The vowel before it leaves Nachtzeit alone.
+  rule('ck_k_tz_z', 'respell', new RegExp(`(?<=[${V}])(?:c(?=k)|t(?=z))`, 'g'), ''),
   rule('nis_nisz', 'respell', /nis$/g, 'niß'),
   // Between the two -nis rules, so that it gives Zeugniss but not Zeugnuss.
   rule('sz_ss', 'respell', /ß/g, 'ss'),

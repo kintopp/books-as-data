@@ -9,7 +9,7 @@ const GOLDEN = [
   ['Heirat', [['Heirath', 't_th'], ['Heyrat', 'ei_ey'], ['Heurat', 'ei_eu'], ['Heyrath', 't_th+ei_ey'], ['Heurath', 't_th+ei_eu']]],
   ['Gefängnis', [['Gefängniß', 'nis_nisz'], ['Gefängnuß', 'nis_nusz'], ['Gefengnis', 'ae_e'], ['Gefängniss', 'nis_nisz+sz_ss'],
     ['Gefengniß', 'nis_nisz+ae_e'], ['Gefengnuß', 'nis_nusz+ae_e'], ['Gefengniss', 'ae_e+s_ss']]],
-  ['Pocken', []],
+  ['Pocken', [['Poken', 'ck_k_tz_z']]],
   ['Lawine', []],
   ['Kartoffel', [['Cartoffel', 'k_c']]],
   ['Mais', [['Mays', 'ai_ay'], ['Maiss', 's_ss'], ['Mayss', 'ai_ay+s_ss']]],
@@ -30,6 +30,11 @@ const GOLDEN = [
   ['Tor', [['Thor', 't_th']]],
   ['Tat', [['That', 't_th']]],
   ['Wehmutter', []],
+  ['Gesetz', [['Gesez', 'ck_k_tz_z'], ['Gessetz', 's_ss'], ['Gessez', 'ck_k_tz_z+s_ss']]],
+  ['Zweck', [['Zwek', 'ck_k_tz_z']]],
+  ['Grundstücksatz', [['Grundstüksaz', 'ck_k_tz_z'], ['Grundstuecksatz', 'uuml_ue'], ['Grundstueksaz', 'ck_k_tz_z+uuml_ue']]],
+  ['Nachtzeit', [['Nachtzeith', 't_th'], ['Nachtzeyt', 'ei_ey'], ['Nachtzeut', 'ei_eu'], ['Nachtzeyth', 't_th+ei_ey'], ['Nachtzeuth', 't_th+ei_eu']]],
+  ['Hacken', [['Haken', 'ck_k_tz_z']]],
 ];
 
 for (const [term, expected] of GOLDEN) {

@@ -233,7 +233,8 @@ far more records than `Heirat` alone.
   foldouts matter, **OR the accent variants** (`Cholera|choléra`). `ü`→`ue` is a
   spelling variant everywhere, so OR that too.
 - Typical shifts: *th*→*t* (Thal/Tal, Heirath/Heirat), *ey*→*ei* (Arzney/Arznei),
-  *C*→*K* (Carte/Karte), *ck*→*k*, *-niß*/*-nuß*→*-nis* (Gefängniß/Gefängnis),
+  *C*→*K* (Carte/Karte), *ck*→*k*, and in southern and Swiss print also *k*→*ck*
+  and *z*→*tz* (Zwek/Zweck, Gesez/Gesetz), *-niß*/*-nuß*→*-nis* (Gefängniß/Gefängnis),
   *eu*→*ei* (Heurath/Heirat), an inserted *e* (Arzeney/Arznei), *ß*→*ss*
   (Straße/Strasse), Latinised names (Jacobus/Jakob).
 - Spellings of the same word can be OR-ed freely. A different word of the period
