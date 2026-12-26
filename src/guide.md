@@ -60,6 +60,9 @@ is cheaper and more informative than paging through search results.
   a `region_pct` crop is the cheap form.
 - Treat `topic`/`subject_area`/`foldout_type`/`genre_ai` as automated enrichments, never
   sum `year` buckets, and re-derive counts live when they matter.
+- The user has no query box or filters in this chat. Do not give them a query to
+  run or settings to choose: name the spellings you searched, and offer to rerun or
+  change the search yourself.
 
 **Read further as the question needs** (pass the name as `topic`):
 `collection` before any claim about what the corpus holds or lacks;
@@ -489,9 +492,6 @@ claim no broader than the data supports:
   (its whole OCR) or `scans_zip_url` (its page images) from `sgbr_get_record` —
   anonymous downloads that answer a GET only (a HEAD request 404s). Don't read a
   corpus through `sgbr_get_fulltext`.
-- **Searching again** → offer to rerun or change the search yourself. The user has
-  no query box or filters in this chat, so never tell them to set a language or
-  years, or hand them a query to run.
 - **Dissertation history**: `filters: { genre: ["Hochschulschrift"] }` plus a
   topic query is a strong axis for the history of universities and
   scholarship.
