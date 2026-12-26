@@ -696,3 +696,31 @@ test('a Latin spelling that only a rule makes is checked', async () => {
   assert.deepEqual([entry.outcome, entry.rules], ['check', ['one_letter']]);
   assert.ok(!structured.suggested_query.includes('coec'));
 });
+
+test('the passages of an entry come from its endings when its first form has none', async () => {
+  // Only coecis has a hit; coeca, coecus and the rest are counted but found in no passage.
+  const router = makeRouter({
+    graphql: {
+      Search: ({ query, size }) => {
+        const words = query.split(/ -/)[0].split('|');
+        const total = words.reduce((n, w) => n + (/^coec/.test(w) ? 30 : 0), 0);
+        const hit = size > 0 && query === 'coeci' ? [rec('id-coeci', 'De coecis', '1788', ['oculi <em>coeci</em>'])] : [];
+        return { search: searchPayload(hit, { totalCount: total }) };
+      },
+      FacetFilter: { facetFiltered: facetPayload('language', [['Latein', 900]]) },
+    },
+  });
+  stub = installFetchStub(router);
+  const { structured } = await run({ term: 'caecus', word_language: 'la' }, 1788);
+  const entry = structured.forms.find((f) => [f.form, ...f.inflections].includes('coecus'));
+  assert.notEqual(entry.form, 'coeci');
+  assert.deepEqual(entry.samples.map((x) => x.id), ['id-coeci']);
+});
+
+test('a word the lists do not know is called unknown, in both channels', async () => {
+  unionBackend({ lacrimae: 300 }, 'Latein');
+  const { structured, text } = await run({ term: 'lacrimae', word_language: 'la' }, 1789);
+  assert.equal(structured.in_word_lists, false);
+  assert.match(text, /not in the Latin word list.*nouns and adjectives.*dictionary form/);
+  assert.equal((await run({ term: 'lacrima', word_language: 'la' }, 1790)).structured.in_word_lists, true);
+});

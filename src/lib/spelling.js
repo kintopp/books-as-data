@@ -20,7 +20,7 @@ import {
   SPELLING_RARE_SAMPLES, SPELLING_SAMPLE_MAX_CHARS, SPELLING_SAMPLE_MAX_RANK, SPELLING_RARE_PAGE_SIZE,
   SPELLING_LANGUAGE_FACET_SIZE, SPELLING_DEADLINE_MS, SPELLING_REQUEST_TIMEOUT_MS, SPELLING_MAX_RETRIES,
   SPELLING_CALL_CONCURRENCY, SPELLING_SHARED_CONCURRENCY, SPELLING_COUNT_CACHE_MAX, SPELLING_COUNT_CACHE_TTL_MS,
-  SPELLING_MAX_OUTSIDE_FORMS, SPELLING_MAX_DICTIONARY_WORDS,
+  SPELLING_SAMPLED_FORMS, SPELLING_MAX_OUTSIDE_FORMS, SPELLING_MAX_DICTIONARY_WORDS,
 } from '../config.js';
 
 const counts = createAsyncCache({ max: SPELLING_COUNT_CACHE_MAX, ttlMs: SPELLING_COUNT_CACHE_TTL_MS });
@@ -167,6 +167,19 @@ export async function runSpellingVariants(args, { signal, report = noop } = {}) 
     source: snippet != null ? 'snippet' : 'title',
   });
 
+  // An entry of several forms: one passage from each of the first ones that has any, since the
+  // highlighter reads one word at a time.
+  async function samplesOf(e, sampler, wanted) {
+    const found = new Map();
+    for (const [i, form] of e.forms.entries()) {
+      if (i >= SPELLING_SAMPLED_FORMS && found.size) break;
+      const samples = await sampler({ form, added: e.added });
+      for (const s of e.forms.length === 1 ? samples : samples.filter((x) => !found.has(x.id)).slice(0, 1)) found.set(s.id, s);
+      if (found.size >= wanted) break;
+    }
+    return [...found.values()];
+  }
+
   async function commonSamples(e) {
     const size = SPELLING_COMMON_SAMPLES;
     const q = Math.min(Math.floor(e.added / 4), SPELLING_SAMPLE_MAX_RANK);
@@ -226,7 +239,7 @@ export async function runSpellingVariants(args, { signal, report = noop } = {}) 
     for (const form of candidates) entryFor(form).origin = ['model'];
     // A form that adds nothing is reported unless only the rules or the word lists gave it.
     const reportedAtZero = (e) => e.origin.some((o) => !shipped.has(o));
-    const { suggestions, traps } = lang.suggest(term);
+    const { suggestions, traps, listed: inWordLists } = lang.suggest(term);
     const pastCap = new Set();
     for (const s of suggestions) {
       // Of several forms counted as one, those a used stem covers go too; a single one is reported below.
@@ -277,6 +290,7 @@ export async function runSpellingVariants(args, { signal, report = noop } = {}) 
         term,
         applied: { word_language: wordLanguage, used_forms: used, year_from: yearFrom, year_to: yearTo, scope, language },
         baseline: { query: baseQuery, records: baseline, language_share: null },
+        in_word_lists: inWordLists,
         all_new: { forms: entries.length, records_added: allAdded },
         ...rest,
         dictionary_words: dictionaryWords,
@@ -354,7 +368,8 @@ export async function runSpellingVariants(args, { signal, report = noop } = {}) 
     // 5. Passages
     const needsPassages = [...measured, ...keptRare].filter((e) => e.flags.length);
     const passageUnits = needsPassages.map((e) => async () => {
-      const r = await guarded(() => (e.added < SPELLING_COMMON_MIN_ADDED ? rareSamples(e) : commonSamples(e)));
+      const r = await guarded(() => (e.added < SPELLING_COMMON_MIN_ADDED
+        ? samplesOf(e, rareSamples, SPELLING_RARE_SAMPLES) : samplesOf(e, commonSamples, SPELLING_COMMON_SAMPLES)));
       e.samples = r.ok ? r.value : null;
     });
     await mapPool(passageUnits, SPELLING_CALL_CONCURRENCY, (u) => u());
@@ -428,6 +443,9 @@ export function buildSpellingText(s) {
     + `${pct(baseline.language_share) ? `, ${pct(baseline.language_share)}` : ''}.`,
     newFormsLine(s.all_new, wordLang),
   ];
+  if (applied.word_language === 'la' && !s.in_word_lists) {
+    lines.push(`"${s.term}" is not in the Latin word list, which holds nouns and adjectives by their dictionary form (lacrima, not lacrimae): no spelling was tried for it.`);
+  }
   const keep = s.forms.filter((f) => f.outcome === 'keep');
   const check = s.forms.filter((f) => f.outcome === 'check');
   if (keep.length) {

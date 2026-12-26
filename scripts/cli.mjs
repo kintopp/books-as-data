@@ -586,6 +586,9 @@ function resultNotes(verbCfg, data) {
     if (data.sources.some((s) => s.status === 'skipped')) {
       notes.push(`dictionaries not consulted: they ${data.applied.word_language === 'de' ? 'take a single word only' : 'cover German only'}`);
     }
+    if (data.applied.word_language === 'la' && !data.in_word_lists) {
+      notes.push('not in the Latin word list (nouns and adjectives by dictionary form): no spelling was tried');
+    }
     if (data.incomplete) {
       notes.push('incomplete — some counts or passages failed or ran out of time (count_failed forms are unmeasured)');
     }

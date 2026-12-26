@@ -22,6 +22,13 @@ import { SPELLING_TERM_MIN_LEN, SPELLING_TERM_MAX_LEN } from '../src/config.js';
 
 const MIN_TEXTS = 2;
 const MIN_SHARE = 0.5;
+// How many texts a pair needs by the letters its two sides still differ in once the regular
+// differences are folded away. LEM17 files soymesmes under même and contesse under comte.
+const TEXTS_BY_DISTANCE = [MIN_TEXTS, 3, 20];
+const REGULAR = [
+  [/œ/g, 'oe'], [/(?<=[aeiou])s(?=[bcdfghlmnpqrtv])/g, ''], [/y/g, 'i'], [/oi/g, 'ai'], [/ph/g, 'f'], [/h/g, ''], [/[td](?=s$)/g, ''],
+  [/(?:e?s|x|z|e)$/, ''], [/[xz]/g, 's'], [/c(?=[ei])|ç/g, 's'], [/[aeo]u/g, 'u'], [/(.)\1+/g, '$1'],
+];
 // Nouns and adjectives: a verb's forms share a lemma without sharing a spelling.
 const TAGS = new Set(['Nc', 'Ag']);
 
@@ -83,6 +90,18 @@ for (const line of gunzipSync(readFileSync(lem17File)).toString('utf8').split('\
   bump(pairs.get(l).all, f);
   if (TAGS.has(tag)) bump(pairs.get(l).tagged, f);
 }
+const skeleton = (w) => REGULAR.reduce((s, [re, to]) => s.replace(re, to), w.replaceAll('ç', 's').normalize('NFD').replace(/\p{M}/gu, ''));
+function editDistance(a, b) {
+  let row = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i];
+    for (let j = 1; j <= b.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    row = next;
+  }
+  return row[b.length];
+}
+const textsNeeded = (lemma, form) => Math.min(...[lemma, ...frenchPlurals(lemma)]
+  .map((w) => TEXTS_BY_DISTANCE[editDistance(skeleton(w), skeleton(form))] ?? Infinity));
 const share = (lemma, form) => (pairs.get(lemma).all.get(form)?.uses ?? 0) / printed.get(form).uses;
 const lemmasOf = new Map();
 for (const [lemma, { all }] of pairs) {
@@ -94,7 +113,7 @@ const traps = [];
 let count = 0;
 for (const lemma of [...pairs.keys()].sort(byText)) {
   const kept = !modern.has(lemma) ? [] : [...pairs.get(lemma).tagged]
-    .filter(([f, e]) => f !== lemma && !modern.has(f) && e.texts.size >= MIN_TEXTS && share(lemma, f) >= MIN_SHARE)
+    .filter(([f, e]) => f !== lemma && !modern.has(f) && e.texts.size >= textsNeeded(lemma, f) && share(lemma, f) >= MIN_SHARE)
     .sort((a, b) => b[1].texts.size - a[1].texts.size || b[1].uses - a[1].uses || byText(a[0], b[0]));
   count += kept.length;
   if (kept.length) lem17.push([lemma, ...kept.map(([f, e]) => `${f}:${e.texts.size}:${Math.floor(share(lemma, f) * 100)}`)].join('\t'));

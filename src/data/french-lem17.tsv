@@ -3,13 +3,11 @@ abbesse	abesse:2:66
 abbé	abbe:3:100
 aboi	abbois:3:100
 abominable	abhominables:2:100
-abondance	abundance:2:100
 abri	abry:3:100
 abrégé	abregé:3:64	abbregé:2:100
 absent	absens:8:100
 absolu	absoluë:6:75
 absorbant	absorbans:2:78
-absurdité	absurditez:2:100
 abus	abuz:3:100
 abîme	abysmes:6:92	abysme:3:85	abisme:2:75	abime:2:100
 académicien	academicien:2:100	academiciens:2:100
@@ -23,7 +21,7 @@ accoutrement	acoustremens:4:100	accoustremens:3:100	accoustrement:3:100	acoustre
 accoutumance	accoustumance:2:100
 accoutumé	accoustumez:3:50
 accroissement	accroissemens:2:100
-accès	accez:6:100	accés:5:100	acces:4:100
+accès	accés:5:100	acces:4:100
 achèvement	achevement:5:100
 acquêt	acquest:3:100
 adoucissant	adoucissans:2:66
@@ -34,30 +32,23 @@ adversité	adversitez:4:100
 affaiblissement	affoiblissement:5:100
 affront	affrons:3:100
 afféterie	affeterie:3:100
-africain	afriquain:2:100	afriquains:2:100
 agent	agens:3:100
 agréable	agreable:15:100	agreables:12:100	aggreable:2:100
 agrément	agrémens:5:100
 aide	ayde:12:78	aydes:2:100
 aigle	aygle:2:100
 aigu	aigues:3:68
-aiguille	agueille:2:100	aguille:2:100	esguille:2:66
-aiguillette	éguillette:2:100
-aiguillon	esguillons:3:100	eguillon:2:100	aguillon:2:100	esguillon:2:100
 aiguière	aiguiere:2:100
-ail	aul:2:66
-aile	aisles:8:100	aîle:5:100	aîles:4:100	aisle:4:91	ayles:2:100	aesle:2:100	aesles:2:100
+aile	aisles:8:100	aîle:5:100	aîles:4:100	aisle:4:91	ayles:2:100
 aimable	aymable:5:100	aymables:2:80
 aimant	aymant:4:55
-air	aer:2:100
 aise	ayse:8:57	aisez:3:50	aize:2:100
-aisé	aysé:8:100	aysée:3:100	aysées:2:100
-ajournement	adjournement:2:100
+aisé	aysé:8:100	aysée:3:100
 alambic	alembic:3:85
 alarme	allarmes:9:97
 albanais	albanois:2:100
 albâtre	albastre:2:100
-alchimiste	alquemistes:2:100	alchymistes:2:100
+alchimiste	alchymistes:2:100
 algèbre	algebre:2:100
 alignement	allignement:2:100	alignemens:2:100
 aliment	alimens:4:100
@@ -76,9 +67,7 @@ aloi	alloy:3:75
 altier	altiere:4:100	altieres:2:100
 altération	alteration:10:100	alterations:2:100
 amazone	amazonne:2:100
-ambassadeur	embassadeur:2:100
 ambiguïté	ambiguité:4:100
-amendement	amandement:2:100
 amer	amere:7:96	ameres:7:64
 ameublement	ameublemens:2:100
 ami	amy:18:100	amys:11:100	amye:4:100
@@ -86,16 +75,14 @@ amiral	admiral:3:94
 amitié	amitiez:5:100	amytie:3:100	amitie:3:100	amytié:2:100
 amphithéâtre	amphithéatre:2:100
 amusement	amusemens:7:100
-américain	amériquains:2:100
 anathème	anathême:3:100	anathêmes:2:100
 ancre	anchre:2:100
 ancêtre	ancestres:8:100
 anglais	anglois:9:98	angloise:5:100	angloys:2:68
-animal	animaus:2:100	animaulx:2:100
+animal	animaus:2:100
 anneau	aneau:3:100
 année	annee:7:100	annees:5:85
 anoblissement	annoblissement:2:100
-antique	anticque:2:100
 antiquité	antiquitez:4:100	antiquite:2:100
 antithèse	antitheses:3:100
 antéchrist	antechrist:3:50
@@ -103,7 +90,7 @@ antérieur	anterieure:2:100
 août	aoust:4:100
 apanage	appanage:4:100
 apophtegme	apophthegmes:2:100
-apothicaire	apotiquaire:4:100	apoticaires:3:100	apothecaires:2:100
+apothicaire	apoticaires:3:100
 apparence	apparance:3:100	aparence:2:100	aparences:2:100
 apparent	apparens:4:100	apparentz:2:100
 appartement	appartemens:3:100	apartement:2:100
@@ -116,7 +103,6 @@ appréhension	apprehension:9:100	apprehensions:3:100	aprehension:2:100
 apprêt	aprests:2:100
 appui	appuy:5:100
 appétit	appetit:13:100	appetitz:2:100	appetits:2:100	apetit:2:100
-apéritif	aperitive:2:100
 apôtre	apostre:6:100	apostres:6:100
 aragonais	arragonois:2:100
 arbalète	arbaleste:5:100
@@ -146,8 +132,8 @@ arête	areste:3:100
 asile	asyle:8:90	azile:5:100	asyles:3:92	azyle:2:100	azyles:2:100
 aspect	aspectz:2:100
 aspirant	aspirans:2:60
-assaut	assault:3:100	assaulx:2:100
-assemblé	assemblee:3:71	assemblees:2:50
+assaut	assault:3:100
+assemblé	assemblee:3:71
 assiette	assiete:5:78
 assistant	assistans:8:93
 assiégeant	assiégeans:2:100	assiegeans:2:100
@@ -166,33 +152,27 @@ aumône	aumosne:4:100	aumones:2:100
 aumônier	aumosnier:3:100
 austère	austere:8:100	austeres:3:100
 austérité	austerité:2:100
-auteur	autheur:10:100	autheurs:7:100	aucteur:3:100	aucteurs:2:100
+auteur	autheur:10:100	autheurs:7:100	aucteur:3:100
 authentique	autentique:3:100	autentiques:3:100
-automne	autonne:2:100
-autorité	authorité:10:100	autorite:3:100	auctorité:2:100
+autorité	authorité:10:100	autorite:3:100
 autre	aultre:7:100	aultres:6:100	lautre:3:100
 autruche	austruche:2:100
-autrui	autruy:7:100	aultruy:2:100
-avance	advancez:3:100	advance:2:80
-avantage	advantage:8:95	advantaige:3:85	advantages:2:100	adventaige:2:100	avantaige:2:75	adventage:2:100
-avantageux	advantageux:2:100	advantageuse:2:100
-aventure	avanture:12:100	avantures:7:100	adventure:6:96	advanture:6:83	adventures:5:100
-aventurier	avanturiers:4:100	avanturier:2:100
+autrui	autruy:7:100
+avantage	advantage:8:95
+aventure	avanture:12:100	avantures:7:100	adventure:6:96	adventures:5:100
+aventurier	avanturiers:4:100
 avertissement	advertissement:5:100	avertissemens:2:100
-aveu	adveu:2:100	aveus:2:100
+aveu	aveus:2:100
 avis	advis:10:100
 avocat	advocat:8:97	advocatz:5:100
 avènement	advenement:4:100	avenement:3:100	avénement:2:100
 aîné	aisné:8:95	ainé:2:100
-aïe	ayeux:5:100	ayeuls:4:100
+aïe	ayeux:5:100
 aïeul	ayeul:6:100	ayeule:3:100	ayeulx:3:100
-badaud	badaulx:2:100
 bailliage	baillage:3:100
 balai	balay:4:80	ballay:2:100
 ballot	balot:2:100
 bannière	banniere:3:83	bannieres:2:100
-banque	bancque:2:100
-banquet	bancquetz:2:100
 baptême	baptesme:2:100
 baquet	bacquet:3:100
 baril	barril:2:100
@@ -204,41 +184,35 @@ bateleur	basteleurs:3:100
 battant	batant:2:100
 battement	battemens:2:100
 batterie	baterie:2:100
-beau	beaus:3:100	beaulx:2:100	bo:2:85	tresbelle:2:75	tresbeau:2:100
-beauté	beautez:8:100	beaulte:2:100	beaute:2:100
+beau	beaus:3:100
+beauté	beautez:8:100	beaute:2:100
 benoît	benoiste:3:100	benoist:2:90
 berceau	berseau:3:60
 berger	bergere:4:100	bergeres:4:100
 besace	bezace:2:100
-besogne	besongne:6:86	besoigne:3:80	besongnes:2:100	besoignes:2:100
+besogne	besongne:6:86
 besoin	besoing:12:100
 bibliothèque	bibliotheque:5:100	bibliotheques:3:100
-bien	tresbien:5:100
 bienfaisant	bienfaisans:3:85
-bienfaiteur	bienfaicteurs:2:100
 bienséance	bienseance:5:100
 bijou	bijous:2:100
 bisaïeul	bisayeul:2:100
 bizarre	bisarre:3:100	bisarres:2:100
 bizarrerie	bisarrerie:3:100
 bière	biere:6:100	bierre:3:100
-blanc	blans:2:100
 blanchet	blanchette:3:75
 blasphème	blasphême:4:80	blaspheme:2:66
 blessure	blesseure:5:100	blesseures:2:100
-blouse	belouse:2:100
 blâmable	blasmable:2:100
 blâme	blasme:7:58
 blé	ble:4:100
 blême	blesme:2:100
 boire	boyre:2:100
 boiteux	boyteux:2:100
-bon	tresbon:4:100	tresbonne:2:100
 bonnet	bonnetz:3:100
 bonté	bonte:4:100	bontez:3:100
 bord	bors:2:100
 boue	bouë:3:100	boüe:3:100
-boueux	boüeuses:2:100
 bouffon	boufon:2:100
 bouillant	boüillante:3:100
 bouillon	boüillons:3:100
@@ -246,14 +220,13 @@ boulet	bouletz:2:100
 bouleversement	bouleversemens:2:100
 bourse	bource:4:100
 bout	boutz:3:100
-boyau	boyaulx:2:100
 bracelet	brasselet:3:100	brasselets:2:100	brasseletz:2:100
 branle	bransle:4:87
-bref	brief:5:100	briefve:3:100	breve:2:100
+bref	brief:5:100
 brevet	brevetz:2:100
 brigand	brigans:5:77
 brillant	brillans:4:56
-brièveté	brieveté:4:100	briéveté:2:100	briefveté:2:100
+brièveté	brieveté:4:100	briéveté:2:100
 brouillerie	broüillerie:3:100
 broussaille	brossailles:3:100
 bruit	bruict:3:100	bruyt:3:100
@@ -275,7 +248,7 @@ béguin	beguin:3:100
 bélier	belier:5:100	beliers:4:100
 bémol	bemol:3:100
 bénignité	benignité:2:100
-bénin	benin:6:100	benignes:2:100
+bénin	benin:6:100
 bénit	beniste:3:100	benit:3:80	benite:3:80
 bénédiction	benediction:5:100	benedictions:3:100
 bénéfice	benefice:7:100	benefices:3:100
@@ -291,42 +264,31 @@ bûcher	bucher:2:100
 bœuf	boeuf:8:100	boeufs:6:100	beuf:5:100	boeufz:4:100	beufz:3:100	beufs:3:100
 cabale	caballe:2:100
 cachette	cachete:2:100
-cadre	quadre:2:72
 cafard	caffars:2:100
 café	caffé:3:100
 cagot	cagotz:2:100
 caillou	caillous:3:100
-caisse	quaisse:2:100
 calabrais	calabrois:2:100
 calamité	calamitez:5:100
-calendrier	kalendrier:2:100
 calmant	calmans:2:100
-calomniateur	calumniateur:2:100
-campagne	campaigne:7:100	campaignes:2:100
+campagne	campaigne:7:100
 campement	campemens:2:100
 caméléon	cameleon:2:100
 cannelle	canelle:3:100
 cannibale	canibales:2:66
 capacité	capacite:3:100
 cape	cappe:4:100
-caque	cacques:2:100
 caractère	caractere:13:100	caracteres:10:100
-carreau	quarreau:2:100
 carrière	carriere:9:100	carriére:2:100
 carrosse	carosse:6:88	carosses:3:100
-carré	quarree:3:100
 carthaginois	cartaginois:2:100
-carême	caresme:4:100	quaresme:2:100
-cas	quas:2:100
-catarrhe	catherre:2:100
+carême	caresme:4:100
 cautèle	cautelle:3:100	cautelles:2:100
 cautère	cautere:2:100	cauteres:2:100
-ceinture	ceincture:2:100
 centième	centieme:2:100	centiéme:2:100
 cerf	cer:3:75	cerfz:3:100
 chaleur	challeur:2:100
 chambrière	chambriere:4:100	chambrieres:2:100
-chameau	chameaulx:2:100
 champêtre	champestre:4:100	champestres:2:100
 changement	changemens:11:100
 chant	chantz:3:100
@@ -342,25 +304,22 @@ charrette	charette:4:100	charretes:2:100	charettes:2:80
 charretée	charretees:2:66
 charrue	charruë:3:100
 chasteté	chastete:2:100
-chaud	chaulde:4:100	chaulx:2:100	chauldes:2:100	chault:2:50
+chaud	chaulde:4:100
 chaudière	chaudiere:2:100	chaudieres:2:100
 chaumière	chaumiere:2:100
 chaîne	chaisnes:7:94	chaine:6:100	chaisne:6:100	chaines:4:100
-chef	chefz:2:100	chief:2:100	ché:2:100
+chef	chefz:2:100
 cheminée	cheminee:4:100	cheminees:2:100
-cher	chere:23:98	cheres:10:95	chiere:2:100	chére:2:100	treschier:2:100
-chercheur	rechercheur:2:100
+cher	chere:23:98	cheres:10:95	chére:2:100
 cheval	chevaulx:4:100	chevau:4:100	chevaus:2:100
 cheveu	cheveulx:3:100	cheveus:2:100
 chevêtre	chevestre:2:100
 chimie	chymie:3:100
 chimère	chimeres:7:100	chimere:6:100
 chimérique	chimeriques:2:100
-choquant	chocquant:2:66
-chose	chouses:2:100	chouse:2:100
-chou	chous:4:100	cho:3:100	choulx:2:100
+chou	chous:4:100	cho:3:100
 chronique	cronique:2:100
-chrétien	chrestiens:7:100	chrestien:6:100	chrestienne:4:100	chrêtienne:3:89	chrêtiens:2:100	chrêtien:2:100	chrestiennes:2:100	christians:2:100
+chrétien	chrestiens:7:100	chrestien:6:100	chrestienne:4:100	chrêtienne:3:89	chrêtiens:2:100	chrêtien:2:100	chrestiennes:2:100
 chrétienté	chrestienté:4:100
 chute	cheute:8:96	chûte:7:98
 châssis	chassis:2:100
@@ -372,120 +331,98 @@ chèvre	chevres:5:100	chevre:4:100	chievres:4:87
 chétif	chetives:3:100	chetive:3:66	chetif:2:100	chetifs:2:100
 chêne	chesne:8:76	chesnes:4:100
 chœur	choeur:8:100	choeurs:3:100
-ciel	cieulx:4:100	cieus:2:100
+ciel	cieulx:4:100
 cigale	cigalles:2:100
 cimetière	cimetiere:5:100	cimetieres:3:100
 cinquième	cinquieme:2:100	cinquiéme:2:100
 circonférence	circonference:3:100
-civilité	civilitez:2:100
 claie	claye:2:66
-clair	clere:5:100	cler:4:100	cleres:2:100	clers:2:100
 clairvoyant	clairvoyans:4:100
-clarté	clarte:3:100	clairté:2:100
+clarté	clarte:3:100
 clef	clefz:3:100
 client	cliens:2:100
 clocher	clochier:3:100
 clos	cloz:2:77
 clou	cloux:3:100
 cloître	cloistres:3:90	cloistre:3:100
-clystère	clystere:3:100	clysteres:3:100	clistere:2:100	clisteres:2:100
+clystère	clystere:3:100	clysteres:3:100
 clémence	clemence:9:100
 clément	clement:2:100
-cocu	coqu:2:100
-cognée	coignee:2:100	coignée:2:66	coignées:2:66
 coi	coy:5:100
-coiffe	coëffe:2:100
 collet	colet:3:100
-collège	college:5:100	collége:3:100	colleges:3:100	colléges:2:100	colliege:2:75
+collège	college:5:100	collége:3:100	colleges:3:100	colléges:2:100
 collègue	collegues:2:100	collegue:2:100
-colonne	colomnes:6:91	coulonnes:2:100
+colonne	colomnes:6:91
 colère	colere:18:94	cholere:6:87	coleres:5:70
 combat	combatz:2:100
 combattant	combattans:9:100	combatans:4:100
-commandement	commandemens:10:100	commendement:2:100
+commandement	commandemens:10:100
 commencement	commencemens:6:100	commancement:3:100
 commisération	commiseration:3:100
 commodité	commoditez:11:100	commodites:2:100
-communauté	communautez:2:100
 commère	commere:4:100	commeres:2:100
 compagne	compaigne:3:100
 compagnie	compaignie:6:100	compaignies:4:100
-compagnon	compaignons:6:100	compaignon:6:100	compaing:3:100
+compagnon	compaignons:6:100	compaignon:6:100
 complaisant	complaisans:4:66
 complet	complette:7:100	complete:3:85
 compliment	complimens:7:100
 compère	compere:4:100	comperes:3:100
 compétent	competent:2:100
-comte	contesse:2:100
 comète	cometes:4:100	comete:2:100	comette:2:100
 comédie	comedie:8:100	comedies:5:100
 comédien	comediens:2:100
 concurrent	concurrens:4:100
-condamnation	condemnation:2:100
 conduit	conduict:4:57
-conduite	conduicte:2:100
 confident	confidens:6:100
 conflit	conflict:3:100
-confrère	confreres:5:100	confrere:3:100	confraires:2:100
-confrérie	confrairie:5:100	confrairies:2:100
+confrère	confreres:5:100	confrere:3:100
 confus	confuz:2:100
 confédération	confederation:2:100
 confédéré	confederez:4:85
-conférence	conference:6:100	conferences:4:100	conferance:2:100
+conférence	conference:6:100	conferences:4:100
 congrégation	congregation:3:100
-connaissance	connoissance:13:99	connoissances:10:100	cognoissance:7:100	congnoissance:6:100	cognoissances:2:100	congnoyssance:2:100
+connaissance	connoissance:13:99	connoissances:10:100	cognoissance:7:100
 connaisseur	connoisseurs:4:100	connoisseur:2:100
 connétable	connestable:3:100
 conquérant	conquerant:5:100	conquérans:4:100	conquerans:4:100
 conquête	conqueste:6:94	conquestes:5:100	conquetes:2:100	conquétes:2:100
-consciencieux	conscientieux:2:100
 conseil	conseilz:3:100
-conseiller	conseilliers:2:100
 consentement	consentemens:2:100
 considérable	considerables:8:100	considerable:7:100
 considération	consideration:11:100	considerations:10:100
 consul	consulz:3:100
 conséquence	consequence:10:98	consequences:6:95
 conséquent	consequent:14:98
-contenance	contenence:2:100
 content	contens:17:100
 contentement	contentemens:5:100
 continent	continens:3:100
 contractant	contractans:2:100
 contrariété	contrarieté:5:100	contrarietez:3:100
-contrat	contract:4:100	contracts:2:100	contractz:2:100
+contrat	contract:4:100
 contrepoids	contrepois:3:100
 contrée	contree:5:87	contrees:3:100
-contrôle	contrerolle:2:100
 contrôleur	controlleur:3:100
 convalescent	convalescens:2:100
 convoi	convoy:4:100
 copie	coppie:2:90
-coq	cocqs:2:100
 coquet	coquete:2:100
 corbeau	corbeaus:2:100
-cordonnier	cordouannier:2:100
 cornu	cornuz:2:100
 correspondant	correspondans:2:56
 cortège	cortége:3:100	cortege:2:100
-corvée	courvée:2:100
-cos	quos:2:100
 cosy	cosi:2:100
 coteau	côteaux:3:100
 coton	cotton:3:100
-couard	couart:2:100
 couardise	coüardise:3:100	couhardise:2:100
 coudée	coudee:2:100
 coup	coupz:2:100
-coupable	coulpable:6:100	coulpables:2:100
+coupable	coulpable:6:100
 coupe	couppe:3:55
 courage	couraige:4:95	couraiges:3:100
 courant	courans:4:95
-couronne	coronne:2:100
 courrier	courier:5:100	couriers:3:100
-courroucé	courroucee:2:100
 courroux	couroux:3:100	courrous:2:100
-courtaud	courtault:2:100	courtaut:2:100
 courtisane	courtisanne:2:60
 courtois	courtoys:2:100
 couteau	cousteau:8:92
@@ -496,17 +433,15 @@ couturier	cousturier:2:100	couturiere:2:100	cousturiers:2:100
 couvent	couvens:3:100
 crachement	crachemens:2:100
 cramoisi	cramoysi:3:83
-crapaud	crapault:2:100	crapaut:2:100
 cressonnière	cressonniere:2:100
 cri	cry:10:100	crys:2:100
-cristal	crystal:3:100	crystaux:2:100
+cristal	crystal:3:100
 croupe	crouppe:3:100
 croupière	croupiere:2:100
 croyable	croiable:2:100
 croyance	croiance:2:100
 croyant	croyans:2:100
 croûte	crouste:3:80
-cru	crud:2:100
 cruauté	cruautez:5:100
 cruel	cruelz:2:100
 crème	creme:2:100
@@ -516,12 +451,10 @@ créancier	creanciers:3:100
 créateur	createur:5:100
 création	creation:4:100
 créature	creature:10:100	creatures:6:100
-crédit	credit:12:100	credict:2:100
+crédit	credit:12:100
 crédule	credule:4:100	credules:2:100
 crédulité	credulité:4:100
 crête	crestes:2:100
-cuiller	cuillier:2:100
-cuillerée	cueilleree:2:100
 cuisine	cuysine:3:100
 cuit	cuyte:2:66
 cuivre	cuyvre:7:100
@@ -536,12 +469,8 @@ côte	coste:6:100	costes:3:100
 côtière	costiere:2:66
 côté	costé:12:99	costez:9:97	costés:2:50
 cœur	coeur:27:100	coeurs:25:100	cueur:9:100	cueurs:6:100
-daim	dain:2:66
-damoiseau	damoyselle:2:100	damoizelles:2:100	damoyzelles:2:100
-danger	dangier:4:100	dangiers:2:100
+danger	dangier:4:100
 dangereux	dangereus:2:100
-dauphin	daulphin:2:100
-dedans	dedens:2:100
 degré	degrez:6:100	dégré:3:100	dégrés:2:100
 demeurant	demourant:3:88
 demi	demy:12:100
@@ -551,34 +480,29 @@ dent	dens:8:87	dentz:7:100
 dernier	derniere:21:100	dernieres:13:100	derniére:2:100	derniéres:2:100
 derrière	derriere:9:100
 descendant	descendans:5:100
-dessein	dessains:2:100	dessain:2:100
-dessous	dessoubz:5:100	dessoubs:2:100
+dessous	dessoubz:5:100
 destinée	destinee:5:100	destinees:2:66
-dette	debtes:4:100	debte:2:100
+dette	debtes:4:100
 deuil	dueil:11:100	deüil:3:100
 deuxième	deuxiesme:4:100	deuxiéme:3:100
 devoir	debvoir:8:100
 dextérité	dexterité:4:100
 diadème	diademe:2:100	diadesme:2:100	diadême:2:100
-diamant	diamans:11:100	diament:2:100
+diamant	diamans:11:100
 diamètre	diametre:3:100	diamettre:2:100
 dieu	dieus:2:100
 difficile	difficille:5:100
 difficulté	difficultez:10:100	difficulte:3:100
-différence	difference:13:100	differences:5:100	differance:2:100
+différence	difference:13:100	differences:5:100
 différend	differends:2:100
 différent	differentes:10:100	differens:10:90	différens:7:94	differente:7:100	differents:4:100	differentz:2:100
 dignité	dignitez:4:100	dignites:2:100
 diligent	diligens:4:100
-dimension	dimentions:2:100
 diocèse	diocese:5:100
 discret	discrette:4:100	discrettes:4:100
 discrétion	discretion:11:100
 disgrâce	disgrace:12:100	disgraces:10:100
-dispense	dispanse:2:100	dispence:2:100
-dispos	dispost:2:75
 dissension	dissentions:3:100	dissention:3:100
-dit	dictz:2:50
 diversité	diversitez:3:100
 divertissement	divertissemens:7:100
 divinité	divinitez:4:100
@@ -589,24 +513,21 @@ document	documens:2:100
 doigt	doigtz:4:100	doigs:2:100
 doléance	doleance:2:100
 domaine	dommaine:2:100
-domestique	domesticques:2:100
 dommage	dommaige:4:100	dommaiges:3:100	domage:2:100
 douairière	douairiere:3:100
 doublure	doubleure:2:100
 douceur	doulceur:5:100
 douleur	doleur:3:100
-douloureux	douloureus:2:100	douloreuses:2:100
-doute	doubte:7:79	doubtes:2:100
+douloureux	douloureus:2:100
+doute	doubte:7:79
 douteux	doubteux:3:100
-doux	doulce:4:100	tresdouce:3:100	dous:2:100	doulx:2:100
+doux	dous:2:100
 douzième	douziesme:4:100	douziéme:2:100
 dragée	dragee:3:100
-droit	droict:13:100	droicte:6:100	droictz:3:100	droicts:3:100	dret:2:100	droitz:2:100
-droiture	droicture:2:100
+droit	droict:13:100	droicte:6:100	droictz:3:100	droicts:3:100	droitz:2:100
 druide	druydes:2:100
 duc	ducz:4:100
 ducat	ducatz:3:100
-duché	duchez:2:100
 dupe	duppe:3:100	duppes:2:66
 durée	duree:4:100
 dé	dez:6:60
@@ -637,8 +558,8 @@ décours	decours:3:100
 découverte	descouverte:3:50	decouvertes:2:66
 décret	decret:7:96	decrets:6:100	decretz:2:100
 décès	decès:2:100
-dédaigneux	desdaigneuse:2:100	desdaigneux:2:100
-dédain	desdain:3:100	desdains:2:100	desdaing:2:100
+dédaigneux	desdaigneux:2:100
+dédain	desdain:3:100	desdains:2:100
 dédommagement	dédommagemens:2:100
 déduction	deduction:5:100
 déesse	deesse:4:92	deesses:4:100
@@ -646,18 +567,18 @@ défaillance	defaillance:3:100
 défaite	deffaite:7:90	deffaicte:4:57	defaite:2:100
 défaut	deffaut:11:100	defaut:7:100	deffauts:3:100	defauts:3:100	deffault:3:100	defaux:2:100	deffaux:2:100
 défaveur	desfaveurs:2:100
-défectueux	defectueux:2:100	defectueuses:2:100
-défense	deffence:9:100	deffense:5:100	defence:4:100	defense:3:100	defences:2:100	deffences:2:100
+défectueux	defectueux:2:100
+défense	deffence:9:100	deffense:5:100	defence:4:100	defense:3:100
 défenseur	deffenseur:2:100	defenseur:2:100
 défi	deffi:3:100
 défiance	deffiance:8:100
 définition	definition:6:100	definitions:2:100
-défunt	defunt:3:100	defunct:2:100	deffunct:2:100
+défunt	defunt:3:100
 déférence	déference:2:100	defference:2:100
 dégoût	degousts:2:100
 déguisement	déguisemens:4:100	desguisement:3:100
 dégât	degast:2:100	dégast:2:100
-déité	deité:4:100	deitez:3:100	deïtez:2:100	deïté:2:100
+déité	deité:4:100	deitez:3:100	deïté:2:100
 déjeuner	desjeuner:4:100
 délai	delay:5:100
 délassement	délassemens:2:100
@@ -667,16 +588,13 @@ délibération	deliberation:9:100	deliberations:3:100
 délicat	delicate:7:100	delicats:7:100	delicat:6:88	delicates:3:100
 délicatesse	delicatesse:7:100
 délice	delices:14:100	delice:2:100
-délicieux	delicieux:8:100	delicieuse:4:100	delicieuses:2:100
-délit	delictz:2:100
+délicieux	delicieux:8:100	delicieuse:4:100
 délivrance	delivrance:5:100
-délié	deliez:2:100	deliée:2:100
 déloyal	desloyal:3:100	desloyalle:3:100
 déloyauté	desloyauté:3:100
 déluge	deluge:7:90
 démangeaison	demangeaison:2:100
 dément	dement:2:100
-démesuré	demesurée:2:100
 démon	demon:6:100	demons:4:100
 démonstration	demonstrations:8:100	demonstration:6:100
 dénombrement	denombrement:2:100
@@ -698,14 +616,13 @@ dépôt	dépots:2:100
 déraisonnable	desraisonnables:4:100	desraisonnable:2:100
 dérangement	dérangemens:2:100
 dérobée	desrobée:2:90
-dérèglement	déreglement:4:100	déreglemens:3:100	déréglement:2:100	desreiglement:2:100
+dérèglement	déreglement:4:100	déreglemens:3:100	déréglement:2:100
 désagréable	desagreable:6:100	desagréable:4:100	desagréables:2:100	desagreables:2:100
 désagrément	desagrément:3:100	désagrémens:2:100
-désarmé	desarmez:2:75
 désastre	desastre:5:100	desastres:3:100
 désastreux	desastreux:2:100
 désavantage	desavantage:4:100	desadvantage:4:100
-désavantageux	desavantageuses:3:100	desavantageux:2:100	desavantageuse:2:100
+désavantageux	desavantageuses:3:100	desavantageux:2:100
 désert	desert:11:100	deserts:6:100	desers:6:100	deserte:3:71
 déserteur	deserteurs:2:100
 désespoir	desespoir:20:100	desespoirs:3:100
@@ -716,7 +633,7 @@ déshonorant	deshonorant:2:57
 désintéressement	désinteressement:2:100
 désir	desir:28:100	desirs:21:100
 désirable	desirable:6:100	desirables:4:100
-désireux	desireux:4:100	desireuses:2:100
+désireux	desireux:4:100
 désobéissance	desobeïssance:4:100	desobeissance:2:100
 désolation	desolation:6:100	desolations:2:100
 désordonné	desordonnez:3:100
@@ -730,20 +647,19 @@ détriment	detriment:2:100
 détroit	destroit:6:70	destroict:3:100	destroits:3:100
 dévorant	devorant:2:100
 dévot	devote:4:100	devot:4:100	devotes:3:100
-dévotieux	devotieus:2:100	devotieuse:2:100	devotieux:2:100
+dévotieux	devotieus:2:100	devotieux:2:100
 dévotion	devotion:10:100	devotions:2:100
 déçu	desceu:5:100
-dîme	dixme:2:76	disme:2:100
+dîme	disme:2:100
 dîner	disner:6:100
 dînée	disnee:2:100
-eau	eaus:4:100	eaue:2:91	eaulx:2:100
+eau	eaus:4:100	eaue:2:91
 ecclésiaste	ecclesiaste:2:100
 ecclésiastique	ecclesiastiques:7:100	ecclesiastique:4:100
-effet	effect:10:100	effects:5:100	effectz:3:100	effait:3:100	effetz:2:100	effaict:2:100	effaits:2:100
+effet	effect:10:100	effects:5:100	effectz:3:100	effetz:2:100
 effort	effors:3:100	effortz:2:100
 effroi	effroy:8:100
 effroyable	effroiable:2:100
-efféminé	effeminez:2:100
 elle	esles:2:100
 embarras	embaras:3:100
 embellissement	embellissemens:2:100
@@ -783,16 +699,15 @@ envieux	envieus:2:100
 ergot	ergotz:2:100
 ermite	hermite:6:86	hermites:6:100
 errant	errans:4:100
-escadron	esquadron:2:100
-escient	esciant:2:100	essient:2:100
-espagnol	espagnolles:2:100	espaignole:2:100
+escient	essient:2:100
+espagnol	espagnolles:2:100
 esprit	espritz:5:100	esperit:3:100	esperitz:3:100
 espèce	espece:18:100	especes:11:96
 espérance	esperance:18:99	esperances:11:100
 essai	essay:10:100	essays:2:100
 estomac	estomach:3:100
 exagération	exaggerations:2:100	exageration:2:100	exaggeration:2:100
-excellent	excellens:7:100	tresexcellent:2:100
+excellent	excellens:7:100
 excessif	excessifz:4:100
 excrément	excremens:3:100
 excrétion	excretion:2:100
@@ -801,11 +716,10 @@ exempt	exemts:3:100	exemptz:2:100
 exercice	excercice:2:100
 expert	expers:3:100
 exploit	exploict:3:100
-exprès	expres:9:100	exprés:3:100	exprez:2:100
+exprès	expres:9:100	exprés:3:100
 expédient	expedient:7:93	expediens:3:100	expédiens:2:100
 expédition	expedition:6:100	expeditions:4:100
 expérience	experience:16:100	experiences:6:100
-extase	ecstase:2:100
 extrait	extraict:3:80
 extrémité	extremité:12:100	extremitez:4:100	extremités:4:100	extremite:2:100
 extrême	extreme:12:99	extréme:7:100	extremes:6:92	extresme:4:100	extresmes:3:100
@@ -827,13 +741,11 @@ fantôme	fantosme:6:100	phantômes:4:100	phantosme:2:100	fantosmes:2:100
 fatigant	fatigans:2:66
 faubourg	fauxbourg:4:100	fauxbourgs:4:100
 faucheur	fauscheur:2:100
-fausseté	faussetez:2:100
-faute	faulte:7:86	faultes:2:93
-faux	faulx:10:92	faulce:3:83	faulse:3:100	faus:2:85	faulses:2:100
+faute	faulte:7:86
+faux	faulx:10:92	faus:2:85
 favori	favory:3:100
 façon	facon:6:91	facons:4:100
 faïence	fayence:2:50
-feintise	faintise:2:100	faintises:2:100
 femmelette	femmeletes:2:100
 fermier	fermiere:2:100
 ferrement	ferremens:4:100
@@ -842,22 +754,20 @@ fertile	fertilles:2:100
 feu	feuz:2:64
 feue	feuë:2:100
 feuillage	feüillage:2:100
-feuille	fueilles:5:100	fueille:2:57
-feuillet	fueillet:2:100
+feuille	fueilles:5:100
 fidèle	fidelle:19:100	fidele:12:100	fideles:10:100	fidelles:9:100	fidel:3:100	fidéle:2:100	fidéles:2:100	fidels:2:100
 fidélité	fidelité:10:100
-fiente	fiante:2:100
 fier	fiere:10:100
 fil	filz:8:60
 filament	filamens:2:100
 filet	filletz:2:100
 filou	filoux:3:100
-fièvre	fievre:12:100	fievres:7:100	fiebvre:5:100	fiévre:5:100	fiebvres:2:100	fiévres:2:100
+fièvre	fievre:12:100	fievres:7:100	fiebvre:5:100	fiévre:5:100	fiévres:2:100
 flacon	flaccons:3:100	flaccon:2:100	flascons:2:100
-flamand	flamans:3:100	flamens:2:100
+flamand	flamans:3:100
 flamme	flame:8:100	flâme:3:100	flames:2:100
 flatterie	flaterie:6:100	flateries:3:100
-flatteur	flateur:7:100	flateurs:7:100	flateuses:2:100
+flatteur	flateur:7:100	flateurs:7:100
 flot	flotz:2:100
 flottant	flottans:2:50
 flotte	flote:3:72
@@ -873,11 +783,9 @@ foncier	fonciere:2:90
 fond	fons:5:100	fondz:2:100
 fondement	fondemens:13:100
 fondrière	fondriere:2:100
-forcené	forcenez:2:100
-fort	fortz:4:100	tresforte:2:100
-fortuné	fortunez:2:60
+fort	fortz:4:100
 forêt	forest:8:78	forestz:4:66
-fou	folz:4:100	fole:3:100	foux:2:100
+fou	foux:2:100
 fouet	foüet:2:100	fouët:2:100
 fougère	fougere:2:100
 foule	foulle:4:81
@@ -888,22 +796,21 @@ fragilité	fragilite:2:100
 fragment	fragmens:3:100	fragmentz:2:100
 frais	fraiz:6:100	fraisches:4:90
 franc	francz:2:100
-français	françois:18:57	françoise:10:97	françoises:8:100	francois:6:100	francoys:3:86	francoyse:3:100	françoys:2:100
+français	françois:18:57	françoise:10:97	françoises:8:100	francois:6:100	francoys:3:86	françoys:2:100
 frayeur	fraieur:3:100
-fraîche	fresche:5:100	fraische:4:100	fraiche:3:100
+fraîche	fraische:4:100	fraiche:3:100
 fraîcheur	fraicheur:3:100
 frein	frain:4:100
-friand	frians:3:100	friant:2:75
+friand	frians:3:100
 fricassée	fricassee:2:66
 frimas	frimats:3:100
 fripon	frippon:3:100	frippons:2:100
 frivole	frivolles:2:100
 froid	froit:4:100
-fromage	fourmage:2:100
 frontière	frontiere:7:77	frontieres:2:80
 fruit	fruict:10:100	fruictz:4:100	fruicts:3:100	fruitz:2:100
 frère	frere:21:99	freres:16:100
-frénésie	frenesie:2:100	frenaisie:2:100	phrenesie:2:100
+frénésie	frenesie:2:100	phrenesie:2:100
 fréquence	frequence:2:100
 fréquent	frequentes:5:91	frequens:4:100	fréquens:3:100	frequente:3:80	frequent:2:100
 fréquentation	frequentation:5:100
@@ -915,7 +822,7 @@ funérailles	funerailles:7:100
 furieux	furieus:2:100
 fuyant	fuyans:2:100
 fâcherie	fascherie:4:100	facherie:2:100	fascheries:2:100
-fâcheux	fascheux:11:100	fascheuse:8:100	fascheuses:6:100	facheux:6:100	facheuse:4:100	facheuses:2:100
+fâcheux	fascheux:11:100	fascheuse:8:100	fascheuses:6:100	facheux:6:100	facheuse:4:100
 fève	febves:3:100	feves:3:66
 fécal	fecale:2:100
 fécond	feconde:5:100	fecond:2:100
@@ -927,8 +834,7 @@ féroce	feroce:2:100	feroces:2:100
 férocité	ferocité:3:100
 février	febvrier:3:100	fevrier:3:72
 fête	feste:14:91	festes:11:91
-gage	gaige:2:100
-gai	gaye:5:87	gayes:3:100	ges:3:100
+gai	gaye:5:87	gayes:3:100
 gaieté	gayeté:7:100
 gaillard	gaillars:3:100	gaillardz:2:100
 gain	gaing:3:100
@@ -940,7 +846,6 @@ galère	galeres:5:97	galere:4:85	galleres:2:50
 gamme	game:2:100
 garant	garans:4:83
 garce	garses:4:100	garse:3:100
-garde	guarde:2:50
 garçon	garson:2:100
 gauche	gausche:2:90
 gazon	gason:2:100
@@ -948,20 +853,17 @@ gaîté	gaité:2:100
 gaïac	gayac:2:100
 gelée	gelee:2:100
 gendarme	gensdarmes:3:100
-genou	genous:4:100	genoulx:2:100
+genou	genous:4:100
 gent	gentz:2:100
-gentil	gentilz:4:100	gentiles:2:83	genti:2:100
-gentilhomme	gentilzhommes:2:100
+gentil	gentilz:4:100	gentiles:2:83
 gentillesse	gentilesse:2:100
 genèse	genese:2:100
-gerbe	garbe:2:100
 geôlier	geolier:4:100
 gibecière	gibeciere:3:100	gibecieres:2:100
 giron	gyron:3:100
 girouette	giroüette:2:100
 glorieux	glorieus:2:100
 glèbe	glebe:3:100
-gobelet	goubeletz:2:100	guobelet:2:100
 golfe	golphe:3:100
 gond	gons:2:100
 goth	gots:3:85
@@ -972,15 +874,14 @@ goutteux	gouteux:2:66
 gouttière	gouttieres:3:66	goutiere:3:100
 gouvernement	gouvernemens:6:100
 goût	goust:15:100	gout:4:100
-gracieux	gratieux:6:100	gratieuse:3:88
-graisse	gresse:6:100
-grand	grans:9:100	grandz:7:100	grant:4:100	tresgrand:3:83	tresgrande:3:100	plusgrand:2:100
+gracieux	gratieux:6:100
+grand	grans:9:100	grandz:7:100	grant:4:100
 grappe	grapes:2:100
 grappin	grapins:2:100
-grec	grecz:5:100	greque:3:100	greques:3:100
+grec	grecz:5:100
 grenat	grenatz:2:100
 grenouille	grenoilles:3:83
-grief	griefves:2:100	griefve:2:100	griefz:2:100
+grief	griefz:2:100
 grièche	griesche:2:100
 grossier	grossiere:7:91	grossieres:7:100
 grossièreté	grossiereté:4:100	grossiéreté:2:100
@@ -990,7 +891,6 @@ grâce	grace:28:99	graces:25:100
 grège	greges:2:100
 grève	greve:4:81
 gré	gre:4:100
-grégeois	gregoys:2:100
 grêle	gresle:7:66
 guelfe	guelphe:2:83	guelphes:2:83
 guerre	guere:13:99	gueres:13:59
@@ -1020,36 +920,30 @@ habit	habitz:4:100
 hache	hasche:2:100
 haine	hayne:6:94
 haleine	alaine:5:100	halaine:3:100
-harangue	harengue:2:100
-hareng	haran:2:100
-harengère	harengere:2:100	harangeres:2:100
+harengère	harengere:2:100
 harnais	harnoys:3:100
-hasard	hazard:16:100	hazards:7:100	hazart:2:100
+hasard	hazard:16:100	hazards:7:100
 hasarder	hazarder:2:100
 hasardeux	hazardeux:3:100
-haut	hault:10:100	haulte:5:90	haultes:4:66	haulx:2:80	haults:2:100	haultz:2:100
-hauteur	haulteur:2:100
-heaume	heaulme:2:100
+haut	hault:10:100	haulte:5:90	haultes:4:66
 heureux	heureus:2:100
 hexagone	exagone:2:100
-histoire	hystoire:2:100
 hiver	hyver:16:100	yver:3:100	hyvers:2:100
 hiérarchie	hierarchie:2:100
-hollandais	hollandois:3:100	hollandoise:2:100
+hollandais	hollandois:3:100
 homme	hom:4:100
 homogène	homogene:2:100
 honneur	honeur:2:100
 honnête	honneste:18:100	honnestes:12:100	honeste:5:100	honestes:2:100
-honnêteté	honnesteté:10:100	honesteté:4:100	honnestete:2:100	honnestetez:2:100
+honnêteté	honnesteté:10:100	honesteté:4:100	honnestete:2:100
 honorable	honnorable:4:100	honnorables:2:100
 horizon	horison:3:100
-horloge	horologe:4:100	horologes:2:100	horrologe:2:100
-horrifique	horrificque:2:100
+horloge	horologe:4:100
 houppe	houpes:2:100
 huguenot	huguenotte:2:100
 huile	huille:3:100	huyle:2:100
 huis	huys:4:100
-huit	huict:9:100	huyt:2:100	huyct:2:100
+huit	huict:9:100	huyt:2:100
 huitième	huitieme:2:100	huitiéme:2:100	huitiesme:2:100
 humanité	humanite:3:100
 hurlement	hurlemens:2:100
@@ -1057,21 +951,19 @@ huître	huytres:2:100
 hypocondre	hypochondres:2:100
 hypocondriaque	hypochondriaque:2:100
 hâle	hasle:2:66
-hâte	hastez:2:50
-hâtif	hastive:2:100
 hé	he:2:72
 hébreu	hebreu:5:81	hebreux:4:100	hebrieu:3:100
 hémisphère	hemisphere:3:100
-héraut	heraut:3:100	herault:2:100
+héraut	heraut:3:100
 héritage	heritage:6:100	heritages:2:100
 héritier	heritier:9:100	heritiers:4:100	heritiere:4:100
 héro	heros:9:100
 héroïque	heroïque:5:100	heroïques:4:100	heroiques:3:100
 héréditaire	hereditaire:3:100	hereditaires:2:100
 hérésie	heresies:5:100	heresie:4:100
-hérétique	heretiques:5:100	heretique:4:100	hereticques:2:100	héretique:2:100
+hérétique	heretiques:5:100	heretique:4:100	héretique:2:100
 hôpital	hospital:3:100	hopital:2:100
-hôte	hoste:6:100	hostesse:5:100	hostes:3:100
+hôte	hoste:6:100	hostes:3:100
 hôtel	hostel:5:91
 icelui	icelluy:3:100	iceluy:2:100
 idolâtre	idolatre:4:66	idolatres:3:75
@@ -1079,14 +971,12 @@ idolâtrie	idolatrie:6:94
 idée	idee:3:100	idees:2:100
 ignorant	ignorans:8:72
 illégitime	illegitime:2:100
-image	imaige:2:100
 imbécile	imbécille:5:100	imbécilles:3:100
 imbécillité	imbecillité:3:100
 immodéré	immoderés:2:100
 immortalité	immortalite:2:100
 impiété	impieté:9:100
 importunité	importunitez:6:100
-impraticable	impratiquable:2:100
 imprudent	imprudens:3:100
 imprécation	imprecations:2:100
 impudent	impudens:2:100
@@ -1098,12 +988,11 @@ impérieux	imperieuse:3:100	imperieux:2:100
 impétueux	impetueux:6:100	impetueuse:3:100
 impétuosité	impetuosité:8:100
 impôt	imposts:2:100
-inaccessible	inacessible:2:100
 incident	incidens:2:100
 incommodité	incommoditez:6:100
 incomplet	incomplette:2:66
 incompréhensible	incomprehensible:3:100
-inconnu	inconnuë:4:100	inconnuës:4:100	inconnües:3:100	incognu:2:100	inconus:2:100	incongneu:2:100
+inconnu	inconnuë:4:100	inconnuës:4:100	inconnües:3:100	inconus:2:100
 inconsidération	inconsideration:3:100
 inconsidéré	inconsiderée:3:100	inconsideré:2:100	inconsiderés:2:100
 inconstant	inconstans:5:100
@@ -1114,26 +1003,21 @@ incrédule	incredule:2:100	incredules:2:100
 indifférence	indifference:5:100
 indifférent	indifferentes:6:100	indifferent:6:100	indifferente:5:100	indifferents:5:100	indifférens:3:100	indifferens:2:100
 indigent	indigens:4:100
-indignité	indignitez:2:100
 indiscret	indiscrette:4:100	indiscrete:3:100	indiscrettes:2:100	indiscretz:2:100
 indiscrétion	indiscretion:5:100
 indolent	indolens:2:100
-indomptable	indomtable:2:100	indomtables:2:100
-indompté	indonté:2:100
 indulgent	indulgens:3:100
 indécent	indécens:2:100
 indépendance	independance:3:100
 indépendant	indépendans:4:100	independante:2:100
-inespéré	inesperé:2:100	inesperée:2:100
-infaillible	infallible:2:100
+inespéré	inesperé:2:100
 infernal	infernalles:2:100
 infidèle	infidelle:10:100	infidelles:8:100	infidele:7:100	infideles:7:100
 infidélité	infidelité:8:100	infidelitez:3:100
-infini	infiny:4:100	infiniz:3:100	infinitz:2:100
+infini	infiny:4:100	infiniz:3:100
 infinité	infinite:2:100
 infirmité	infirmitez:4:100
 inflexible	infléxible:2:100
-infortuné	infortunez:2:100
 infâme	infame:12:78	infames:6:69
 infélicité	infelicité:3:100
 inférieur	inferieur:7:100	inferieure:5:100	inferieures:4:100	inferieurs:3:100
@@ -1145,7 +1029,6 @@ iniquité	iniquitez:3:100
 innocent	innocens:14:100
 inouï	inoüie:2:100
 inquiétude	inquietude:9:100	inquietudes:3:100
-insensé	insensee:2:100
 insolent	insolens:3:100
 instant	instans:8:95
 instrument	instrumens:14:100	instrumentz:3:100
@@ -1166,7 +1049,6 @@ intrépidité	intrepidité:2:100
 intégrité	integrité:2:100
 intérieur	interieure:5:100	interieur:4:100	interieures:3:100	interieurs:3:100
 intérêt	interest:13:100	interests:6:100	interêt:3:100	interêts:3:100	interestz:3:100	intéret:2:100
-inusité	inusitez:2:100
 inutile	inutilles:2:100
 inégal	inegales:2:100
 inépuisable	inespuisable:2:100
@@ -1186,15 +1068,11 @@ ivrogne	yvrongne:4:57	yvrogne:4:85	yvrognes:2:100
 ivrognerie	yvrognerie:3:100
 jais	jay:4:100
 jaloux	jalous:4:100
-jan	ian:2:100
 japonais	japonois:3:100
 jarret	jarretz:2:100
 jarretière	jarretieres:2:100
-jet	ject:2:100
-jeter	gette:2:100
-jeu	jeuz:2:100	geux:2:100
+jeu	jeuz:2:100
 jeudi	jeudy:3:83
-jeune	ieune:2:81
 jeûne	jeusne:4:66	jeusnes:4:66
 joie	joye:19:100	joyes:5:100
 joli	joly:6:100
@@ -1202,11 +1080,9 @@ joue	jouës:3:100
 jouet	joüet:2:100
 joueur	joüeur:3:100	joüeurs:3:100
 jouissance	jouïssance:4:100	jouyssance:4:100	joüissance:2:100
-jour	iours:2:100	jourd:2:100
 journalier	journaliere:2:100	journalieres:2:100
 journée	journee:4:83	journees:3:100
 joyau	joyaus:2:100
-joyeuseté	joyeusetez:2:100
 joyeux	joyeulx:4:100
 jugement	jugemens:13:100
 juif	juifz:3:100
@@ -1214,71 +1090,57 @@ jument	jumens:4:100
 jupe	juppe:2:75
 juridiction	jurisdiction:7:100	jurisdictions:2:100
 jury	juris:2:60
-justice	iustice:2:100
 jésuite	jesuite:5:100	jesuites:2:85
 lac	lacz:3:100
 lacédémonien	lacedemoniens:4:100	lacedemonien:2:100
 laid	layde:3:100	laydes:2:66
 lait	laict:8:100
 lamproie	lamproye:2:100
-langage	langaige:3:100	langaiges:2:75
+langage	langaige:3:100
 laquais	laquay:2:100
 larcin	larrecin:3:100
 las	làs:2:100
 lascif	lascifz:2:100
 lavement	lavemens:2:100
-ledit	ledict:2:100
-lendemain	landemain:2:100
 lettre	letres:2:75
-lettré	lettrez:2:100
-levraut	levraulx:2:100
-leçon	lecon:2:100
 li	ly:5:100
 liberté	liberte:4:100
 libéral	liberal:7:100	liberale:5:100	liberaux:3:100	liberales:2:100	liberalle:2:100
 libéralité	liberalité:11:100	liberalitez:3:100
 libérateur	liberateur:3:100
-licencieux	licentieuse:3:100
-licencié	licentie:2:100	licentiez:2:100
 lie	lye:3:75
 lien	lyens:2:100
-lieu	aulieu:2:100	lieulx:2:100
 lieue	lieuës:7:100	lieuë:4:100	lieües:2:100	lieüe:2:100
 lieutenant	lieutenans:5:100
 lignée	lignee:2:88
 limaçon	limasson:4:100
-limoneux	limonneuse:2:100
-limousin	limosins:3:100	limosin:2:100
-linceul	linceux:2:100
+limousin	limosins:3:100
 lingot	lingotz:2:100
 linéament	lineamens:2:100
 lion	lyons:6:100
 lippée	lippee:2:100
 lisière	lisieres:3:100
 lit	lict:12:98	lictz:3:100	litz:2:100
-litanie	letanies:2:100
 litière	litiere:3:100	littiere:3:100
 littérature	literature:3:100	litterature:2:100
 lituanien	lithuaniens:2:100
 livrée	livree:2:60
 liège	liege:4:80
-lièvre	lievre:6:100	lievres:5:100	lieure:2:100
+lièvre	lievre:6:100	lievres:5:100
 logement	logemens:3:100
 loi	loix:26:100	loy:17:100
-lointain	loingtain:3:100	loingtaine:3:100	loingtains:2:100
+lointain	loingtain:3:100	loingtaine:3:100
 loisir	loysir:6:100
-long	lon:8:97	longz:2:100	lons:2:50
+long	lon:8:97	longz:2:100
 longueur	longeur:3:100
 lot	loz:3:100
 loterie	lotterie:2:100
-louable	loüable:6:100	loüables:5:100	treslouable:2:100
+louable	loüable:6:100	loüables:5:100
 louange	loüanges:12:100	loüange:9:100
 loue	loüez:3:55
 louis	louys:2:100
-lourdaud	lourdaut:2:100
 loyal	loyalle:3:100
 lumière	lumiere:21:100	lumieres:11:100
-lutte	luite:2:100
 lynx	linx:2:100
 lâche	lasches:5:66	lasche:4:58
 lâcheté	lascheté:4:100	lacheté:2:100
@@ -1302,21 +1164,18 @@ magnifique	magnificque:3:100
 magot	magotz:2:100
 mahométan	mahometans:2:100
 mai	may:7:100
-majesté	magesté:2:83
 mal	maulx:5:100	mau:5:60	maus:2:100	male:2:85
 malfaisant	malfaisans:3:83
-malin	maling:2:100
 malédiction	malediction:4:100	maledictions:4:100
 mamelle	mammelles:3:100	mammelle:3:100
 mamie	mamye:2:100
-mangeaille	mengeaille:2:100
 maniement	maniment:3:85
 manière	maniere:21:99	manieres:10:100	maniéres:2:100
 mannequin	manequins:4:100
 manquement	manquemens:3:100
 manège	manége:3:97	manege:3:58
 manœuvre	manoeuvres:5:100	manoeuvre:4:98
-maraud	maraut:2:100	maraulx:2:100	marauts:2:100
+maraud	marauts:2:100
 marchand	marchans:6:90
 mardi	mardy:2:100
 mari	mary:18:97	mariz:2:100
@@ -1336,8 +1195,8 @@ matinée	matinee:2:100
 matière	matiere:19:100	matieres:14:100	matiére:2:100	matiéres:2:100
 matériau	materiaux:3:100
 matériel	materiel:2:100
-mauvais	maulvais:4:100	maulvaise:2:100
-maître	maistre:18:100	maistresse:14:100	maistres:8:100	maitre:5:100	maitresse:5:100	maistresses:4:100	maitresses:3:100	maitres:2:100
+mauvais	maulvais:4:100
+maître	maistre:18:100	maistres:8:100	maitre:5:100	maitres:2:100
 maîtrise	maistrise:3:70	maitrise:2:100
 menant	menans:2:50
 mendiant	mendians:3:71
@@ -1348,11 +1207,9 @@ merci	mercy:13:98
 mercredi	mercredy:2:100
 merlu	merluz:2:100
 merveilleux	merveilleus:2:100
-messager	messagier:2:100
 messéant	messeante:2:66
 meunier	meusnier:3:100
 meurtrier	meurtriere:6:100
-mexicain	mexiquains:2:100
 mi	my:8:86
 midi	midy:11:100
 mieux	mieulx:5:100
@@ -1371,9 +1228,9 @@ mite	mittes:2:100
 modèle	modele:8:98	modeles:6:100	modelle:4:100	modelles:2:100
 modération	moderation:6:100
 modéré	moderez:4:80
-moelle	moëlle:2:100	moüelle:2:100	mouelle:2:100
+moelle	moëlle:2:100
 moine	moyne:5:98	moynes:3:100
-moins	moings:2:100	moin:2:100
+moins	moin:2:100
 mois	moys:8:100
 moitié	moytié:6:100	moytie:3:85
 mollesse	molesse:3:100
@@ -1387,11 +1244,7 @@ mont	montz:4:85
 montagne	montaigne:6:71	montaignes:5:100
 monument	monumens:8:100
 moquerie	mocqueries:5:100	mocquerie:4:100
-moqueur	mocqueur:2:100
-moralité	moralitez:2:100
-morceau	mourceau:2:100
 mordant	mordans:2:50
-morigéné	moriginé:2:100
 mort	mortz:2:66
 mortel	mortelz:3:100
 mot	motz:6:100
@@ -1399,7 +1252,7 @@ mouche	mousches:5:100
 moule	moulle:2:100
 mourant	mourans:2:75
 moutarde	moustarde:3:100
-mouvement	mouvemens:14:100	movement:2:100
+mouvement	mouvemens:14:100
 moyen	moien:7:100
 moût	moust:4:100
 muid	muy:2:66	muys:2:50
@@ -1417,18 +1270,17 @@ mât	mast:2:100
 mâtin	mastin:2:100	mastins:2:100
 mèche	meche:2:100	mesche:2:100
 mère	mere:25:99	meres:11:100
-méchanceté	meschanceté:7:100	meschancete:2:100	meschancetez:2:100
+méchanceté	meschanceté:7:100	meschancete:2:100
 méchant	méchans:11:81	meschant:9:77	meschans:8:100	meschante:7:60	meschantes:4:100	meschants:2:80	mechant:2:100
-mécompte	mescontes:2:100
 méconnaissable	méconnoissables:2:100
 mécontent	mécontens:4:100
 mécontentement	mescontentement:3:100	mescontentemens:2:100
 mécène	mecenes:2:100
 médaille	medailles:3:87	medaille:2:88
-médecin	medecin:12:100	medecins:11:100	medicins:3:100	medicin:2:100
+médecin	medecin:12:100	medecins:11:100	medicins:3:100
 médecine	medecine:6:96
 médicament	medicament:3:100	médicamens:2:100	medicamens:2:100
-médicinal	medecinales:2:100	medicinales:2:100
+médicinal	medicinales:2:100
 médiocre	mediocre:6:100	mediocres:5:100
 médiocrité	mediocrité:6:100
 médisance	mesdisance:2:100
@@ -1445,13 +1297,13 @@ mémorable	memorable:6:100	memorables:3:100
 mémorial	memorial:2:100
 ménage	mesnage:6:92
 ménagement	ménagemens:4:100
-ménager	mesnager:5:100	mesnagier:2:100	menagers:2:100
+ménager	mesnager:5:100	menagers:2:100
 ménétrier	menestriers:2:100
 mépris	mespris:7:100
 mérite	merite:15:66	merites:6:76
 méritoire	meritoire:2:100	meritoires:2:100
 métairie	metairie:2:100
-métal	metal:4:100	metaux:3:100	metaulx:2:100
+métal	metal:4:100	metaux:3:100
 métallique	metallique:2:100
 métamorphose	metamorphose:4:83	metamorphoses:3:100
 métaphore	metaphore:2:100
@@ -1459,46 +1311,42 @@ métayer	mestayer:2:100
 méthode	methode:3:100
 métier	mestier:13:100	metier:3:100	mestiers:3:100	metiers:2:100
 mêlée	meslée:3:53
-même	mesme:19:100	mesmes:18:99	moymesme:5:100	soymesmes:5:100	moymesmes:3:100	méme:3:100	meme:2:100	soymesme:2:100	luymesmes:2:100	toymesmes:2:100
+même	mesme:19:100	mesmes:18:99	méme:3:100	meme:2:100
 mûr	meur:5:100
 mûrier	meuriers:3:100
 mœurs	moeurs:18:99
 naturel	naturelz:3:100
 naïade	nayades:2:100
-naïf	naif:3:100	naifve:2:100	naïfve:2:100
-neige	nege:2:100
+naïf	naif:3:100
 nerf	nerfz:3:100	ner:3:100
 net	netz:2:100
-neuf	neufve:4:80	neufves:2:66
-neuvième	neufiesme:2:100
-neveu	nepveu:5:100	nepveux:2:100
+neuf	neufve:4:80
+neveu	nepveu:5:100
 ni	ny:13:99
 nièce	niece:4:100	niepce:4:100	niéce:2:100
-noce	nopces:11:100	nôces:4:100	nopce:2:100
-nonpareil	nompareilles:2:100	nompareil:2:100
-nord	nort:2:100
+noce	nopces:11:100	nôces:4:100
 normand	normans:2:80
 note	notte:3:83
 nourriture	nouriture:4:100
 nouveau	nouveaulx:3:100
 nouveauté	nouveautez:4:100
 noël	noel:3:100
-nu	nud:13:100	nuds:9:100	nuë:6:100	nuës:6:90	nudz:2:100	nû:2:100
+nu	nud:13:100	nuds:9:100	nuë:6:100	nuës:6:90	nû:2:100
 nuisance	nuysance:2:100
-nuit	nuict:15:100	nuicts:4:100	nuyt:3:80	nuictz:3:100	nuyct:2:76
+nuit	nuict:15:100	nuicts:4:100	nuyt:3:80	nuictz:3:100
 nuée	nuees:3:100
 nymphe	nimphe:2:100
 nègre	negre:2:100	negres:2:100
 néant	neant:9:100
 nécessaire	necessaire:17:100	necessaires:15:100
-nécessiteux	necessiteux:3:100	necessiteuses:2:100
+nécessiteux	necessiteux:3:100
 nécessité	necessité:18:98	necessitez:5:100	necessite:4:87
 négligence	negligence:7:100
 négligent	negligens:3:100
 négociant	négocians:3:76
 négociation	negotiation:4:100	negotiations:3:100	negociations:3:100	negociation:2:100
-nœud	noeud:10:100	noeuds:9:100	neud:2:70
-objet	object:6:100	objects:5:100	obiet:2:100
+nœud	noeud:10:100	noeuds:9:100
+objet	object:6:100	objects:5:100
 obscurité	obscuritez:3:100
 obscène	obscenes:2:100
 obédience	obedience:2:100
@@ -1507,17 +1355,14 @@ obélisque	obelisques:2:100
 océan	ocean:6:100
 océane	oceane:2:66
 offense	offence:6:64	offences:3:90
-official	officiaulx:2:100
 oie	oye:4:84	oyes:4:100
 oiseau	oyseaux:10:100	oyseau:7:100	oyseaulx:4:100	oyseaus:2:100
-oisif	oysive:3:100	oysives:2:80	oysif:2:100	oysifz:2:100
+oisif	oysive:3:100	oysif:2:100	oysifz:2:100
 oisillon	oysillons:3:100
 oisiveté	oysiveté:4:100
 oison	oysons:3:100	oyson:3:100
-ombrage	umbrage:2:100
-ombrageux	umbrageux:2:100
 ombre	umbre:5:100
-onde	undes:3:100	unde:2:100
+onde	undes:3:100
 onguent	onguens:2:100
 onze	unze:3:100
 onzième	unziesme:3:100
@@ -1531,7 +1376,7 @@ opérateur	operateurs:3:100
 opération	operation:8:100	operations:4:100
 oreille	aureilles:6:96	aureille:4:100
 orfèvre	orfevres:4:100	orfevre:2:75	orfévres:2:75
-orfèvrerie	orfévrerie:2:100	orfeverie:2:100	orfevrerie:2:100
+orfèvrerie	orfévrerie:2:100	orfevrerie:2:100
 orgueil	orgüeil:2:100
 ornement	ornemens:11:100
 orthographe	ortographe:2:100
@@ -1541,37 +1386,26 @@ osselet	osseletz:2:100
 ossement	ossemens:2:100
 otage	ôtages:2:100	ôtage:2:87
 oubli	oubly:6:100
-outil	uti:2:66
-outrageux	oultrageuse:2:100
-outragé	oultrage:2:50
-outrance	oultrance:2:100
-outrecuidance	oultrecuidance:2:100
 ouvrage	ouvraige:5:87	ouvraiges:3:77
 ouïe	oüye:2:100
 pacha	bacha:3:100
-page	paige:4:93	paiges:2:100
-pair	per:4:83
+page	paige:4:93
 pal	pau:2:57
 palais	palays:3:100
-panier	pannier:3:100	penier:2:100
-pantoufle	pantofle:2:100
+panier	pannier:3:100
 panégyrique	panegyrique:2:100
-papegai	papeguay:2:100
 paquet	pacquet:7:100
-parage	paraige:2:100
 parallèle	paralleles:4:100	parallele:4:100	paralelles:2:100	parallelles:2:100
 paravent	paravant:7:100
 paraître	paroistre:11:100	paroître:6:100	paroitre:2:100
 pareil	pareilz:2:100
 parent	parens:20:100	parentz:2:100
 parenthèse	parenthese:3:100
-parfait	parfaict:7:100	parfaicte:5:100	parfaictes:3:100	parfaicts:2:100	parfaictz:2:100
-parfum	parfun:2:100
+parfait	parfaict:7:100	parfaicte:5:100	parfaictes:3:100
 parlement	parlemens:4:100
 paroisse	parroisse:4:100
 paroissien	parroissiens:2:100
 parole	parolle:11:100	parolles:10:100
-paroxysme	paroxismes:2:100
 part	partz:2:100
 partant	partans:2:100
 parti	party:14:70
@@ -1585,14 +1419,12 @@ patriarcat	patriarchat:2:100
 patron	patrone:2:100
 paume	paulme:5:100
 paupière	paupiere:4:100	paupieres:3:100
-pauvre	pouvre:4:100	povre:2:98	povres:2:100	pouvres:2:100
-pauvreté	povreté:2:100
+pauvre	pouvre:4:100	pouvres:2:100
 pays	païs:12:96
 paysage	païsage:3:100
 paysan	paisant:5:100	paisan:2:100	paisans:2:100	paysanes:2:100
 païen	payens:9:100	payen:7:100	payenne:5:100	payennes:3:100
-peau	peaulx:2:100
-peine	poine:3:100	peyne:2:100	poines:2:100
+peine	poine:3:100	peyne:2:100
 pelle	pesle:3:100
 pelletier	peletier:3:75
 penchant	penchans:2:100
@@ -1607,8 +1439,6 @@ persévérance	perseverance:6:100
 perçant	perçans:3:50
 pet	petz:2:100
 petit	petitz:6:100	petiz:4:100	petis:4:100
-peur	paour:2:50
-philosophique	philosophicque:2:100
 phrase	frase:2:100
 physionomie	phisionomie:4:100
 phénomène	phénomenes:2:100	phénomene:2:100
@@ -1617,7 +1447,7 @@ pilier	pilliers:4:100
 pilule	pillules:3:100
 pipe	pippes:2:100
 pipée	pipee:2:66
-piqûre	picqueure:2:100	piqueure:2:100
+piqûre	piqueure:2:100
 pirate	pyrates:2:100
 pistole	pistolles:3:85
 pitié	pitie:4:100
@@ -1625,43 +1455,35 @@ pièce	pieces:17:100	piece:16:100	piéces:3:100	piéce:3:100
 piège	piége:5:100	piege:5:100	pieges:4:88	piéges:2:100
 piété	pieté:14:98
 plaie	playe:10:95	playes:9:100
-plainte	plaincte:2:66
 plais	plai:2:100
 plaisant	plaisans:7:65
 planète	planetes:3:100	planete:2:100	planettes:2:100
 plat	platz:3:100	plattes:3:100	platte:2:100
-plein	plenes:2:100
 pli	ply:3:100
 pluie	pluye:12:100	pluyes:3:100
 plupart	pluspart:10:100	plûpart:5:100
-pluriel	plurier:2:100
 plâtre	plastre:6:100	platre:2:71
 plénitude	plenitude:4:100
-poignard	poignart:2:100
 poignée	poignee:3:100	poignees:2:100
 point	poinct:9:100	poincts:5:100	poinctz:3:100
-pointe	poincte:6:100	poinctes:2:100
+pointe	poincte:6:100
 poinçon	poinsons:2:100
 pois	poys:3:100	poi:2:100
-poitevin	poictevins:2:100
 poitrine	poictrine:3:100
 polonais	polonois:2:100
 pont	pontz:2:100
 porphyre	porphire:2:66
-portrait	portraict:4:83	pourtraict:3:80	pourtrait:3:100
+portrait	portraict:4:83	pourtrait:3:100
 portée	portee:3:60
 postérieur	posterieure:3:100
 postérité	posterité:9:98	posterite:2:100
 pot	potz:2:100
-potage	potaige:2:100
 potée	potee:3:100
 pou	pous:2:100
-pouce	poulse:2:100
-poudre	pouldre:2:100
 poulain	poullains:2:100
 poule	poulle:4:100	poulles:3:100
 poulet	poulletz:3:100
-poumon	poulmons:4:100	poulmon:2:100
+poumon	poulmons:4:100
 pourceau	porceau:3:100
 pourquoi	pourquoy:15:100
 poursuite	poursuitte:3:100	poursuittes:3:100	poursuyte:3:100
@@ -1676,34 +1498,29 @@ pratique	practique:3:76	praticque:3:100	practiques:3:100
 premier	premiere:21:100	premieres:10:100
 presbytère	presbitere:2:100	presbytere:2:100
 pressentiment	pressentimens:2:100
-principal	principalle:4:100	principaulx:2:100
+principal	principalle:4:100
 printemps	printems:7:100
 prise	prinse:4:55
 prisonnier	prisonniere:8:100
 privilège	privilege:11:100	privileges:8:100	privilége:5:100	priviléges:3:100
 prière	priere:16:100	prieres:15:100	priéres:2:100
 problème	probleme:4:100	problemes:4:100	problême:2:100	problesme:2:100
-procès	proces:6:100	procez:6:100	procés:4:100
+procès	proces:6:100	procés:4:100
 procédure	procedures:4:100
 procédé	procedé:6:79	procédes:2:100
 profane	prophanes:4:77	prophane:2:75
 profit	proffit:4:100	profict:3:100	prouffit:3:100
-profitable	prouffitable:2:100
-profès	profez:2:100
 progrès	progrés:7:100	progrez:6:100	progres:4:100
 proie	proye:9:83
-prononciation	pronunciation:2:100
 prophète	prophete:9:94	prophetes:7:93
 prophétie	prophetie:4:100	propheties:4:100
-propos	propoz:3:100	propous:2:100
-propreté	propretez:2:100
+propos	propoz:3:100
 propriétaire	proprietaire:3:100	proprietaires:2:100
 propriété	proprieté:9:100	proprietez:3:100	proprietés:3:100
 prospère	prospere:7:84	prosperes:2:100
 prospérité	prosperitez:8:100	prosperité:8:100
 prosélyte	prosélites:2:100
 protestant	protestans:5:97
-protégé	protegez:2:100
 prouesse	prouësse:2:100
 prude	preudes:2:100
 prudent	prudens:6:100
@@ -1714,10 +1531,10 @@ prébende	prebende:2:100
 précaution	precautions:5:100	precaution:4:100
 précepte	preceptes:8:100	precepte:4:100
 précepteur	precepteurs:6:100	precepteur:6:100
-précieux	precieux:9:97	precieuse:8:100	precieuses:6:100	pretieux:3:100	pretieuse:2:100	pretieuses:2:100
+précieux	precieux:9:97	precieuse:8:100	precieuses:6:100	pretieux:3:100
 précipice	precipice:4:100	precipices:3:100
 précipitation	precipitation:6:100
-précis	precis:2:100	precise:2:57
+précis	precis:2:100
 précédent	precedent:5:81	precedente:4:100	précedente:4:100	précédens:3:100	precedentes:2:100	precedens:2:100
 prédicateur	predicateurs:3:100	predicateur:3:100
 prédication	predication:3:100
@@ -1737,11 +1554,10 @@ présage	presage:7:100	presages:3:100
 présence	presence:18:100
 présent	present:21:99	presens:13:100	presentes:10:93	présens:7:100	presents:2:100
 présentement	presentement:5:100
-présenter	presente:2:80
 préservatif	preservatif:2:100	preservatifs:2:100
 président	president:7:97	presidente:3:100	présidens:2:100	presidens:2:100
 présomption	presomption:5:92	presumption:3:100
-présomptueux	presomptueux:3:100	presomptueuse:2:100
+présomptueux	presomptueux:3:100
 prétendant	prétendans:2:100
 prétendu	pretendus:2:50
 prétention	pretentions:5:100	pretention:2:100
@@ -1754,10 +1570,9 @@ prêche	presche:4:54
 prêcheur	prescheur:5:100	prescheurs:4:100
 prêt	prest:16:100	prests:9:100	prestz:2:100	pretz:2:100
 prêteur	preteur:2:66
-prêtre	prestre:8:96	prestres:5:96	prebstres:4:100	prebstre:2:100	prétre:2:100
+prêtre	prestre:8:96	prestres:5:96	prétre:2:100
 prône	prosne:3:100
 psaume	pseaumes:3:100	pseaume:3:100
-public	publicque:3:100	publicq:2:88	publicques:2:100	publiq:2:100
 puissant	puissans:14:98
 purée	puree:2:100
 puéril	pueriles:4:100	puerile:2:100
@@ -1771,7 +1586,7 @@ pâté	pasté:3:100
 pèlerin	pelerins:5:100	pelerin:4:83	pélerin:3:57
 père	pere:25:100	peres:20:100
 pécheur	pecheurs:2:66
-péché	peché:11:95	pechez:9:100	pechés:2:100
+péché	peché:11:95	pechés:2:100
 péculat	peculat:2:100
 pédagogue	pedagogue:2:100
 pédant	pedant:2:100
@@ -1784,7 +1599,7 @@ pépin	pepin:3:100
 pépinière	pepiniere:2:100	pépiniere:2:100
 péremptoire	peremptoire:3:100
 péril	peril:12:100	perils:9:100	perilz:4:100
-périlleux	perilleux:4:100	perilleuses:3:100	perilleuse:2:100
+périlleux	perilleux:4:100	perilleuses:3:100
 période	periodes:5:100	periode:4:100
 péripatéticien	peripateticiens:2:100
 périssable	perissable:3:100	perissables:2:100
@@ -1799,7 +1614,6 @@ qualité	qualitez:13:100	qualite:4:100
 quatrième	quatriéme:4:100	quatrieme:2:100
 queue	queuë:4:100	queüe:3:100
 quinaud	quinaux:2:100
-quintal	quintaulx:2:100
 quinzième	quinziéme:2:100
 quête	queste:4:100
 rabat	rabas:2:100
@@ -1809,26 +1623,24 @@ raffinement	rafinemens:2:100	rafinement:2:100
 rage	raige:3:100
 raide	roidde:2:100	roydes:2:100
 raisonnement	raisonnemens:5:100
-rang	ranc:3:100	rancz:3:100	reng:2:100
-rançon	rancon:2:75
-rappelé	rappellez:2:50
+rang	ranc:3:100	rancz:3:100
 rapport	raport:6:100	raports:2:100
 rareté	raretez:3:100
 rat	ratz:2:100
 rayon	raïons:2:100
-recette	recepte:7:92	receptes:2:85
-rechute	rechûtes:4:100	rechûte:3:100	recheute:2:100
+recette	recepte:7:92
+rechute	rechûtes:4:100	rechûte:3:100
 recommandation	recommendation:4:100
 reconnaissable	reconnoissable:6:100	reconnoissables:2:100
-reconnaissance	reconnoissance:15:100	recognoissance:5:100	recongnoissance:2:100
+reconnaissance	reconnoissance:15:100	recognoissance:5:100
 redingote	redingotte:2:100
 refus	reffus:2:100
 regardant	regardans:2:66
 regret	regretz:2:100
-reine	royne:6:96	reyne:6:94	roine:2:62	roynes:2:66
+reine	royne:6:96	reyne:6:94
 rejeton	rejettons:3:87	rejetton:3:87
 religieux	religieus:2:100
-remerciement	remercimens:3:100	remerciment:3:100	remercîmens:2:100	remerciemens:2:100	remerciments:2:100
+remerciement	remercimens:3:100	remerciment:3:100	remerciemens:2:100
 remontrance	remonstrances:7:100	remonstrance:6:100
 remord	remors:4:83
 rempart	ramparts:3:100
@@ -1847,10 +1659,8 @@ ressort	resort:2:100
 ressource	resource:3:100
 retardement	retardemens:2:100
 retenue	retenuë:7:78
-retrait	retraictz:2:100	retraict:2:100
 retraite	retraitte:4:100	retraicte:3:100
 retranchement	retranchemens:3:100
-revanche	revenche:2:100
 revêche	revesche:2:100
 reçu	receue:2:50
 reître	reistres:2:100
@@ -1858,27 +1668,23 @@ rhapsodie	rapsodie:2:100
 rhétoricien	rhetoriciens:3:100
 rhétorique	rhetorique:5:90	rethorique:3:100
 rhétoriqueur	rhetoriqueurs:2:100
-ribaud	ribault:2:100
-rimé	rymez:2:83
 rit	rits:3:100
 rivière	riviere:15:98	rivieres:11:96
 robe	robbe:8:97	robbes:4:90
 roc	rocz:2:100
-rognon	roignons:2:100
-roi	roy:22:98	roys:16:97	rei:2:100
+roi	roy:22:98	roys:16:97
 rond	rondz:2:100
-rosée	rosee:4:100	rousee:2:100
+rosée	rosee:4:100
 roue	rouë:5:90	rouës:4:100
 rouet	roüet:2:100
 route	routte:2:100
 royal	royalle:5:90	royaus:2:100
-royaume	royaulme:5:94	royaulmes:2:100
+royaume	royaulme:5:94
 rubis	rubiz:2:100
 rue	ruës:5:100	ruë:5:100
 ruine	ruyne:5:100	ruïne:2:81
 ruisseau	ruisseaus:2:100
 ruse	ruzes:2:75
-rustique	rusticques:2:100
 râteau	rateau:4:100
 râtelier	ratelier:2:100
 râtelée	ratelee:2:100
@@ -1892,10 +1698,9 @@ réception	reception:4:100
 réciproque	reciproque:6:81	reciproques:4:100
 récit	recit:7:100
 récolte	recolte:2:100
-récompense	recompense:17:91	recompenses:6:93	recompence:4:100	recompance:2:100
+récompense	recompense:17:91	recompenses:6:93	recompence:4:100
 réconciliation	reconciliation:3:100
 réconfort	reconfort:2:100
-récréatif	recreative:2:100
 récréation	recreation:4:100	recreations:2:100
 réduction	reduction:2:100
 réduit	reduict:3:50
@@ -1916,7 +1721,7 @@ rémission	remission:4:100
 rémunération	remuneration:2:100
 réparation	reparation:7:100	reparations:2:100
 réplique	replique:8:79	repliques:3:100
-réponse	response:11:98	responce:9:100	responses:6:100	responces:2:100
+réponse	response:11:98	responce:9:100	responses:6:100
 réprimande	reprimandes:2:100
 répréhensible	reprehensible:3:100	repréhensible:2:100
 répréhension	reprehension:2:100
@@ -1959,11 +1764,8 @@ salpêtre	salpetre:2:89
 samedi	samedy:2:100
 santé	sante:2:100
 sarrasin	sarrazins:2:100	sarazins:2:100
-sauce	saulce:2:100	sausse:2:100
 saut	sault:4:91	saulx:3:100
-sauvage	saulvaige:2:100	sauvaige:2:100
 savant	sçavant:11:100	savans:7:100	sçavante:7:100	sçavans:6:100	sçavants:4:100	scavans:4:100	scavant:3:100	sçavantes:2:100
-savetier	savatier:2:100	savatiers:2:100
 savoir	sçavoir:7:100	scavoir:4:100
 scandale	scandalle:2:100
 scolastique	scholastique:3:100	scholastiques:2:100
@@ -1971,10 +1773,8 @@ scythe	scytes:2:100
 scène	scene:10:100
 scélérat	scelerat:2:100
 sec	seche:6:54	seches:3:58
-second	segond:2:100
 secret	secrette:10:94	secrettes:9:100	secretes:6:94	secrete:6:93	secretz:6:100	secre:2:100
 secrétaire	secretaire:8:100	secretaires:5:100
-seize	seze:2:100
 seizième	seiziéme:2:100
 semaine	sepmaine:6:100	sepmaines:4:100
 sen	cen:2:100
@@ -2002,7 +1802,7 @@ sobriété	sobrieté:6:100
 société	societé:8:98
 sofa	sopha:2:100
 soie	soye:11:72
-soin	soing:6:98	soings:2:100
+soin	soing:6:98
 sol	solz:3:100
 soldat	soldatz:2:100
 solennel	solemnel:8:100	solemnels:5:100	solemnelles:3:100
@@ -2022,7 +1822,6 @@ soupe	souppe:4:71	souppes:3:100
 souper	soupper:3:100
 soupir	souspirs:8:100	soûpirs:6:100	souspir:4:100	soûpir:3:100
 souple	soupple:3:100
-soupçon	soubson:2:100
 sourire	sousrire:2:100
 soutenable	soustenable:2:100
 soutenant	soustenant:2:50
@@ -2030,7 +1829,7 @@ sphère	sphere:7:100	spheres:5:100
 spirituel	spirituelz:2:100
 spécial	speciale:2:100
 spécieux	specieuses:3:100	specieux:2:100
-spécifique	specifique:2:100	specificque:2:100
+spécifique	specifique:2:100
 spéculation	speculations:4:100	speculation:3:100
 statue	statuës:4:100	statuë:4:100
 stoïcien	stoiciens:2:100	stoicien:2:100
@@ -2043,13 +1842,12 @@ stérile	sterile:6:100	steriles:3:100
 stérilité	sterilité:3:100
 subséquent	subsequente:2:100
 subtil	subtilz:2:100
-subtilité	subtilitez:2:100
-succès	succés:8:100	succez:6:89
+succès	succés:8:100
 suisse	souisses:2:100
 suite	suitte:4:100	suyte:2:100
-sujet	subject:7:100	subjet:7:100	subjectz:6:100	suject:5:100	subjets:5:100	subjects:3:100	subjectes:3:57	sujects:3:100	suget:2:100
-sujétion	subjection:4:100	sujettion:2:100	sujetion:2:100
-sulfureux	sulphureuse:2:100	sulphureux:2:100
+sujet	subjet:7:100	suject:5:100	subjets:5:100	sujects:3:100
+sujétion	sujettion:2:100	sujetion:2:100
+sulfureux	sulphureux:2:100
 superflu	superfluës:3:100	superfluz:2:100	superfluë:2:100
 superfluité	superfluitez:3:100
 supplice	suplice:2:100
@@ -2061,16 +1859,15 @@ supérieur	superieur:6:100	superieure:5:100	superieurs:5:100	superieures:2:100
 supériorité	superiorité:3:100
 surcroît	surcroist:3:100
 surprenant	surprenans:3:66
-surprise	surprinse:2:66
 sursaut	sursault:3:100
 surveillant	surveillans:3:100
-susdit	susdictes:4:100	susdictz:2:100
+susdit	susdictes:4:100
 sympathie	simpathie:2:100	simpatie:2:100
 symétrie	symmetrie:3:100	simmetrie:2:100
 système	systême:6:100	systêmes:3:100
 séance	seance:7:100
 séant	seante:2:50
-sécheresse	secheresse:3:100	secheresses:2:100	seicheresse:2:100
+sécheresse	secheresse:3:100	secheresses:2:100
 séditieux	seditieux:5:100
 sédition	sedition:6:100	seditions:3:100
 séjour	sejour:17:100
@@ -2086,22 +1883,19 @@ sérénité	serenité:3:100
 sévère	severe:10:100	sévere:5:100	severes:4:100	séveres:3:100
 sévérité	severité:8:100
 sûr	seur:14:78	seure:12:100	seures:2:100	seurs:2:50
-sûreté	seureté:10:100	sureté:6:100	seurté:2:100	seurete:2:100	suretés:2:100
-sœur	soeur:16:99	soeurs:12:99	seurs:2:50
+sûreté	seureté:10:100	sureté:6:100	seurete:2:100	suretés:2:100
+sœur	soeur:16:99	soeurs:12:99
 tabatière	tabatiere:2:100
 taffetas	tafetas:4:100
 talent	talens:12:100
 tambourin	tabourin:3:100	tabourins:3:100
 tantôt	tantost:2:91
-taureau	toreau:2:100
-teint	tainct:2:75
 tel	telz:8:100
 temps	tems:11:100
 tempérament	temperament:5:100	tempéramens:3:100	temperamens:2:100
 tempérance	temperance:4:100
 température	temperature:2:100
 tempête	tempeste:10:96	tempestes:2:100
-ter	tier:2:66
 terrain	terrein:3:100
 testament	testamens:3:100
 thème	theme:4:100
@@ -2116,7 +1910,7 @@ tiare	thiare:2:100
 tigre	tygres:2:100	tygre:2:100
 tisane	tisanne:2:100
 tison	tyson:2:100
-titre	tiltre:13:100	tiltres:2:100
+titre	tiltre:13:100
 tiède	tiede:4:100	tiedes:4:100	tiéde:2:100
 toile	toille:4:70
 toise	toizes:2:100
@@ -2125,7 +1919,6 @@ toit	toîts:3:100	toict:3:100	toît:2:100
 tolérable	tolerables:3:100	tolerable:2:100
 tolérance	tolerance:2:100
 tombe	tumbe:3:60
-tombeau	tumbeau:2:100
 tonnerre	tonnere:2:100
 torrent	torrens:6:100
 touchant	touchans:2:50
@@ -2133,26 +1926,24 @@ tourment	tourmens:13:100	torment:3:100	tourmentz:2:100
 tournoi	tournoy:3:100
 tournoiement	tournoyement:3:100
 tragédie	tragedie:8:100	tragedies:6:100
-trait	traict:7:97	tre:7:100	traicts:4:100	traictz:3:88
+trait	traict:7:97	traicts:4:100	traictz:3:88
 traitant	traitans:2:100
 traitement	traitemens:6:100	traittement:4:100	traictement:3:100
 traité	traicté:3:50
-tranchant	trenchant:3:66	tranchans:2:71	trenchans:2:100
+tranchant	trenchant:3:66	tranchans:2:71
 tranchée	tranchees:2:100
 tranquille	tranquile:4:85	tranquiles:2:100
 tranquillité	tranquilité:8:100
 transparent	transparens:2:100
 transsubstantiation	transubstantiation:2:100
 trappe	trape:2:100
-travail	travaulx:4:100
 traînée	trainnee:2:100
 traître	traistre:7:100	traistres:4:100	traitres:4:100	traitre:4:100
 treizième	treiziéme:2:100
 tremblement	tremblemens:2:100
 trentième	trentiéme:2:100
-triomphe	triumphe:3:60	triumphes:2:100
+triomphe	triumphe:3:60
 troglodyte	troglodites:2:100
-trogne	troigne:2:100
 trois	troys:7:100
 troisième	troisiesme:10:98	troisiéme:5:100	troisieme:4:100	troisiemes:2:100	troisiesmes:2:100
 trompette	trompetes:2:100
@@ -2163,10 +1954,10 @@ trépas	trespas:8:100
 trépassé	trespassé:2:50
 trépidation	trepidation:2:100
 trépignement	trepignement:2:100
-trésor	tresor:8:100	thresors:7:100	tresors:5:100	thresor:4:100	thesors:2:100
+trésor	tresor:8:100	thresors:7:100	tresors:5:100	thresor:4:100
 trésorier	tresoriers:3:100	tresorier:2:100
 tréteau	treteaux:2:100
-trêve	trève:4:100	treve:3:71	trefves:2:50	tréve:2:100
+trêve	trève:4:100	treve:3:71	tréve:2:100
 trône	throsne:4:100	thrône:4:100	trone:2:100	trosne:2:100
 turbulent	turbulens:2:100
 tutelle	tutele:2:100
@@ -2183,16 +1974,13 @@ ténébreux	tenebreux:5:100	tenebreuse:3:100
 tétin	tetins:6:100	tetin:3:100
 téton	tetons:2:100
 ulcère	ulceres:4:96	ulcere:3:83
-un	ungs:3:100	ung:3:100	vn:2:99	vns:2:100
-union	vnion:2:100
-unique	vnique:2:100
+un	ungs:3:100	ung:3:100
 université	universitez:3:100	universite:2:100
 unième	uniéme:2:100
 urgent	urgens:2:100
-usage	usaige:3:85	vsage:2:85
+usage	usaige:3:85
 ustensile	ustenciles:2:100	utensiles:2:100
-utile	vtile:2:100	vtiles:2:100
-utilité	utilite:2:100	vtilité:2:100
+utilité	utilite:2:100
 utérin	uterin:2:100
 vacant	vacans:2:80
 vaillant	vaillans:11:100
@@ -2205,55 +1993,41 @@ vanité	vanitez:7:100
 variété	varieté:8:100
 vase	vaze:2:100
 veau	veaulx:3:100
-veine	vesne:2:66
 velours	veloux:4:100
-vendange	vendenges:2:100
 vengeance	vengence:3:100
-vengeur	vangeur:2:100
 vent	ventz:4:100	vant:3:50	vens:2:75
-ventage	vantage:2:100
-vergogne	vergongne:3:100	vergoigne:3:100
+vergogne	vergongne:3:100
 verrou	verroux:3:100
 verré	vere:2:100
-vert	verd:8:98	verds:6:100	verde:4:100	verdes:2:100
+vert	verd:8:98	verds:6:100	verde:4:100
 vertu	vertuz:4:100
 vertèbre	vertebre:2:75
-veuf	vefve:5:100	vefves:3:100	veufves:2:100
-veuvage	vefvage:2:100
-vicieux	vitieuses:2:100	vitieuse:2:100	vitieux:2:100
-vicomte	viconte:2:100
 victorieux	victorieus:2:100
 vide	vuide:13:79
 vieillard	vieillardz:2:100	vieillars:2:100
 vieillesse	viellesse:3:100
 vieux	vieulx:5:100	vieus:2:100
-vif	vifz:4:100	vifve:2:100
-vigilance	vigilence:2:100
+vif	vifz:4:100
 vigilant	vigilans:3:100
 vilain	villain:2:100	villaine:2:100	villaines:2:66	villains:2:100
-vilenie	villanie:2:100	villennie:2:100
+vilenie	villennie:2:100
 village	vilages:2:100	vilage:2:100
-vingtaine	vintaine:2:100
 vingtième	vingtiesme:3:100	vingtieme:2:100
-violence	violance:2:100
 violent	violens:5:100
 vipère	vipere:4:100	viperes:2:100
-visage	visaige:3:100	visaiges:2:100
+visage	visaige:3:100
 visière	visiere:6:100
 vite	viste:5:100
 vitesse	vistesse:3:100	vîtesse:2:100
 vizir	visirs:3:100
 voie	voyes:11:84
 voile	voilles:3:100
-voir	veoir:2:100
 voisin	voysin:3:100	voysins:2:100
-voiture	voicture:2:100
 volerie	volleries:2:100
 voleur	volleur:2:100
-volontaire	voluntaire:2:100
-volonté	volontez:8:100	volonte:2:100	volunté:2:100
+volonté	volontez:8:100	volonte:2:100
 volupté	voluptez:3:100	volupte:2:100
-votre	vostre:9:97	vo:3:57
+votre	vostre:9:97
 voyage	voiage:5:100
 voûte	voute:5:90
 vrai	vray:20:100	vraye:17:100	vrays:11:100	vrayes:10:100
@@ -2270,11 +2044,11 @@ vénération	veneration:6:100
 vérification	verification:2:100
 véritable	veritable:14:100	veritables:10:100
 vérité	verité:18:99	veritez:7:88	verite:5:78	verités:2:100
-vérole	verolle:4:100	verole:3:93	verollez:2:75
+vérole	verolle:4:100	verole:3:93
 vétusté	vetusté:2:100
 vêtement	vêtemens:4:100	vestement:4:100	vestemens:3:100
 vêture	vesture:2:100
-vœu	voeux:19:100	voeu:10:100	vou:5:100	veuz:2:60
+vœu	voeux:19:100	voeu:10:100	vou:5:100
 zèle	zele:16:100	zéle:2:100
 zéphyr	zéphirs:4:100	zéphir:2:71
 âcreté	acreté:2:100
@@ -2288,12 +2062,12 @@ zéphyr	zéphirs:4:100	zéphir:2:71
 ébattement	esbatement:2:100
 écarlate	escarlatte:4:100
 écart	escart:5:100
-échafaud	échaffaut:3:100	échafaut:2:100
+échafaud	échaffaut:3:100
 échalas	échalats:2:100
 échange	eschange:3:64
 échantillon	eschantillon:3:100
 écharpe	escharpe:5:90
-échec	échets:2:100	eschec:2:100
+échec	eschec:2:100
 échelle	eschelle:3:100	echelle:3:100
 échine	eschine:3:60
 écho	echo:4:100
@@ -2310,13 +2084,13 @@ zéphyr	zéphirs:4:100	zéphir:2:71
 écorce	escorce:7:84	ecorce:2:100	escorces:2:100
 écossais	escossois:3:100
 écoute	escoutes:3:100
-écrevisse	escrevisse:2:100	escrevice:2:100
+écrevisse	escrevisse:2:100
 écrit	escrits:6:81
-écritoire	escritoire:2:100	escriptoire:2:100
+écritoire	escritoire:2:100
 écriture	escriture:9:100	ecriture:4:100	escritures:4:100	escripture:3:100	ecritures:2:100
 écrivain	ecrivain:4:100	escrivains:3:100	ecrivains:2:100
 écrouelles	escruelles:2:100
-écu	escu:10:100	escuz:5:66	escus:4:66	escutz:2:100
+écu	escu:10:100	escuz:5:66	escus:4:66
 écueil	escueil:2:100
 écuelle	escuelle:4:92	escuelles:3:100
 écume	escume:3:80
@@ -2324,7 +2098,7 @@ zéphyr	zéphirs:4:100	zéphir:2:71
 écuyer	escuyer:7:100	escuyers:3:100
 édification	edification:2:100
 édifice	edifice:3:100	edifices:3:100
-édit	edict:6:100	edit:5:100	edicts:2:100	edits:2:100
+édit	edict:6:100	edit:5:100	edits:2:100
 édition	edition:3:100
 éducation	education:4:100
 égal	egal:6:100	esgal:5:100	esgalle:3:71	egale:2:55
@@ -2334,7 +2108,7 @@ zéphyr	zéphirs:4:100	zéphir:2:71
 égarement	égaremens:4:100
 église	eglise:14:100	eglises:9:100
 églogue	eglogue:2:100
-égyptien	egyptiens:4:100	aegyptiens:2:100
+égyptien	egyptiens:4:100
 élan	elan:2:100
 élancement	eslancement:2:100
 élection	election:4:100	eslection:3:100
@@ -2351,7 +2125,7 @@ zéphyr	zéphirs:4:100	zéphir:2:71
 élémentaire	elementaire:2:100
 éléphant	elephans:5:100	elephant:2:100	éléphans:2:100
 élévation	élevation:4:100	elevation:3:100	élevations:2:100
-émeraude	esmeraudes:2:100	esmeraulde:2:100	esmerauldes:2:100
+émeraude	esmeraudes:2:100
 éminence	eminence:4:100
 éminent	eminente:4:100	eminent:4:100
 émolument	emolument:3:100	émolumens:2:100
@@ -2360,14 +2134,13 @@ zéphyr	zéphirs:4:100	zéphir:2:71
 émétique	émetique:2:100
 énigme	enigme:2:100
 énorme	enormes:5:100	enorme:4:100
-épais	espais:6:100	espaisse:3:100	espesse:2:100	espes:2:100
-épaisseur	espesseur:3:100	espaisseur:2:100
+épais	espais:6:100	espaisse:3:100
+épaisseur	espaisseur:2:100
 épanchement	épanchemens:2:100
 épand	espand:2:50
 épaule	espaules:5:100	espaule:4:91	espaulles:2:100
 épave	espaves:2:100
 éperon	esperons:6:52	esperon:4:100
-épervier	esparvier:2:100
 éphore	ephores:2:100
 éphéméride	ephemerides:2:100
 épice	espices:2:100
@@ -2383,13 +2156,11 @@ zéphyr	zéphirs:4:100	zéphir:2:71
 éponge	esponge:3:100
 épopée	epopée:2:100
 époque	epoque:2:100
-épouvantable	espouvantable:4:100	espouventable:3:100	espoventables:2:100	épouventable:2:100	espouventables:2:100
+épouvantable	espouvantable:4:100	espouventable:3:100
 époux	espoux:3:100
 épreuve	espreuve:3:62	epreuves:2:80
-épris	esprise:2:60
 épée	espée:11:100	espee:10:100	epée:3:100	espées:2:100	espees:2:100
 épître	epistres:5:100	épitre:3:100	epistre:3:100	epitre:2:75	epîtres:2:100	épitres:2:100
-équinoxial	equinoctial:2:100
 équipage	equipage:9:100
 équitable	equitable:9:100
 équité	equité:6:100	equite:2:66
@@ -2416,18 +2187,17 @@ zéphyr	zéphirs:4:100	zéphir:2:71
 étole	estolle:2:100
 étonnement	estonnement:9:100
 étrange	estrange:15:98	estranges:11:100	etrange:3:100	etranges:3:80
-étranger	estranger:9:100	estrangers:8:100	estrangere:5:100	estrangeres:5:100	étrangeres:4:100	étrangere:4:100	estrangiers:3:100	estrangieres:3:100	etrangers:3:100	estrangier:2:100	estrangiere:2:100	etranger:2:100	etrangeres:2:100	etrangere:2:75
+étranger	estranger:9:100	estrangers:8:100	estrangere:5:100	estrangeres:5:100	étrangeres:4:100	étrangere:4:100	estrangiers:3:100	estrangieres:3:100	etrangers:3:100	etranger:2:100	etrangeres:2:100	etrangere:2:75
 étrenne	étrênes:2:100
 étrivière	estriviere:3:100	estrivieres:3:100
-étroit	estroite:9:100	estroit:5:100	estroits:3:100	estroict:2:66
-étron	estronc:2:100	estroncs:2:100
+étroit	estroite:9:100	estroit:5:100	estroits:3:100
 étude	estude:9:100	estudes:8:100	etude:2:100	etudes:2:100
 étudier	estudier:4:100
 étui	estuy:4:100
 étuve	estuves:4:100
 étymologie	etymologie:3:100	etymologies:2:100
 évangile	evangile:8:100	evangiles:2:100
-évangélique	evangelique:3:100	evangelicque:2:100
+évangélique	evangelique:3:100
 évanouissement	esvanouissement:2:100
 éventé	esvente:2:66
 évidence	evidence:6:100
@@ -2436,8 +2206,8 @@ zéphyr	zéphirs:4:100	zéphir:2:71
 événement	evenement:7:100	évenement:6:100	evenemens:6:100	évenemens:4:100	événemens:4:100	évenements:2:100	evenementz:2:100
 évêché	evêché:2:100
 évêque	evesque:6:96	evesques:5:100	evêque:2:88	evêques:2:100
-être	estre:4:100	étre:2:100	extre:2:100
+être	estre:4:100	étre:2:100
 île	isle:13:97	isles:9:98	ille:3:100	ile:2:97	iles:2:100
-œil	oeil:28:100	yeulx:5:100	ieux:2:100	yeus:2:92	oeuil:2:100
+œil	oeil:28:100
 œuf	oeufs:8:100	oeuf:7:100	oeufz:5:100
 œuvre	oeuvre:21:98	oeuvres:15:99

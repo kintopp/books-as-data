@@ -15,6 +15,7 @@ import { SPELLING_MAX_RULE_FORMS } from '../config.js';
  * @property {{sure: boolean, ambiguous: boolean}|null} listed  null when no word list has it
  * @property {boolean} [pastCap]
  */
+// Each `suggest` returns { suggestions, traps, listed }: `listed` says whether a word list has the term.
 
 const ofRules = ({ forms, overflow }) => [
   ...forms.map((f) => ({ ...f, pastCap: false })), ...overflow.map((f) => ({ ...f, pastCap: true })),
@@ -25,7 +26,7 @@ const ofList = ({ forms }, rules = []) => forms.map(({ form, origin, sure, ambig
 
 function german(term) {
   const list = listedSpellings(term);
-  return { suggestions: [...ofRules(ruleForms(term)), ...ofList(list)], traps: list.traps };
+  return { suggestions: [...ofRules(ruleForms(term)), ...ofList(list)], traps: list.traps, listed: list.forms.length > 0 };
 }
 
 // The list has the old plurals under the modern plural only, so that is looked up too.
@@ -33,12 +34,8 @@ function french(term) {
   const ruled = frenchRuleForms(term);
   const plurals = ruled.forms.filter((f) => f.rules.join() === 'plural');
   const list = listedSpellings(term, 'fr');
-  return {
-    suggestions: [
-      ...ofRules(ruled), ...ofList(list), ...plurals.flatMap((p) => ofList(listedSpellings(p.form, 'fr'), ['plural'])),
-    ],
-    traps: list.traps,
-  };
+  const old = [...ofList(list), ...plurals.flatMap((p) => ofList(listedSpellings(p.form, 'fr'), ['plural']))];
+  return { suggestions: [...ofRules(ruled), ...old], traps: list.traps, listed: old.length > 0 };
 }
 
 // One entry per spelling, its endings with it: counted one by one they would be about twenty
@@ -52,7 +49,7 @@ function latin(term) {
     listed: kind === 'rule' ? null : { sure, ambiguous: false },
     pastCap: i >= SPELLING_MAX_RULE_FORMS,
   }));
-  return { suggestions, traps: new Set() };
+  return { suggestions, traps: new Set(), listed: suggestions.length > 0 };
 }
 
 export const SPELLING_LANGUAGES = Object.freeze({

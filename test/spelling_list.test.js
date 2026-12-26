@@ -80,6 +80,13 @@ test('a Latin spelling that is another word, or that only a rule makes, is not s
   assert.ok(!latinSpellings('palma').some((g) => g.sure && g.forms.includes('parma')));
 });
 
+test('an ending that belongs to a commoner word is not sure', () => {
+  const sure = (term) => latinSpellings(term).filter((g) => g.sure).flatMap((g) => g.forms);
+  for (const other of ['literis', 'litera', 'litis', 'lite']) assert.ok(!sure('litus').includes(other), other);
+  assert.ok(['litora', 'litore'].every((f) => sure('litus').includes(f)));
+  assert.ok(['lacrimas', 'lacrimis'].every((f) => sure('lacrima').includes(f)), 'the verb lacrimare is rarer');
+});
+
 test('an unknown French or Latin word gives nothing', () => {
   for (const w of ['xyzzy', 'hasOwnProperty', '__proto__', "aujourd'hui"]) {
     assert.deepEqual(listedSpellings(w, 'fr'), { forms: [], traps: new Set() }, w);
@@ -89,7 +96,7 @@ test('an unknown French or Latin word gives nothing', () => {
 
 test('every line of the French and Latin lists is well formed', () => {
   const fr = '[a-zàâäçéèêëîïôöùûüÿœæ]{2,40}';
-  const la = '(?:l\\??|r|=):[a-z]*:[a-z]*(?:,[a-z]*)*';
+  const la = '(?:l\\??|r|=\\??):[a-z]*:[a-z]*(?:,[a-z]*)*';
   const wellFormed = {
     'french-wikisource.tsv': new RegExp(`^${fr}(?:\\t${fr})+$`),
     'french-lem17.tsv': new RegExp(`^${fr}(?:\\t${fr}:\\d+:(?:[5-9]\\d|100))+$`),

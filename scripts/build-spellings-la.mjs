@@ -312,6 +312,13 @@ async function main() {
   for (const e of whitaker) for (const f of e.forms) own(f, e.head);
   for (const l of lila) for (const s of l.spellings) own(s, l.head);
 
+  // How common a word is: its dictionary form, or the forms that can only be its own.
+  const alone = new Map();
+  for (const [form, heads] of owners) {
+    if (heads.size === 1) for (const h of heads) alone.set(h, (alone.get(h) ?? 0) + usesOf(form));
+  }
+  const weightOf = (head) => Math.max(usesOf(head), alone.get(head) ?? 0);
+
   const lines = new Map();
   let count = 0;
   for (const w of words.values()) {
@@ -334,7 +341,14 @@ async function main() {
         .sort((a, b) => b[1] - a[1]).slice(0, MAX_ENDINGS).map(([s]) => s);
       if (strings.length) groups.push({ mark, uses, strings, forms: seen });
     };
-    addGroup('=', w.own);
+    // Litera and litis decline out of litus too, but in print they are littera and lis.
+    // Caelo, a verb's dictionary form, is caelum's dative far more often: such a word counts only
+    // with the forms that are its alone.
+    const mine = weightOf(w.head);
+    const rival = (h) => h !== w.head && (w.own.has(h) ? alone.get(h) ?? 0 : weightOf(h)) > mine;
+    const foreign = new Set([...w.own].filter((f) => f !== w.head && [...owners.get(f) ?? []].some(rival)));
+    addGroup('=', w.own.difference(foreign));
+    addGroup('=?', foreign);
     const unclaimed = (forms) => [...forms].filter((f) => !taken.has(f));
     // Coeli can be caelus as well as caelum, but so can caeli: no new doubt. Annus for anus is one.
     const headFold = fold(w.head);
@@ -361,7 +375,7 @@ async function main() {
       addGroup('r', forms);
     }
     if (groups.length < 2 && !(groups[0]?.strings.length > 1)) continue;
-    count += groups.filter((g) => g.mark !== '=').length;
+    count += groups.filter((g) => !g.mark.startsWith('=')).length;
     lines.set(w.head, [...lines.get(w.head) ?? [], ...groups]);
   }
   const written = ({ mark, strings }) => {

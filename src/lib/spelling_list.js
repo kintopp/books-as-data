@@ -80,7 +80,7 @@ let latin;
 /**
  * The Latin list's spellings of `term` (a dictionary form), each with its endings as printed.
  * The first group is the term's own spelling, `kind` "own". `sure` is false for a spelling that
- * only a rule made or that is also a form of another word.
+ * only a rule made, and for forms that are also, or more often, those of another word.
  * @returns {{forms: string[], kind: 'own'|'listed'|'rule', sure: boolean}[]} the commonest form first
  */
 export function latinSpellings(term) {
