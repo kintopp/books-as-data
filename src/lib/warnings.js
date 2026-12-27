@@ -5,7 +5,7 @@
 // shaper appends its own `⚠ ` lines (that would double-render). See
 // rdv-search-syntax.md and rdv-facets-and-collections.md, both *(internal)*.
 //
-// The two query traps warned about here, neither of which the backend reports
+// The three query traps warned about here, none of which the backend reports
 // (`parsedError` is always null; see rdv-query-parser-2026-09-05.md *(internal)*):
 //   1. AND/OR/NOT are literal terms, NOT boolean operators — a query containing
 //      them silently searches for the words. Use bare terms (AND) or a|b instead.
@@ -14,6 +14,8 @@
 //      `title:Basel` returns a few records, none of them field-scoped matches. So
 //      neither an empty nor a non-empty response tells the caller anything, and this
 //      warning is the only reliable signal.
+//   3. A curly apostrophe between letters (l’histoire) matches next to nothing in full
+//      text, which has the straight one.
 // Detection is WARN-ONLY: the query still runs verbatim. RDV never errors on
 // these (it just mis-searches), so there is no probe to confirm an auto-rewrite
 // the way GLOBALISE's FTS sanitizer can — a warning that lets the model re-issue
@@ -54,6 +56,9 @@ const BOOL_OPERATORS = /\b(AND|OR|NOT)\b/g;
 // inside "phrases" are removed before this runs, and a leading digit (times like
 // 12:30) is excluded by the required letter/underscore first char.
 const FIELD_VALUE = /(?:^|\s|\|)-?[A-Za-z_][\w.]*:(?!\/\/)\S/;
+
+// A word with a curly apostrophe, inside a phrase too: quoting does not change what it matches.
+const CURLY_WORD = /[\p{L}\p{M}]+(?:’[\p{L}\p{M}]+)+/gu;
 
 // Quoted phrases are literal user intent (a title, an exact phrase), so any
 // operator/colon inside them is deliberate — strip them before scanning.
@@ -109,8 +114,9 @@ export function assertQuery({ query } = {}) {
 /**
  * Advisory warnings for a raw free-text query, or `[]` when it is clean. Pure
  * and side-effect-free; safe to call on any tool's `query` arg (including '').
+ * `scope` is the search scope; without one, what holds only in full text is not checked.
  */
-export function detectQueryWarnings(query) {
+export function detectQueryWarnings(query, scope) {
   if (typeof query !== 'string' || !query) return [];
   const unquoted = query.replace(QUOTED_PHRASE, ' ');
   const warnings = [];
@@ -130,6 +136,17 @@ export function detectQueryWarnings(query) {
       'either outcome as a result. Re-issue using the scope argument (e.g. scope="title") ' +
       'to restrict which fields are searched.',
     );
+  }
+
+  if (scope === 'all' || scope === 'fulltext') {
+    const straight = [...new Set(query.match(CURLY_WORD) || [])].map((w) => w.replaceAll('’', "'"))
+      .filter((w) => !query.toLowerCase().includes(w.toLowerCase()));
+    if (straight.length) {
+      warnings.push(
+        "The query has a curly apostrophe (’), which finds almost nothing in full text. Search again with the straight one ('): " +
+        `${straight.slice(0, 3).join(', ')}${straight.length > 3 ? ', …' : ''}.`,
+      );
+    }
   }
 
   return warnings;

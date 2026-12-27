@@ -635,8 +635,8 @@ function renderResult(res, verbCfg, flags, input = null) {
   const pre = input == null ? '' : `[${input}] `;
   const tag = (row) => (input == null ? row : { input, ...row });
   const tableFields = fields && input != null ? ['input', ...fields] : fields;
-  // ub-sgbr's compiler emits advisory query warnings (AND/OR/NOT + field:value
-  // misuse) in structuredContent.warnings — mirror them to stderr, off stdout.
+  // ub-sgbr's compiler emits advisory query warnings (boolean words, field:value
+  // and the like) in structuredContent.warnings — mirror them to stderr, off stdout.
   const emitWarnings = () => {
     if (!quiet && Array.isArray(data?.warnings) && data.warnings.length) {
       process.stderr.write(`${pre}warnings: ` + data.warnings.join(' | ') + '\n');

@@ -165,7 +165,7 @@ export function registerFacetValuesTool(server) {
       });
       const check = await checkFilterValues(args, total, { signal });
       const warnings = [
-        ...detectQueryWarnings(args.query),
+        ...detectQueryWarnings(args.query, args.scope),
         ...detectUnknownValueWarnings(check),
         ...detectVocabularyWarnings(args, total, check),
         ...detectSameDimensionFacetWarnings(args, [args.facet]),

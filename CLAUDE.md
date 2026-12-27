@@ -238,7 +238,7 @@ write-up, implementation in `src/config.js` + `src/search/compiler.js`):
   `rdv-query-parser-2026-09-05.md` *(internal)*
 - **The apostrophe joins words in `mapping.fulltext` and in the titles of
   foldout records**: `histoire` does not find *l'histoire* there, while `search.title` of
-  a book splits it. Only the straight one works; ’ matches next to nothing. Guide guidance, no fold.
+  a book splits it. Only the straight one works; ’ matches next to nothing, which `detectQueryWarnings` says. No fold.
 - **Scope via the `searchFields` arg, not query syntax** (`SCOPE_FIELDS`); every
   search/facet call must also send `view:"sgbr"` + the base filters (`flags=all`,
   `availableData` ∈ `AVAILABILITY_FULLTEXT_VALUES` — OR-ed aliases, since a stale

@@ -356,7 +356,7 @@ export function registerFacetBreakdownTool(server) {
       const { structured, text } = withWarnings(shaped, [
         ...unknownValues,
         ...(gridEmpty ? detectVocabularyWarnings(args, 0, check) : []),
-        ...detectQueryWarnings(args.query),
+        ...detectQueryWarnings(args.query, args.scope),
         ...detectSameDimensionFacetWarnings(args, [args.facet, args.breakdown], 'axis'),
         ...axisWarnings,
       ]);
