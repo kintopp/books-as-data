@@ -88,7 +88,10 @@ export const spellingOutputSchema = z.object({
   combined: z.object({ records: z.number().int().nullable(), gain_pct: z.number().int().nullable() }),
   forms: z.array(form),
   no_records: z.array(z.string()),
-  omitted_forms: z.array(z.object({ form: z.string(), origin, records_added: z.number().int().nullable() })),
+  // `query_length`: qualified, but the suggested query had no room, so it needs a second search.
+  omitted_forms: z.array(z.object({
+    form: z.string(), origin, records_added: z.number().int().nullable(), reason: z.enum(['form_limit', 'query_length']),
+  })),
   dictionary_words: z.array(z.string()),
   sources: z.array(z.object({
     name: z.enum(DICTIONARY_NAMES), status: z.enum(['ok', 'failed', 'skipped']), forms: z.number().int(),

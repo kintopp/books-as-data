@@ -21,7 +21,7 @@ const description =
   'tell the user before calling, and name them in your report. ' +
   '`keep` forms are already in `suggested_query`. `check` forms come with passages: read them before adding the form. ' +
   '`inflections` are searched with their form. A fitting word from `dictionary_words` or ' +
-  '`omitted_forms` can go back in as a candidate. Then run `suggested_query`, plus the `check` forms ' +
+  '`omitted_forms` (`form_limit`) can go back in as a candidate. Then run `suggested_query`, plus the `check` forms ' +
   'you accept, with sgbr_search, and tell the user which forms you added and which you left out.';
 
 // What the log line says of a result: enough to judge the rules and each dictionary.

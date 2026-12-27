@@ -280,7 +280,8 @@ far more records than `Heirat` alone.
   dictionaries, the Idiotikon and the Wörterbuchnetz; the other forms are not.
   Tell the user so before the call, without waiting for an answer, and name the
   dictionaries when you report the result. A French or Latin word stays on this server.
-  Build the next search from `suggested_query`. Read the passages of each `check`
+  Build the next search from `suggested_query`. Forms in `omitted_forms` with the
+  reason `query_length` had no room in it: search them in a second query, OR-ed. Read the passages of each `check`
   form before adding it, and when they are unclear and the search matters, show
   them to the user and ask. Pick period words for the same thing out of
   `dictionary_words` and pass them as `candidates`; most of that list is

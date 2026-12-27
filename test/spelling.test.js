@@ -7,10 +7,10 @@
 
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { runSpellingVariants } from '../src/lib/spelling.js';
+import { fitForms, runSpellingVariants } from '../src/lib/spelling.js';
 import { spellingInputSchema, spellingOutputSchema } from '../src/tools/spelling-schema.js';
 import { clearGraphqlCache, graphqlRequest } from '../src/graphql/client.js';
-import { SPELLING_DEADLINE_MS, SPELLING_SAMPLED_FORMS_MAX } from '../src/config.js';
+import { MAX_QUERY_LEN, SPELLING_DEADLINE_MS, SPELLING_SAMPLED_FORMS_MAX } from '../src/config.js';
 import { SEARCH_QUERY } from '../src/graphql/operations.js';
 import { buildSearchVariables } from '../src/search/compiler.js';
 import { installFetchStub, makeRouter, record, searchPayload, facetPayload } from './stub-backend.js';
@@ -508,7 +508,7 @@ test('the eleventh form known only from a dictionary is listed uncounted', async
   const calls = install({ dictionaries: { idiotikon: names } });
   const { structured } = await run({ term: 'Wasser' }, 1725);
   assertLookedUp(calls);
-  assert.deepEqual(structured.omitted_forms, [{ form: 'Wasak', origin: ['idiotikon'], records_added: null }]);
+  assert.deepEqual(structured.omitted_forms, [{ form: 'Wasak', origin: ['idiotikon'], records_added: null, reason: 'form_limit' }]);
   assert.ok(!queriesOf(calls).some((q) => q?.includes('Wasak')), 'neither counted alone nor in the total');
   assert.equal(structured.sources[0].forms, 11);
 });
@@ -954,4 +954,37 @@ test('an entry without passages does not cost a search for every ending', async 
   const own = new Set([entry.form, ...entry.inflections]);
   const asked = new Set(calls.filter((c) => c.variables?.size > 0).map((c) => c.variables.query).filter((q) => own.has(q)));
   assert.equal(asked.size, SPELLING_SAMPLED_FORMS_MAX);
+});
+
+test('a query takes the entries that add most, and of one too long for the rest its first forms', () => {
+  const small = { forms: ['cc'], added: 5 };
+  const large = { forms: ["l'aa", "d'aa"], added: 50 };
+  const fit = (max) => { const m = fitForms('base', [small, large], max); return [m.get(large), m.get(small)]; };
+  assert.deepEqual(fit('base|"l\'aa"|"d\'aa"|cc'.length), [["l'aa", "d'aa"], ['cc']], 'a query of just the limit fits');
+  assert.deepEqual(fit('base|"l\'aa"|"d\'aa"'.length), [["l'aa", "d'aa"], []]);
+  assert.deepEqual(fit('base|"l\'aa"'.length), [["l'aa"], []]);
+  assert.deepEqual(fit(3), [[], []], 'a base past the limit takes nothing');
+});
+
+test('a suggested query stays within what sgbr_search takes, and names the forms it has no room for', async () => {
+  const letters = 'abcdefghijklmnopqrstuvwxyz';
+  const used = Array.from({ length: 40 }, (_, i) => `wort${letters[i % 26]}${letters[i / 26 | 0]}`.padEnd(40, 'x'));
+  const unlimited = new Proxy({}, { get: () => 100 });
+  const calls = unionBackend(unlimited, 'Französisch');
+  const { structured, text } = await run({ term: 'éblouissement', word_language: 'fr', used_forms: used, max_forms: 25 }, 1816);
+  const query = structured.suggested_query;
+  assert.ok(query.length <= MAX_QUERY_LEN && query.length > MAX_QUERY_LEN - 100, `${query.length} characters`);
+  assert.ok(queriesOf(calls).includes(query), 'the combined count is that of the query given');
+
+  const words = query.split('|').map((w) => w.replaceAll('"', ''));
+  const kept = structured.forms.filter((f) => f.outcome === 'keep').flatMap((f) => [f.form, ...f.inflections]);
+  assert.deepEqual(new Set(kept), new Set(words.filter((w) => w !== 'éblouissement' && !used.includes(w))), 'a keep form is in the query');
+  for (const f of structured.forms.filter((x) => x.outcome === 'keep')) {
+    assert.equal(f.records_added, 100 * (1 + f.inflections.length), `${f.form} is counted as given`);
+  }
+  const left = structured.omitted_forms.filter((o) => o.reason === 'query_length');
+  assert.ok(left.length && left.every((o) => !words.includes(o.form)));
+  const line = text.split('\n').find((l) => l.startsWith('Good forms left out'));
+  for (const o of left) assert.ok(line.includes(o.form), o.form);
+  assert.doesNotMatch(text, /Left out by limits/);
 });

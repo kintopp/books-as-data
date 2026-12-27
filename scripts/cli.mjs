@@ -570,13 +570,17 @@ function resultNotes(verbCfg, data) {
     notes.push(`suggested query: ${data.suggested_query} (${count(data.combined.records)} records)`);
     if (data.dictionary_words.length) notes.push(`other dictionary words, not counted: ${data.dictionary_words.join(', ')}`);
     const omitted = (kind, test, advice) => {
-      const names = data.omitted_forms.filter((f) => test(f.records_added)).map((f) => f.form);
+      const names = data.omitted_forms.filter((f) => f.reason === 'form_limit' && test(f.records_added)).map((f) => f.form);
       if (names.length) notes.push(`${names.length} ${kind}form(s) left out by limits: ${names.join(', ')}${advice}`);
     };
     omitted('', (n) => n >= SPELLING_COMMON_MIN_ADDED, ` — raise --max, up to ${SPELLING_MAX_MAX_FORMS}`);
     // No flag lifts the limit on rare forms.
     omitted('rare ', (n) => n !== null && n < SPELLING_COMMON_MIN_ADDED, '');
     omitted('', (n) => n === null, ` — not counted; pass them back as --candidates, up to ${SPELLING_MAX_CANDIDATES} per call`);
+    const tooLong = data.omitted_forms.filter((f) => f.reason === 'query_length').map((f) => f.form);
+    if (tooLong.length) {
+      notes.push(`${tooLong.length} form(s) had no room in the suggested query: ${tooLong.join(', ')} — search them in a second query, OR-ed`);
+    }
     const asked = data.sources.filter((s) => s.status !== 'skipped').map((s) => s.name);
     if (asked.length) {
       notes.push(`outside dictionary services asked: ${asked.join(', ')} (only the word "${data.term}" was sent)`);

@@ -21,7 +21,7 @@ import {
   SPELLING_RARE_SAMPLES, SPELLING_SAMPLE_MAX_CHARS, SPELLING_SAMPLE_MAX_RANK, SPELLING_RARE_PAGE_SIZE,
   SPELLING_LANGUAGE_FACET_SIZE, SPELLING_DEADLINE_MS, SPELLING_REQUEST_TIMEOUT_MS, SPELLING_MAX_RETRIES,
   SPELLING_CALL_CONCURRENCY, SPELLING_SHARED_CONCURRENCY, SPELLING_COUNT_CACHE_MAX, SPELLING_COUNT_CACHE_TTL_MS,
-  SPELLING_SAMPLED_FORMS, SPELLING_SAMPLED_FORMS_MAX, SPELLING_MAX_OUTSIDE_FORMS, SPELLING_MAX_DICTIONARY_WORDS,
+  SPELLING_SAMPLED_FORMS, SPELLING_SAMPLED_FORMS_MAX, SPELLING_MAX_OUTSIDE_FORMS, SPELLING_MAX_DICTIONARY_WORDS, MAX_QUERY_LEN,
 } from '../config.js';
 
 const counts = createAsyncCache({ max: SPELLING_COUNT_CACHE_MAX, ttlMs: SPELLING_COUNT_CACHE_TTL_MS });
@@ -37,6 +37,22 @@ const clause = (w) => (isBareWord(w.replace(/\*$/, '')) ? w : `"${w.replaceAll('
 const capChars = (s, max) => (s.length > max ? `${s.slice(0, max)}…` : s);
 const shipped = new Set(['rule', ...LIST_NAMES]);
 const cmpForm = (a, b) => a.form.localeCompare(b.form, 'de');
+
+/**
+ * Which forms sgbr_search can take beside the base: entries by what they add, the forms of each
+ * in their own order, so that an entry too long for the rest of the query loses its last ones.
+ * @returns {Map<object, string[]>} the forms that fit, for every entry
+ */
+export function fitForms(baseQuery, entries, maxLength = MAX_QUERY_LEN) {
+  let room = maxLength - baseQuery.length;
+  const fits = (form) => {
+    const length = clause(form).length + 1;
+    if (length > room) return false;
+    room -= length;
+    return true;
+  };
+  return new Map(entries.toSorted((a, b) => b.added - a.added).map((e) => [e, e.forms.filter(fits)]));
+}
 
 export async function runSpellingVariants(args, { signal, report = noop } = {}) {
   const started = Date.now();
@@ -312,7 +328,7 @@ export async function runSpellingVariants(args, { signal, report = noop } = {}) 
       stats.ms = Date.now() - started;
       return { structured, text: buildSpellingText(structured), stats };
     };
-    const notCounted = [...uncounted].map((e) => ({ form: e.form, origin: e.origin, records_added: null }));
+    const notCounted = [...uncounted].map((e) => ({ form: e.form, origin: e.origin, records_added: null, reason: 'form_limit' }));
 
     if (allAdded === 0) {
       report(4, 4);
@@ -345,7 +361,7 @@ export async function runSpellingVariants(args, { signal, report = noop } = {}) 
     const keptCommon = common.slice(0, maxForms);
     const keptRare = rare.slice(0, SPELLING_MAX_RARE_FORMS);
     const omitted = [...common.slice(maxForms), ...rare.slice(SPELLING_MAX_RARE_FORMS)]
-      .map((e) => ({ form: e.form, origin: e.origin, records_added: e.added }));
+      .map((e) => ({ form: e.form, origin: e.origin, records_added: e.added, reason: 'form_limit' }));
     omitted.push(...notCounted);
 
     // 4. Language
@@ -390,7 +406,18 @@ export async function runSpellingVariants(args, { signal, report = noop } = {}) 
     report(3, 4);
 
     // 7. Combine
-    const keep = measured.filter((e) => !e.flags.length);
+    const qualified = measured.filter((e) => !e.flags.length);
+    const fitted = fitForms(baseQuery, qualified);
+    const cut = [];
+    for (const [e, forms] of fitted) {
+      if (forms.length === e.forms.length) continue;
+      // Only a whole entry has a count to name; what is left of a cut one is counted again.
+      omitted.push(...e.forms.filter((f) => !forms.includes(f)).map((form) => (
+        { form, origin: e.origin, records_added: e.forms.length === 1 ? e.added : null, reason: 'query_length' })));
+      if (forms.length) cut.push(Object.assign(e, { forms, form: forms[0] }));
+    }
+    await mapPool(cut, SPELLING_CALL_CONCURRENCY, async (e) => { e.added = (await guarded(() => addedBy(e))).value ?? null; });
+    const keep = qualified.filter((e) => fitted.get(e).length);
     const suggestedQuery = [baseQuery, ...keep.flatMap((e) => e.forms).map(clause)].join('|');
     let combined = baseline;
     if (keep.length) combined = (await guarded(() => countQuery(suggestedQuery))).value ?? null;
@@ -415,7 +442,7 @@ export async function runSpellingVariants(args, { signal, report = noop } = {}) 
       baseline: { query: baseQuery, records: baseline, language_share: baselineShare },
       suggested_query: suggestedQuery,
       combined: { records: combined, gain_pct: gain },
-      forms: [...measured, ...keptRare, ...failedForms].map(outForm),
+      forms: [...measured.filter((e) => fitted.get(e)?.length !== 0), ...keptRare, ...failedForms].map(outForm),
       no_records: [...noRecords, ...coveredForms],
       omitted_forms: omitted,
     });
@@ -472,7 +499,8 @@ export function buildSpellingText(s) {
     lines.push(`Suggested query: ${s.suggested_query} → ${fmt(combined.records)} records${gain}.`);
   } else {
     const same = applied.used_forms.length ? 'the base search unchanged' : 'the term alone';
-    lines.push(`Suggested query: ${s.suggested_query} (${same}; no form qualified as keep).`);
+    const why = s.omitted_forms.some((o) => o.reason === 'query_length') ? 'it leaves no room for another form' : 'no form qualified as keep';
+    lines.push(`Suggested query: ${s.suggested_query} (${same}; ${why}).`);
   }
   for (const f of s.forms) {
     const added = f.records_added == null ? 'count not measured' : `+${fmt(f.records_added)} added`;
@@ -499,8 +527,13 @@ export function buildSpellingText(s) {
     lines.push('Forms marked ocr_tz are misreadings by the OCR (a printed tz read as ß), not period spellings: search with them, but quote the word with tz.');
   }
   if (s.no_records.length) lines.push(`Add no records: ${s.no_records.join(', ')}`);
-  if (s.omitted_forms.length) {
-    const items = s.omitted_forms.map((o) => `${o.form} (${o.records_added == null ? 'not counted' : `+${fmt(o.records_added)}`}, ${o.origin.join('+')})`);
+  const tooLong = s.omitted_forms.filter((o) => o.reason === 'query_length');
+  if (tooLong.length) {
+    lines.push(`Good forms left out because the suggested query is at the ${fmt(MAX_QUERY_LEN)} characters that sgbr_search takes: ${tooLong.map((o) => o.form).join(', ')}. Search them in a second query, OR-ed; as candidates they would be left out again.`);
+  }
+  const overLimit = s.omitted_forms.filter((o) => o.reason === 'form_limit');
+  if (overLimit.length) {
+    const items = overLimit.map((o) => `${o.form} (${o.records_added == null ? 'not counted' : `+${fmt(o.records_added)}`}, ${o.origin.join('+')})`);
     lines.push(`Left out by limits: ${items.join(', ')}`);
   }
   if (s.dictionary_words.length) {

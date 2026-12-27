@@ -106,6 +106,16 @@ test('the CLI prints a row per form and says on stderr what the rows leave out',
   } finally { await backend.close(); }
 });
 
+test('the CLI names the forms that the suggested query had no room for', async () => {
+  const backend = await startStubServer(router);
+  try {
+    const used = Array.from({ length: 40 }, (_, i) => `wort${'abcdefghijklmnopqrstuvwxyz'[i % 26]}${'ab'[i / 26 | 0]}`.padEnd(40, 'x'));
+    const r = await runCli(['spell', 'éblouissement', '--word_language', 'fr', ...used.flatMap((w) => ['--used_forms', w])], { env: backend.env });
+    assert.equal(r.code, 0, r.stderr);
+    assert.match(r.stderr, /form\(s\) had no room in the suggested query: .* — search them in a second query, OR-ed/);
+  } finally { await backend.close(); }
+});
+
 test('the CLI says that a two-word term skipped the dictionaries, and which limit can be raised', async () => {
   const backend = await startStubServer(router);
   try {
