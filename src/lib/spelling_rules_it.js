@@ -28,6 +28,9 @@ const CHANGES = Object.freeze([
   ['zio_cio', (w) => w.replace(/z(?=(?:io|ii?|j)$)/, 'c'), /zio$/],
   ['uffi_offi', (w) => w.replace(/^uffi/, 'offi'), /^uffi/],
   ['zi_ti', (w) => w.replace(new RegExp(`(?<!z)zi(?=[${V}])`, 'g'), 'ti')],
+  ['zi_zzi', (w) => w.replace(/(?<=[aeiou])zi(?=on[ei]$)/, 'zzi'), /[aeiou]zione$/],
+  ['cqu_qu', (w) => w.replace(/cqu/g, 'qu'), /cqu/],
+  ['colt_cult', (w) => w.replace(/coltur(?=[ae]$)/, 'cultur'), /coltura$/],
   ['undouble', (w) => w.replace(/([bcdfglmnprstvz])\1/g, '$1')],
   ['uo_o', (w) => w.replace(/uo/g, 'o')],
   ['aio_aro', (w) => w.replace(/a[ij]o$/, 'aro').replace(/a[ij]$/, 'ari'), /aio$/],
@@ -57,8 +60,8 @@ export function italianSpellings(word, plurals = regularPlurals(word)) {
   const respelled = entries.flatMap((e) => e.forms);
   for (const [rule, change, only] of CHANGES) {
     if (only && !only.test(word)) continue;
-    // officio has both changes of uffizio.
-    const from = rule === 'uffi_offi' ? [...seen] : [word, ...respelled];
+    // Two changes at once: offizio, ufizio.
+    const from = rule === 'uffi_offi' || (rule === 'undouble' && /^uffi/.test(word)) ? [...seen] : [word, ...respelled];
     add(rule, from.map(change), 'change');
   }
   return entries;

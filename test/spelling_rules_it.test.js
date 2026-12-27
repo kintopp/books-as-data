@@ -11,13 +11,15 @@ const GOLDEN = [
   ['gennaio', ['gennai', 'gennajo', 'gennaj'], ['gennaro']],
   ['ieri', ['jeri'], []],
   ['notaio', ['notajo'], ['notaro', 'notari']],
-  ['ufficio', ['uffici', 'ufficj', 'ufficii'], ['uffizio', 'uffizj', 'officio', 'offizio', 'uficio']],
+  ['ufficio', ['uffici', 'ufficj', 'ufficii'], ['uffizio', 'uffizj', 'officio', 'offizio', 'uficio', 'ufizio']],
   ['giudizio', ['giudizj', 'giudizii'], ['giudicio']],
   ['storia', ['istoria', 'istorie'], []],
   ['uguale', ['eguale', 'eguali'], []],
   ['pubblico', ['pubblici'], ['publico']],
   ['immagine', ['immagini'], ['imagine', 'imagini']],
-  ['nazione', ['nazioni'], ['natione']],
+  ['nazione', ['nazioni'], ['natione', 'nazzione']],
+  ['acqua', ['acque'], ['aqua', 'aque']],
+  ['agricoltura', ['agricolture'], ['agricultura']],
   ['istituto', ['istituti'], ['instituto']],
 ];
 
