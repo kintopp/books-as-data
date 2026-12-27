@@ -988,3 +988,17 @@ test('a suggested query stays within what sgbr_search takes, and names the forms
   for (const o of left) assert.ok(line.includes(o.form), o.form);
   assert.doesNotMatch(text, /Left out by limits/);
 });
+
+test('a whole suggested query can come back as the used forms, and one past the limit of a search is refused unsent', async () => {
+  const calls = unionBackend(new Proxy({}, { get: () => 100 }), 'Latein');
+  const first = (await run({ term: 'obscenus', word_language: 'la', max_forms: 25 }, 1817)).structured;
+  const used = first.suggested_query.split('|').slice(1);
+  assert.ok(used.length > 100, `${used.length} forms`);
+  const args = spellingInputSchema.parse({ term: 'obscenus', word_language: 'la', used_forms: used });
+  assert.equal((await run({ ...args, year_to: 1900 }, 1818)).structured.baseline.query, first.suggested_query);
+
+  calls.length = 0;
+  const long = Array.from({ length: 60 }, (_, i) => `wort${'abcdefghijklmnopqrstuvwxyz'[i % 26]}${'abc'[i / 26 | 0]}`.padEnd(40, 'x'));
+  await assert.rejects(run({ term: 'obscenus', word_language: 'la', used_forms: long }, 1819), { message: /2,048/, suggestion: /one search only/ });
+  assert.equal(calls.length, 0);
+});

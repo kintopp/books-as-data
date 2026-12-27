@@ -65,10 +65,10 @@ test('the log line sums up the result, and a failed call has no summary', async 
 
 test('the schema refuses operators, over-long lists and unknown scopes', async () => {
   await withClient('spelling-schema', async (client) => {
-    const forms = (n) => Array.from({ length: n }, (_, i) => `Wort${'abcdefghijklmnopqrstuvwxyz'[i % 26]}${'ab'[i / 26 | 0]}`);
+    const forms = (n) => Array.from({ length: n }, (_, i) => `Wort${'abcdefghijklmnopqrstuvwxyz'[i % 26]}${'abcdefg'[i / 26 | 0]}`);
     for (const args of [
       { term: '-Heirat' }, { term: 'Heirat*' }, { term: 'a' }, { term: 'x'.repeat(41) },
-      { term: 'Heirat', candidates: forms(11) }, { term: 'Heirat', used_forms: forms(41) },
+      { term: 'Heirat', candidates: forms(11) }, { term: 'Heirat', used_forms: forms(161) },
       { term: 'Heirat', scope: 'identifier' }, { term: 'Heirat', max_forms: 26 }, { term: 'casa', word_language: 'it' }, { term: 'Heirat', sources: ['x'] },
     ]) {
       const res = await client.callTool({ name: 'sgbr_spelling_variants', arguments: args });

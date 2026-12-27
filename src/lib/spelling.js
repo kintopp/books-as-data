@@ -85,6 +85,10 @@ export async function runSpellingVariants(args, { signal, report = noop } = {}) 
   const stems = used.filter((w) => w.endsWith('*')).map((w) => w.slice(0, -1).toLowerCase());
   const base = new Set([term.toLowerCase(), ...usedMap.keys()]);
   const baseQuery = [term, ...used].map(clause).join('|');
+  if (baseQuery.length > MAX_QUERY_LEN) {
+    throw new ToolError(`The term and its used_forms make a search of ${fmt(baseQuery.length)} characters; sgbr_search takes ${fmt(MAX_QUERY_LEN)}.`,
+      'Pass the forms of one search only: `used_forms` holds what a single search OR-ed.');
+  }
   // Sorted, so that the count cache key does not depend on the caller's order.
   const exclusions = [term, ...used.toSorted((a, b) => a.localeCompare(b, 'de'))].map((w) => ` -${clause(w)}`).join('');
   const exclusionQuery = (form) => `${clause(form)}${exclusions}`;

@@ -215,7 +215,8 @@ export const SPELLING_LONG_S_HINT_BEFORE = 1820;
 // A shorter misreading is too often another word, or a piece of one, to be used unread.
 export const SPELLING_OCR_SURE_LETTERS = 5;
 export const SPELLING_MAX_CANDIDATES = 10;
-export const SPELLING_MAX_USED_FORMS = 40;
+// Room for a whole suggested query: a Latin word with its endings and long s forms has up to 152 others.
+export const SPELLING_MAX_USED_FORMS = 160;
 export const SPELLING_MAX_OUTSIDE_FORMS = 10;
 // A form of the word list is used without a look at its passages from this many texts and this share of its uses on.
 export const SPELLING_LIST_SURE_TEXTS = 5;
