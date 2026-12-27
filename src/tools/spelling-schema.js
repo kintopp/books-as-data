@@ -28,7 +28,7 @@ export const spellingInputSchema = z.object({
   term: word.describe(
     `The modern word in its dictionary form, e.g. "Heirat", "enfant", "lacrima" (${SPELLING_TERM_MIN_LEN}-${SPELLING_TERM_MAX_LEN} letters).`,
   ),
-  word_language: wordLanguage.default('de').describe('Language of `term`: German, French or Latin. It narrows no search.'),
+  word_language: wordLanguage.default('de').describe('Language of `term`: German, French, Latin or Italian. It narrows no search.'),
   used_forms: z.array(usedWord).max(SPELLING_MAX_USED_FORMS).default([]).describe(
     'Only the other spellings and words that a search you have already run, in this `scope`, OR-ed: one per item, '
     + 'as written there, a trailing * included. Gains are measured beyond them, so a form you did not search '
@@ -85,6 +85,7 @@ export const spellingOutputSchema = z.object({
   headwords: z.array(z.string()),
   all_new: z.object({ forms: z.number().int(), records_added: z.number().int().nullable() }),
   suggested_query: z.string(),
+  suggested_query_note: z.string().nullable(),
   combined: z.object({ records: z.number().int().nullable(), gain_pct: z.number().int().nullable() }),
   forms: z.array(form),
   no_records: z.array(z.string()),

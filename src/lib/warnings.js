@@ -37,6 +37,7 @@ import { ToolError } from './errors.js';
 import { isListed, latinHeadwords, latinSpellings, listedSpellings, longSKept, longSMisread, withLigatures } from './spelling_list.js';
 import { germanLongS } from './spelling_rules.js';
 import { canElide, elidedForms } from './spelling_rules_fr.js';
+import { canElideItalian, italianElided } from './spelling_rules_it.js';
 import {
   SPELLING_GERMAN_RE, SPELLING_GERMAN_VALUE, SPELLING_HINT_MAX_FORMS, SPELLING_HINT_SHORT_LEN,
   SPELLING_LONG_S_HINT_BEFORE, SPELLING_OCR_SURE_LETTERS,
@@ -295,9 +296,10 @@ function printedQuery(word, scope) {
 // How the language facet names each language of the hint below, and how its text does.
 const HINT_LANGUAGES = Object.freeze({
   fr: Object.freeze({ facet: /französisch/i, name: 'French' }), la: Object.freeze({ facet: /latein/i, name: 'Latin' }),
+  it: Object.freeze({ facet: /^italienisch$/i, name: 'Italian' }),
 });
 
-// Which of French and Latin the search is about: those it is filtered to, and without a language filter
+// Which of French, Latin and Italian the search is about: those it is filtered to, and without a language filter
 // those whose lists have the word, unless the German one has it too.
 function hintLanguages(word, args) {
   const codes = Object.keys(HINT_LANGUAGES);
@@ -308,34 +310,39 @@ function hintLanguages(word, args) {
     return languages.every(isOne) ? codes.filter((c) => languages.some((l) => HINT_LANGUAGES[c].facet.test(l)) && !isGermanOnly(c)) : [];
   }
   if (isListed(word, 'de')) return [];
-  const has = { fr: () => isListed(word, 'fr'), la: () => latinSpellings(word).length > 0 || latinHeadwords(word).length > 0 };
+  const has = { fr: () => isListed(word, 'fr'), la: () => latinSpellings(word).length > 0 || latinHeadwords(word).length > 0, it: () => false };
   return codes.filter((c) => !args.exclude?.language?.some((l) => HINT_LANGUAGES[c].facet.test(l)) && has[c]());
 }
 
 /**
- * The hint for a French or Latin word with a long s, or a French one that takes l', or null. Unlike German
+ * The hint for a French, Latin or Italian word with a long s, or a French or Italian one that takes l', or null. Unlike German
  * Fraktur, the roman type of these books is mostly read with f. The f-form is offered to no other word,
  * since it can be a German one (Reise, Reife). Elision has no end date.
  */
 function frenchLatinHint(word, args, total) {
   if (args.scope !== 'all' && args.scope !== 'fulltext') return null;
   const hasLongS = longSKept(word) !== word && !(args.year_from >= SPELLING_LONG_S_HINT_BEFORE);
-  if (!hasLongS && !canElide(word)) return null;
+  if (!hasLongS && !canElide(word) && !canElideItalian(word)) return null;
   const codes = hintLanguages(word, args);
-  const elides = codes.includes('fr') && canElide(word);
+  const elided = (readings) => {
+    const it = codes.includes('it') ? italianElided([word], word) : { articles: [], prepositions: [] };
+    return [...new Set([...(codes.includes('fr') ? elidedForms(readings.filter(canElide), word) : []), ...it.articles, ...it.prepositions])];
+  };
+  const elides = elided([word]).length > 0;
   if (!codes.length || !(hasLongS || elides)) return null;
   // Many Italian words are in the Latin list too (storia, causa), and their long s reads the same.
   const orItalian = codes.join() === 'la' && !args.filters?.language?.length;
+  const toolCodes = orItalian ? ['la', 'it'] : codes;
   const names = `${codes.map((c) => HINT_LANGUAGES[c].name).join(' or ')}${orItalian ? ' or Italian' : ''}`;
   const { misread, readings } = hasLongS ? longSReadings(word, codes) : { misread: [], readings: [word] };
-  const query = [...readings, ...(elides ? elidedForms(readings, word) : [])].join('|');
+  const query = [...readings, ...elided(readings)].join('|');
   const why = [
     hasLongS && `in books of before about 1820 the full text ${misread.length ? 'mostly has its long s as f or ſ' : 'often keeps its long s (ſ)'}, which a search with s misses`,
     elides && `full text keeps the word together with an elided article (l'${word}), which a search for the bare word misses`,
   ].filter(Boolean).join('; and ');
   return (total > 0 ? '' : 'No records for this single word, which is not proof of absence. ')
-    + `If this is a ${names} word: ${why}. Search again with: ${query}${misread.length ? ' (the f is a misreading: quote the word with s)' : ''}. `
-    + `For a thorough search${orItalian ? ' on a Latin word' : ''}, sgbr_spelling_variants with word_language ${codes.map((c) => `"${c}"`).join(' or ')} then finds its endings and period spellings. `
+    + `If this is ${names.startsWith('I') ? 'an' : 'a'} ${names} word: ${why}. Search again with: ${query}${misread.length ? ' (the f is a misreading: quote the word with s)' : ''}. `
+    + `For a thorough search, sgbr_spelling_variants with word_language ${toolCodes.map((c) => `"${c}"`).join(' or ')} then finds its endings and period spellings. `
     + 'Skip both if the user has asked for this spelling alone.';
 }
 
@@ -348,7 +355,7 @@ function longSReadings(word, codes) {
 
 // The model may know better than the lists which language the word is of, and the tool sends a word
 // that it takes for German to outside dictionaries.
-const TOOL_LANGUAGES = ' (for German, or with word_language for French or Latin; no other language)';
+const TOOL_LANGUAGES = ' (for German, or with word_language for French, Latin or Italian; no other language)';
 
 const SPELLING_SCOPES = new Set(['all', 'fulltext', 'title', 'subject']);
 

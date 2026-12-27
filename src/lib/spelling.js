@@ -59,12 +59,12 @@ export async function runSpellingVariants(args, { signal, report = noop } = {}) 
   const stats = { backend_calls: 0, source_calls: 0, ms: 0 };
   const term = args.term.normalize('NFC').trim();
   const wordLanguage = args.word_language ?? 'de';
-  const bare = wordLanguage === 'fr' && /^[ld]'(.+)$/i.exec(term)?.[1];
+  const lang = SPELLING_LANGUAGES[wordLanguage];
+  const bare = lang.article?.exec(term)?.[1];
   if (bare) {
     throw new ToolError(`"${term}" is a word with its article, not a dictionary form.`,
-      `Call again with term "${bare}"; if you have searched "${term}", put it in \`used_forms\`. The tool adds the forms with l' and d' itself.`);
+      `Call again with term "${bare}"; if you have searched "${term}", put it in \`used_forms\`. The tool adds the forms with ${lang.elided} itself.`);
   }
-  const lang = SPELLING_LANGUAGES[wordLanguage];
   const clean = (forms) => {
     const byKey = new Map();
     for (const raw of forms ?? []) {
@@ -95,6 +95,7 @@ export async function runSpellingVariants(args, { signal, report = noop } = {}) 
 
   const { year_from: yearFrom, year_to: yearTo, scope, max_forms: maxForms } = args;
   const language = args.language?.length ? [...args.language] : null;
+  const isOwnFilter = Boolean(lang.trustsFilter && language?.every((l) => lang.facet.test(l)));
   const ft = scope === 'all' || scope === 'fulltext';
   const countNarrowing = { year_from: yearFrom, year_to: yearTo, ...(language && { filters: { language } }) };
   const unfilteredNarrowing = { year_from: yearFrom, year_to: yearTo };
@@ -338,6 +339,7 @@ export async function runSpellingVariants(args, { signal, report = noop } = {}) 
       report(4, 4);
       return result({
         suggested_query: baseQuery,
+        suggested_query_note: null,
         combined: { records: baseline, gain_pct: baseline === null ? null : 0 },
         forms: [],
         no_records: [...entries.filter(reportedAtZero).map((e) => e.form), ...coveredForms],
@@ -391,8 +393,9 @@ export async function runSpellingVariants(args, { signal, report = noop } = {}) 
       if (!isRule && !sure) e.flags.push('not_rule_derived');
       const otherWord = traps.has(e.form.toLowerCase()) || e.listed?.ambiguous;
       if (isRule && !sure && (e.group === 'change' || otherWord)) e.flags.push('rule_can_change_word');
-      // The article itself shows the language: l'homme in a German book is the French word, quoted.
-      if (e.share < SPELLING_LANGUAGE_SHARE_MIN && !e.rules.includes('elided')) e.flags.push('foreign_language');
+      // l'homme in a German book is the French word, quoted.
+      const isProof = lang.elisionIsProof && e.rules.includes('elided');
+      if (e.share < SPELLING_LANGUAGE_SHARE_MIN && !isProof && !isOwnFilter) e.flags.push('foreign_language');
     }
     for (const e of keptRare) e.flags.push('rare');
     for (const e of failedForms) e.flags.push('count_failed');
@@ -422,6 +425,7 @@ export async function runSpellingVariants(args, { signal, report = noop } = {}) 
     }
     await mapPool(cut, SPELLING_CALL_CONCURRENCY, async (e) => { e.added = (await guarded(() => addedBy(e))).value ?? null; });
     const keep = qualified.filter((e) => fitted.get(e).length);
+    const isForeignUnfiltered = isOwnFilter && keep.some((e) => e.share < SPELLING_LANGUAGE_SHARE_MIN);
     const suggestedQuery = [baseQuery, ...keep.flatMap((e) => e.forms).map(clause)].join('|');
     let combined = baseline;
     if (keep.length) combined = (await guarded(() => countQuery(suggestedQuery))).value ?? null;
@@ -445,6 +449,7 @@ export async function runSpellingVariants(args, { signal, report = noop } = {}) 
     return result({
       baseline: { query: baseQuery, records: baseline, language_share: baselineShare },
       suggested_query: suggestedQuery,
+      suggested_query_note: isForeignUnfiltered ? `Only with the language filter ${language.join(' or ')}: without it, some of its forms mostly find books in other languages.` : null,
       combined: { records: combined, gain_pct: gain },
       forms: [...measured.filter((e) => fitted.get(e)?.length !== 0), ...keptRare, ...failedForms].map(outForm),
       no_records: [...noRecords, ...coveredForms],
@@ -500,7 +505,7 @@ export function buildSpellingText(s) {
   const check = s.forms.filter((f) => f.outcome === 'check');
   if (keep.length) {
     const gain = combined.gain_pct == null ? '' : ` (${combined.gain_pct >= 0 ? '+' : ''}${combined.gain_pct}%)`;
-    lines.push(`Suggested query: ${s.suggested_query} → ${fmt(combined.records)} records${gain}.`);
+    lines.push(`Suggested query: ${s.suggested_query} → ${fmt(combined.records)} records${gain}.${s.suggested_query_note ? ` ${s.suggested_query_note}` : ''}`);
   } else {
     const same = applied.used_forms.length ? 'the base search unchanged' : 'the term alone';
     const why = s.omitted_forms.some((o) => o.reason === 'query_length') ? 'it leaves no room for another form' : 'no form qualified as keep';
@@ -525,7 +530,7 @@ export function buildSpellingText(s) {
     lines.push('Forms marked long_s have the long s (ſ) of the printed page, which full-text search keeps apart from s: search with them, but they are no other spelling.');
   }
   if (s.forms.some((f) => f.rules.includes('elided'))) {
-    lines.push("Forms marked elided are the same word with l' or d', which full-text search keeps as one word; those with f are misreadings of a long s. Search with them, but they are no other spelling.");
+    lines.push(`Forms marked elided are the same word with ${wordLang.elided}, which full-text search keeps as one word; those with f are misreadings of a long s. Search with them, but they are no other spelling.`);
   }
   if (s.forms.some((f) => f.rules.includes('ocr_tz'))) {
     lines.push('Forms marked ocr_tz are misreadings by the OCR (a printed tz read as ß), not period spellings: search with them, but quote the word with tz.');

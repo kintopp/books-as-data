@@ -1002,3 +1002,57 @@ test('a whole suggested query can come back as the used forms, and one past the 
   await assert.rejects(run({ term: 'obscenus', word_language: 'la', used_forms: long }, 1819), { message: /2,048/, suggestion: /one search only/ });
   assert.equal(calls.length, 0);
 });
+
+test('an Italian word has its plural, its old spellings and its elided forms, and never leaves for the dictionaries', async () => {
+  const calls = unionBackend({ ufficio: 100, uffici: 50, uffizio: 40, ufficj: 30, "\"l'ufficio\"": 20, "\"dell'ufficio\"": 60, "\"d'uffici\"": 5 }, 'Italienisch');
+  const { structured, text } = await run({ term: 'ufficio', word_language: 'it' }, 1820);
+  const of = (w) => structured.forms.find((f) => [f.form, ...f.inflections].includes(w));
+  assert.deepEqual(['uffici', 'ufficj', 'uffizio', "l'ufficio", "dell'ufficio"].map((w) => of(w).outcome), ['keep', 'keep', 'check', 'keep', 'keep']);
+  assert.notEqual(of("l'ufficio"), of("dell'ufficio"), 'the article alone is no proof of Italian');
+  assert.ok(of("d'uffici") && !of("dell'uffici"));
+  assert.ok(!calls.some(isDictionary));
+  assert.match(text, /\(Italian\).*\n[^]*marked elided are the same word with l', d', dell'/);
+  await assert.rejects(run({ term: "dell'ufficio", word_language: 'it' }, 1821), { suggestion: /term "ufficio"/ });
+  const title = (await run({ term: 'ufficio', word_language: 'it', scope: 'title' }, 1822)).structured;
+  assert.ok(!title.forms.some((f) => f.rules.includes('elided')));
+});
+
+test('an Italian plural that is another word too is checked, and has no long s or elided forms', async () => {
+  unionBackend({ arto: 100, arti: 900, "\"d'arti\"": 50 }, 'Italienisch');
+  const { structured } = await run({ term: 'arto', word_language: 'it' }, 1823);
+  assert.equal(byForm(structured).arti.outcome, 'check');
+  assert.ok(!structured.suggested_query.includes('arti'));
+});
+
+test('a filter on Italian alone keeps forms that mostly find other books, and both channels say so', async () => {
+  // Every form is found mostly in books of another language.
+  const outcome = async (language, year) => {
+    unionBackend({ gennaio: 100, gennajo: 60 }, 'Latein');
+    const { structured, text } = await run({ term: 'gennaio', word_language: 'it', language }, year);
+    stub.restore();
+    return { structured, text, entry: structured.forms.find((f) => [f.form, ...f.inflections].includes('gennajo')) };
+  };
+  const own = await outcome(['Italienisch'], 1824);
+  assert.deepEqual([own.entry.outcome, own.entry.flags], ['keep', []]);
+  assert.match(own.structured.suggested_query_note, /Only with the language filter Italienisch/);
+  assert.ok(own.text.includes(own.structured.suggested_query_note));
+  for (const [language, year] of [[undefined, 1825], [['Italienisch', 'Deutsch'], 1826]]) {
+    const other = await outcome(language, year);
+    assert.ok(other.entry.flags.includes('foreign_language'), String(language));
+    assert.equal(other.structured.suggested_query_note, null);
+  }
+});
+
+test('for German, French and Latin the share decides under their own filter too', async () => {
+  for (const [args, form, year] of [
+    [{ term: 'Heirat', language: ['Deutsch'] }, 'Heirath', 1827],
+    [{ term: 'raison', word_language: 'fr', language: ['Französisch'] }, 'raiſon', 1828],
+    [{ term: 'lacrima', word_language: 'la', language: ['Latein'] }, 'lacryma', 1829],
+  ]) {
+    unionBackend({ [args.term]: 100, [form]: 60 }, 'Italienisch');
+    const { structured } = await run(args, year);
+    assert.ok(structured.forms.find((f) => [f.form, ...f.inflections].includes(form)).flags.includes('foreign_language'), form);
+    assert.equal(structured.suggested_query_note, null);
+    stub.restore();
+  }
+});

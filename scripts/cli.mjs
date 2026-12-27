@@ -567,7 +567,7 @@ function resultNotes(verbCfg, data) {
     const { forms, records_added: added } = data.all_new;
     const count = (n) => (n == null ? 'an unmeasured number of' : n.toLocaleString('en-US'));
     notes.push(`${forms} new form(s) add ${count(added)} record(s) beyond the base search`);
-    notes.push(`suggested query: ${data.suggested_query} (${count(data.combined.records)} records)`);
+    notes.push(`suggested query: ${data.suggested_query} (${count(data.combined.records)} records)${data.suggested_query_note ? `. ${data.suggested_query_note}` : ''}`);
     if (data.dictionary_words.length) notes.push(`other dictionary words, not counted: ${data.dictionary_words.join(', ')}`);
     const omitted = (kind, test, advice) => {
       const names = data.omitted_forms.filter((f) => f.reason === 'form_limit' && test(f.records_added)).map((f) => f.form);
@@ -607,7 +607,7 @@ function resultNotes(verbCfg, data) {
       notes.push('long_s forms have the printed long s (ſ), which full-text search keeps apart from s; they are no other spelling');
     }
     if (data.forms.some((f) => f.rules.includes('elided'))) {
-      notes.push("elided forms are the same word with l' or d', which full-text search keeps as one word; those with f are misreadings of a long s");
+      notes.push("elided forms are the same word with an elided article or preposition, which full-text search keeps as one word; those with f are misreadings of a long s");
     }
     if (data.forms.some((f) => f.rules.includes('ocr_tz'))) {
       notes.push('ocr_tz forms are OCR misreadings (tz read as ß), not period spellings');

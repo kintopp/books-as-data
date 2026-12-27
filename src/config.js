@@ -709,7 +709,7 @@ export const SERVER_INSTRUCTIONS = [
   'of the OCR only when that finds nothing, so a partial answer can miss another accent form:',
   're-run with engine "page_scan" when the hits look incomplete); each hit carries a snippet',
   'and region_pct for sgbr_inspect_image.',
-  'For a thorough search on a German, French or Latin word, first OR the period spellings you know, then use',
+  'For a thorough search on a German, French, Latin or Italian word, first OR the period spellings you know, then use',
   '`sgbr_spelling_variants` to find and check further ones.',
   'Use `sgbr_inspect_image` to fetch a page image for your own visual inspection —',
   'the corpus is rich in fold-out plates, maps, and music notation whose depicted content',

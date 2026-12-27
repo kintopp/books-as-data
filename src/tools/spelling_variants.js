@@ -1,4 +1,4 @@
-// sgbr_spelling_variants — finds period spellings of a German, French or Latin word beyond the ones
+// sgbr_spelling_variants — finds period spellings of a German, French, Latin or Italian word beyond the ones
 // already searched, and checks what each adds. The work is in lib/spelling.js.
 
 import { runSpellingVariants } from '../lib/spelling.js';
@@ -12,7 +12,7 @@ export const SPELLING_VARIANTS_TOOL_NAME = 'sgbr_spelling_variants';
 
 // Codex cuts a description at 1,000 bytes.
 const description =
-  'Find further period spellings of a German, French or Latin word. ' +
+  'Find further period spellings of a German, French, Latin or Italian word. ' +
   'Set `word_language`; the tool counts what each spelling adds. ' +
   'Never call it before you have searched: first run sgbr_search with the spellings you know OR-ed, then ' +
   'pass exactly those as `used_forms`, and forms you doubt as `candidates`. ' +

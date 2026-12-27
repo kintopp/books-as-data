@@ -3,7 +3,8 @@
 
 import { germanLongS, ruleForms, tzAsSz } from './spelling_rules.js';
 import { elidedForms, frenchRuleForms } from './spelling_rules_fr.js';
-import { latinHeadwords, latinSpellings, listedSpellings, longSKept, longSMisread, withLigatures } from './spelling_list.js';
+import { italianElided, italianSpellings } from './spelling_rules_it.js';
+import { italianFacts, latinHeadwords, latinSpellings, listedSpellings, longSKept, longSMisread, withLigatures } from './spelling_list.js';
 import { SPELLING_LONG_S_BEFORE, SPELLING_MAX_RULE_FORMS, SPELLING_OCR_SURE_LETTERS } from '../config.js';
 
 /**
@@ -120,8 +121,45 @@ function latin(term, yearFrom, used) {
   return yearFrom >= SPELLING_LONG_S_BEFORE || !found.listed ? found : withLongS(printedForms(term, used, found), found, longSKept);
 }
 
+// One entry per rule with all its endings, as for Latin. A plural that is mostly another word (parti for
+// parto) is an entry of its own, to be checked; a changed form that is one is left out.
+function italian(term, yearFrom, used, fullText) {
+  const lower = term.toLowerCase();
+  const cased = (f) => (term.charAt(0) === lower.charAt(0) ? f : f.charAt(0).toUpperCase() + f.slice(1));
+  const { plurals, traps } = italianFacts(lower);
+  const entry = (forms, rules, group = 'respell') => ({ forms: forms.map(cased), origin: ['rule'], rules, group, listed: null, pastCap: false });
+  const suggestions = italianSpellings(lower, plurals ?? undefined).flatMap(({ forms, rules, group }) => [
+    entry(forms.filter((f) => !traps.has(f)), rules, group),
+    ...(group === 'change' ? [] : forms.filter((f) => traps.has(f)).map((f) => entry([f], rules))),
+  ]).filter((s) => s.forms.length);
+  const found = { suggestions, traps, listed: false, headwords: [] };
+  const printed = printedForms(term, used.filter((f) => !f.includes("'")), found);
+  const hasLongS = yearFrom < SPELLING_LONG_S_BEFORE;
+  const misread = hasLongS ? longSMisread(printed, 'it') : [];
+  const read = { ...found, suggestions: [...suggestions, ...ofOcr(misread, 'ocr_long_s')] };
+  const all = hasLongS ? withLongS(printed, read, longSKept) : read;
+  if (!fullText) return all;
+  // The plain spelling first: where the query has no room for all, the readings of a long s go.
+  const readings = [italianElided(printed, term), ...(hasLongS ? [
+    italianElided([...printed.filter((f) => longSKept(f) === f), ...misread.filter((f) => f.length >= SPELLING_OCR_SURE_LETTERS)], term, 'f'),
+    italianElided(printed.map(longSKept), term, 'ſ'),
+  ] : [])];
+  // Two entries: French has l' and d' too, so only the prepositions are surely Italian.
+  const elided = ['articles', 'prepositions'].map((k) => [...new Set(readings.flatMap((r) => r[k]))])
+    .filter((forms) => forms.length).map((forms) => ({ forms, origin: ['rule'], rules: ['elided'], group: 'respell', listed: null, pastCap: false }));
+  return { ...all, suggestions: [...all.suggestions, ...elided] };
+}
+
+// `article` finds a term given with its article; `elided` names the articles in a report.
+// `elisionIsProof`: a form with its article shows the language by itself. `trustsFilter`: where the caller's
+// language filter holds this language only, a form is kept whatever its share is without the filter. For a language with
+// few books the share would hold back much that is right; for the others it finds more wrong forms than it costs.
 export const SPELLING_LANGUAGES = Object.freeze({
   de: Object.freeze({ name: 'German', facet: /deutsch/i, dictionaries: true, suggest: german }),
-  fr: Object.freeze({ name: 'French', facet: /französisch/i, dictionaries: false, suggest: french }),
+  fr: Object.freeze({ name: 'French', facet: /französisch/i, dictionaries: false, suggest: french, article: /^[ld]'(.+)$/i, elided: "l' or d'", elisionIsProof: true }),
   la: Object.freeze({ name: 'Latin', facet: /latein/i, dictionaries: false, suggest: latin }),
+  it: Object.freeze({
+    name: 'Italian', facet: /^italienisch$/i, dictionaries: false, suggest: italian, trustsFilter: true,
+    article: /^(?:[ld]|un|gl|(?:de|a|da|ne|su)(?:ll|gl))'(.+)$/i, elided: "l', d', dell' and the like",
+  }),
 });

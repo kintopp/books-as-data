@@ -69,7 +69,7 @@ test('the schema refuses operators, over-long lists and unknown scopes', async (
     for (const args of [
       { term: '-Heirat' }, { term: 'Heirat*' }, { term: 'a' }, { term: 'x'.repeat(41) },
       { term: 'Heirat', candidates: forms(11) }, { term: 'Heirat', used_forms: forms(161) },
-      { term: 'Heirat', scope: 'identifier' }, { term: 'Heirat', max_forms: 26 }, { term: 'casa', word_language: 'it' }, { term: 'Heirat', sources: ['x'] },
+      { term: 'Heirat', scope: 'identifier' }, { term: 'Heirat', max_forms: 26 }, { term: 'casa', word_language: 'en' }, { term: 'Heirat', sources: ['x'] },
     ]) {
       const res = await client.callTool({ name: 'sgbr_spelling_variants', arguments: args });
       assert.equal(res.isError, true, JSON.stringify(args));
