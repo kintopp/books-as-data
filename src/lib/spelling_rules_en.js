@@ -65,13 +65,14 @@ const RESPELL = [
   ['c_ck', [swap('(?<=[aeiouy][a-z]*[aio])c(?=s?$)', 'ck')]],
 ];
 
-// Single words, the modern one first; `=` goes both ways, `?` marks an old form that is a word of its own too.
+// Single words, the modern one first; `=` goes both ways, `?` marks an old form that is a word of its own too,
+// or that mostly finds the end of a word divided at a line break: testi-mony, in-genious, es-sence.
 // Each old form was found in two or more texts of 1700-1900, or is the other country's spelling.
 const PAIRS = `
 ancient antient|clothes cloaths|cloth cloath|clothing cloathing|duchess dutchess|duchy dutchy|cheer chear|cheerful chearful|cheerfulness chearfulness|increase encrease
 chase chace|desert desart|farewell farewel|economy oeconomy|economical oeconomical|control controul|echo eccho|inconvenience inconveniency|convenience conveniency|falsehood falshood
 wagon = waggon|wagoner = waggoner|awful aweful|sovereign soveraign|sovereignty soveraignty|hero heroe|dependence dependance|dependence ? dependency|independence independance
-subsistence subsistance|crowd croud|sense sence|niece neice|awkward aukward|virtue vertue|virtuous vertuous|negotiation negociation|sentinel centinel|knowledge knowlege|risk risque
+subsistence subsistance|crowd croud|sense ? sence|niece neice|awkward aukward|virtue vertue|virtuous vertuous|negotiation negociation|sentinel centinel|knowledge knowlege|risk risque
 packet pacquet|household houshold|battle battel|extreme extream|jail = gaol|jailer = gaoler|laureate laureat|spite spight|celestial coelestial|rhyme rhime|cabin cabbin|frenzy phrenzy
 villainy villany|profane prophane|ecstasy extasy|ecstasy extacy|ecstasy ecstacy|gulf gulph|steadfast stedfast|traitor traytor|tailor ? taylor|fixed fixt|mixed mixt|relic relique|relic relick
 screen skreen|achievement atchievement|bachelor batchelor|contemporary cotemporary|plaster plaister|linen linnen|irresistible irresistable|smoke smoak|sofa sopha|idiot ideot|basin bason
@@ -88,9 +89,9 @@ Mohammedan Mahometan|Mohammed Mahomet|Muslim Mussulman|Hindu = Hindoo|Peking Pek
 siren syren|style ? stile|visitor visiter|burden burthen|burdensome burthensome|murder murther|murderer murtherer|height heighth|mackerel mackrel|surgeon chirurgeon|surgery chirurgery|surgical chirurgical|practice ? practise
 dependent = dependant|descendant descendent|medalist = medallist|peddler = pedlar|czar = tsar|ruble = rouble|specialty = speciality|sheik = sheikh|omelet = omelette|whiskey = whisky|mollusk = mollusc
 licorice = liquorice|naught = nought|plowman = ploughman|plowshare = ploughshare|preterit = preterite|tranquility = tranquillity|dike = dyke|sulfate = sulphate|sulfide = sulphide|sulfuric = sulphuric
-draftsman = draughtsman|metre ? meter|meter ? metre|aluminum = aluminium|brier = briar|Scottish Scotish|shore shoar|easy easie|uneasy uneasie|melancholy melancholly|mere meer|landscape landskip|money mony|musket musquet|fancy fansy
+draftsman = draughtsman|metre ? meter|meter ? metre|aluminum = aluminium|brier = briar|Scottish Scotish|shore shoar|easy easie|uneasy uneasie|melancholy melancholly|mere meer|landscape landskip|money ? mony|musket musquet|fancy fansy
 ambassador embassador|independent independant|cloister cloyster|group ? groupe|piece peice|pigeon pidgeon|vulture vultur|decrepit decrepid|humorous humourous|scissors scissars|valley vally
-unwieldy unweildy|ecstasy extasie|genius genious|chisel chissel|complexion complection|awkwardness aukwardness|surname sirname|wondrous wonderous|atonement attonement|subtlety subtilty|loath loth|strait ? streight|straight ? streight
+unwieldy unweildy|ecstasy extasie|genius ? genious|chisel chissel|complexion complection|awkwardness aukwardness|surname sirname|wondrous wonderous|atonement attonement|subtlety subtilty|loath loth|strait ? streight|straight ? streight
 fagot = faggot|cesium = caesium|distention = distension
 `.split(/[|\n]/).filter(Boolean).map((line) => {
   const [modern, ...rest] = line.toLowerCase().split(' ');

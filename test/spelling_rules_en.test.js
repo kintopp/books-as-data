@@ -40,6 +40,9 @@ const GOLDEN = [
   ['monkey', ['monkeys', 'monkies'], []],
   ['satire', [], ['satyr', 'satyrs']],
   ['tailor', [], ['taylor']],
+  ['money', [], ['mony']],
+  ['sense', [], ['sence']],
+  ['genius', [], ['genious']],
 ];
 
 for (const [term, respelled, changed] of GOLDEN) {
@@ -65,7 +68,7 @@ test('plurals follow the endings', () => {
 });
 
 test('a long s read as f is a form unless it is an English word, and only before 1850', () => {
-  assert.deepEqual(longSMisread(['history', 'same', 'sound', 'possession', 'house'], 'en'), ['hiftory', 'poffeffion', 'houfe']);
+  assert.deepEqual(longSMisread(['history', 'same', 'sound', 'possession', 'house', 'wises'], 'en'), ['hiftory', 'poffeffion', 'houfe']);
   const forms = (year) => SPELLING_LANGUAGES.en.suggest('History', year, [], true).suggestions.flatMap((s) => s.forms);
   assert.ok(forms(1700).includes('Hiftory') && forms(1700).includes('Hiſtory'));
   assert.ok(!forms(1850).some((f) => /[ſf]/.test(f)));

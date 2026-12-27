@@ -27,6 +27,9 @@ const texts = new Map(readFileSync(new URL('./english-long-s-counts.tsv', import
   .filter((l) => l && !l.startsWith('#')).map((l) => l.split('\t')).map(([word, , n]) => [word, Number(n)]));
 const isUsed = (word) => (texts.get(word) ?? 0) > 1 || word.startsWith('fuck');
 
-const traps = [...new Set([...words].filter((w) => longSAsF(w) !== w).map(longSAsF).filter((f) => words.has(f) && isUsed(f)))].sort();
+// Period spellings of other words, which SCOWL lacks: wifes (wives), beside wises.
+const OLD_WORDS = ['wifes'];
+
+const traps = [...new Set([...OLD_WORDS, ...[...words].filter((w) => longSAsF(w) !== w).map(longSAsF).filter((f) => words.has(f) && isUsed(f))])].sort();
 writeFileSync(join(out, 'english-long-s-traps.tsv'), `${traps.join('\n')}\n`);
 console.log(`english-long-s-traps.tsv: ${traps.length} lines`);
