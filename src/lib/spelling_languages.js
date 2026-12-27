@@ -121,8 +121,8 @@ function latin(term, yearFrom, used) {
   return yearFrom >= SPELLING_LONG_S_BEFORE || !found.listed ? found : withLongS(printedForms(term, used, found), found, longSKept);
 }
 
-// One entry per rule with all its endings, as for Latin. A plural that is mostly another word (parti for
-// parto) is an entry of its own, to be checked; a changed form that is one is left out.
+// One entry per rule with all its endings, as for Latin. A plural that another noun has too (parti: parto,
+// parte) is an entry of its own, to be checked; a changed form that is one is left out.
 function italian(term, yearFrom, used, fullText) {
   const lower = term.toLowerCase();
   const cased = (f) => (term.charAt(0) === lower.charAt(0) ? f : f.charAt(0).toUpperCase() + f.slice(1));

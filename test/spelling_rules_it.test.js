@@ -1,5 +1,5 @@
 // The golden table is the spec for the Italian spelling rules: never regenerate it from the code.
-// Its forms are those of plan and guide, counted in the library's books in 2026.
+// Not every form in it has been looked up in print.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
