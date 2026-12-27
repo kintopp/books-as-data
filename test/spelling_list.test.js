@@ -230,6 +230,7 @@ test('every line of the French, Latin and Italian lists is well formed', () => {
     'latin-long-s-traps.tsv': /^[a-z]*f[a-z]+$/,
     'italian-plurals.tsv': /^[a-zàèéìòù]{2,40}(?:\t[a-zàèéìòù]{2,40})*$/,
     'italian-rule-traps.tsv': /^[a-zàèéìòù]{2,40}(?:\t[a-zàèéìòù]{2,40})+$/,
+    'italian-spellings.tsv': /^[a-zàèéìòù]{4,40}(?:\t[a-zàèéìòù]{4,40}(?:,[a-zàèéìòù]{4,40})*)+$/,
     'italian-long-s-traps.tsv': /^[a-zàèéìòù]*f[a-zàèéìòù]+$/,
     'latin-spellings.tsv': new RegExp(`^[a-ik-tu-z]{2,40}(?:\\t${la})+$`),
   };

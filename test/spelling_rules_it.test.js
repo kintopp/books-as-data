@@ -59,3 +59,12 @@ test('a plural takes d\' only, un\' no word in -o, and sull\' shares the long s 
   assert.ok(!italianElided(['uomo'], 'uomo').articles.includes("un'uomo"));
   assert.ok(italianElided(['ifola'], 'isola', 'f').prepositions.includes("full'ifola"));
 });
+
+test('the list has the spellings that no rule makes, without abbreviations and other words', () => {
+  for (const [w, forms] of [['spagnolo', ['spagnuolo', 'spagnuoli']], ['imperatore', ['imperadore', 'imperadori']], ['lacrima', ['lagrima', 'lagrime']]]) {
+    assert.deepEqual(italianFacts(w).spellings, [forms], w);
+  }
+  for (const [w, f] of [['suono', 'sono'], ['dottore', 'dott'], ['grado', 'grato'], ['abnegazione', 'annegazione'], ['notaio', 'notaro']]) {
+    assert.ok(!italianFacts(w).spellings.flat().includes(f), `${w}, ${f}`);
+  }
+});

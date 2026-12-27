@@ -266,7 +266,7 @@ src/
                       checks), caller.js (the hosted caller's IP, sent as
                       X-Forwarded-For), egress.js (the hosts the server
                       may contact), async.js, prune.js, applied.js
-  data/               period spellings of German, French and Latin words, facts on Italian ones
+  data/               period spellings of German, French, Latin and Italian words
                       (sources and licences: its NOTICE.md), made by
                       scripts/build-spellings.mjs, -fr.mjs and -la.mjs
   tools/              search.js, get_record.js, facet_values.js,

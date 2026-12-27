@@ -425,10 +425,10 @@ tool → shaper):
   once. Clients pass only their fetch options, an `onOk` body extractor, and a
   `makeError` factory.
 - **`src/data/`** — the word lists behind `sgbr_spelling_variants` and the search hint,
-  **not MIT**: CC BY-SA 4.0, CC BY-SA 2.0 for the Italian ones, and CC BY-NC-SA 4.0 for the four files made from LEM17, which is why those are
+  **not MIT**: CC BY-SA 4.0, CC BY-SA 2.0 for the Italian ones made from Morph-it! alone, and CC BY-NC-SA 4.0 for the four files made from LEM17, which is why those are
   files of their own (`NOTICE.md` there must ship with them). Generated: never edit them by hand.
   `scripts/build-spellings.mjs` (German), `-fr.mjs`, `-it.mjs` and `-la.mjs` rebuild them from local downloads
-  (commands in their headers); `scripts/latin-words.tsv` and `latin-words-law-church.tsv` (sourced, `check` only) are the hand-written parts of the Latin list. Rerun the first three after a change to `src/lib/spelling_rules.js`,
+  (commands in their headers); `scripts/latin-words.tsv` and `latin-words-law-church.tsv` (sourced, `check` only) are the hand-written parts of the Latin list, `italian-not-same.tsv` that of the Italian one. Rerun the first three after a change to `src/lib/spelling_rules.js`,
   `spelling_rules_fr.js` or `spelling_rules_it.js`, since the trap tables are computed from the rules. After a change to a
   filter, read a random 200 pairs before shipping; over 5% wrong is too many.
   `src/lib/spelling_list.js` reads them on first use; `src/lib/spelling_languages.js` holds what differs

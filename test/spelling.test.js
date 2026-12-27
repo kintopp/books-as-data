@@ -1024,6 +1024,15 @@ test('an Italian plural that is another word too is checked, and has no long s o
   assert.ok(!structured.suggested_query.includes('arti'));
 });
 
+test('an Italian spelling from the list is one entry with its plural, always checked', async () => {
+  unionBackend({ spagnolo: 100, spagnuolo: 80, spagnuoli: 70, spagnoli: 60 }, 'Italienisch');
+  const { structured, text } = await run({ term: 'spagnolo', word_language: 'it', language: ['Italienisch'] }, 1833);
+  const entry = byForm(structured).spagnuolo;
+  assert.deepEqual([entry.origin, entry.inflections, entry.outcome, entry.flags], [['liita'], ['spagnuoli'], 'check', ['not_rule_derived']]);
+  assert.ok(!structured.suggested_query.includes('spagnuolo'));
+  assert.match(text, /word list liita/);
+});
+
 test('a filter on Italian alone keeps forms that mostly find other books, and both channels say so', async () => {
   // Every form is found mostly in books of another language.
   const outcome = async (language, year) => {

@@ -16,7 +16,7 @@ const FRENCH_WORDS = 'french-words.tsv';
 const LONG_S_TRAPS = Object.freeze({ la: 'latin-long-s-traps.tsv', fr: 'french-long-s-traps.tsv', it: 'italian-long-s-traps.tsv' });
 
 /** The word lists, as they appear in a form's `origin`. */
-export const LIST_NAMES = Object.freeze([...Object.values(FILES).flatMap((f) => Object.keys(f.lists)), 'latin']);
+export const LIST_NAMES = Object.freeze([...Object.values(FILES).flatMap((f) => Object.keys(f.lists)), 'latin', 'liita']);
 
 const swiss = (word) => word.replaceAll('ß', 'ss');
 
@@ -149,13 +149,14 @@ let italian;
 
 /**
  * What the Italian lists know of a lower-case `word`: its plurals where no rule gives them (null: ask the
- * rules), and the rule-made forms that are another word (parti for parto).
- * @returns {{plurals: string[]|null, traps: Set<string>}}
+ * rules), the rule-made forms that are another word (parti for parto), and the spellings that no rule makes,
+ * each with its plurals (spagnuolo, spagnuoli).
+ * @returns {{plurals: string[]|null, traps: Set<string>, spellings: string[][]}}
  */
 export function italianFacts(word) {
-  italian ??= { plurals: readTable('italian-plurals.tsv'), traps: readTable('italian-rule-traps.tsv') };
+  italian ??= { plurals: readTable('italian-plurals.tsv'), traps: readTable('italian-rule-traps.tsv'), spellings: readTable('italian-spellings.tsv') };
   const fields = (table) => table.get(word)?.split('\t').filter(Boolean);
-  return { plurals: fields(italian.plurals) ?? null, traps: new Set(fields(italian.traps)) };
+  return { plurals: fields(italian.plurals) ?? null, traps: new Set(fields(italian.traps)), spellings: (fields(italian.spellings) ?? []).map((f) => f.split(',')) };
 }
 
 let latinIndex;

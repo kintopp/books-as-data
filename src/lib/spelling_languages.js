@@ -121,18 +121,20 @@ function latin(term, yearFrom, used) {
   return yearFrom >= SPELLING_LONG_S_BEFORE || !found.listed ? found : withLongS(printedForms(term, used, found), found, longSKept);
 }
 
-// One entry per rule with all its endings, as for Latin. A plural that another noun has too (parti: parto,
+// One entry per rule, or per spelling of the list, with all its endings, as for Latin. The list has no counts, so its
+// forms always need a look. A plural that another noun has too (parti: parto,
 // parte) is an entry of its own, to be checked; a changed form that is one is left out.
 function italian(term, yearFrom, used, fullText) {
   const lower = term.toLowerCase();
   const cased = (f) => (term.charAt(0) === lower.charAt(0) ? f : f.charAt(0).toUpperCase() + f.slice(1));
-  const { plurals, traps } = italianFacts(lower);
+  const { plurals, traps, spellings } = italianFacts(lower);
   const entry = (forms, rules, group = 'respell') => ({ forms: forms.map(cased), origin: ['rule'], rules, group, listed: null, pastCap: false });
   const suggestions = italianSpellings(lower, plurals ?? undefined).flatMap(({ forms, rules, group }) => [
     entry(forms.filter((f) => !traps.has(f)), rules, group),
     ...(group === 'change' ? [] : forms.filter((f) => traps.has(f)).map((f) => entry([f], rules))),
   ]).filter((s) => s.forms.length);
-  const found = { suggestions, traps, listed: false, headwords: [] };
+  suggestions.push(...spellings.map((forms) => ({ forms: forms.map(cased), origin: ['liita'], rules: [], group: null, listed: { sure: false, ambiguous: false } })));
+  const found = { suggestions, traps, listed: spellings.length > 0, headwords: [] };
   const printed = printedForms(term, used.filter((f) => !f.includes("'")), found);
   const hasLongS = yearFrom < SPELLING_LONG_S_BEFORE;
   const misread = hasLongS ? longSMisread(printed, 'it') : [];
