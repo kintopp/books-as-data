@@ -1065,3 +1065,28 @@ test('for German, French and Latin the share decides under their own filter too'
     stub.restore();
   }
 });
+
+test('an English word has both countries\' spellings, and never leaves for the dictionaries', async () => {
+  const calls = unionBackend({ colour: 100, colours: 50, color: 40, colors: 30 }, 'Englisch');
+  const { structured, text } = await run({ term: 'colour', word_language: 'en' }, 1835);
+  const entry = structured.forms.find((f) => [f.form, ...f.inflections].includes('color'));
+  assert.deepEqual([entry.outcome, entry.rules], ['keep', ['our_or']]);
+  assert.ok(structured.suggested_query.includes('color'));
+  assert.ok(!calls.some(isDictionary));
+  assert.match(text, /\(English\)/);
+});
+
+test('an English form that is a word of its own is checked; the filter on English alone is trusted', async () => {
+  unionBackend({ satire: 100, satyr: 60 }, 'Englisch');
+  const { structured } = await run({ term: 'satire', word_language: 'en' }, 1836);
+  assert.equal(byForm(structured).satyr.outcome, 'check');
+  assert.ok(!structured.suggested_query.includes('satyr'));
+  stub.restore();
+  unionBackend({ connection: 100, connexion: 60 }, 'Deutsch');
+  const connexion = (s) => s.forms.find((f) => [f.form, ...f.inflections].includes('connexion')).outcome;
+  const plain = (await run({ term: 'connection', word_language: 'en' }, 1838)).structured;
+  assert.equal(connexion(plain), 'check');
+  const own = (await run({ term: 'connection', word_language: 'en', language: ['Englisch'] }, 1837)).structured;
+  assert.equal(connexion(own), 'keep');
+  assert.match(own.suggested_query_note, /Only with the language filter Englisch/);
+});

@@ -355,7 +355,7 @@ function longSReadings(word, codes) {
 
 // The model may know better than the lists which language the word is of, and the tool sends a word
 // that it takes for German to outside dictionaries.
-const TOOL_LANGUAGES = ' (for German, or with word_language for French, Latin or Italian; no other language)';
+const TOOL_LANGUAGES = ' (for German, or with word_language for French, Latin, Italian or English; no other language)';
 
 const SPELLING_SCOPES = new Set(['all', 'fulltext', 'title', 'subject']);
 

@@ -220,7 +220,7 @@ test('an unknown French or Latin word gives nothing', () => {
   }
 });
 
-test('every line of the French, Latin and Italian lists is well formed', () => {
+test('every line of the French, Latin, Italian and English lists is well formed', () => {
   const fr = '[a-zàâäçéèêëîïôöùûüÿœæ]{2,40}';
   const la = '(?:l\\??|r|=\\?|=|>):[a-z]*:[a-z]*(?:,[a-z]*)*';
   const wellFormed = {
@@ -231,6 +231,7 @@ test('every line of the French, Latin and Italian lists is well formed', () => {
     'italian-plurals.tsv': /^[a-zàèéìòù]{2,40}(?:\t[a-zàèéìòù]{2,40})*$/,
     'italian-rule-traps.tsv': /^[a-zàèéìòù]{2,40}(?:\t[a-zàèéìòù]{2,40})+$/,
     'italian-spellings.tsv': /^[a-zàèéìòù]{4,40}(?:\t[a-zàèéìòù]{4,40}(?:,[a-zàèéìòù]{4,40})*)+$/,
+    'english-long-s-traps.tsv': /^[a-z]*f[a-z]+$/,
     'italian-long-s-traps.tsv': /^[a-zàèéìòù]*f[a-zàèéìòù]+$/,
     'latin-spellings.tsv': new RegExp(`^[a-ik-tu-z]{2,40}(?:\\t${la})+$`),
   };

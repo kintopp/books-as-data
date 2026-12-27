@@ -83,7 +83,7 @@
     },
     {
       "name": "sgbr_spelling_variants",
-      "description": "Find further period spellings of a German, French, Latin or Italian word and count what they add."
+      "description": "Find further period spellings of a German, French, Latin, Italian or English word and count what they add."
     },
     {
       "name": "sgbr_guide",

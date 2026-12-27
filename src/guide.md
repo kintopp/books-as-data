@@ -22,7 +22,7 @@ states.
 | Tool | Reach for it when |
 |---|---|
 | `sgbr_search` | The workhorse. An empty query + filters/year range is the idiomatic way to browse a slice. |
-| `sgbr_spelling_variants` | After a search on a German, French, Latin or Italian word, when the user wants everything: finds further period spellings and checks what they add. |
+| `sgbr_spelling_variants` | After a search on a German, French, Latin, Italian or English word, when the user wants everything: finds further period spellings and checks what they add. |
 | `sgbr_facet_values` | Survey *before* searching: what languages/libraries/years/genres does a query touch? |
 | `sgbr_facet_breakdown` | Two dimensions at once — reach for it before any manual fan-out. |
 | `sgbr_autocomplete` | Turning a half-remembered word into **search phrases**. Not filter values — for those use `sgbr_facet_values` (topic `historic_spelling`, author names). |
@@ -281,7 +281,7 @@ far more records than `Heirat` alone.
   `candidates`. A single word is sent to the two outside services that host these
   dictionaries, the Idiotikon and the Wörterbuchnetz; the other forms are not.
   Tell the user so before the call, without waiting for an answer, and name the
-  dictionaries when you report the result. For a French, Latin or Italian
+  dictionaries when you report the result. For a French, Latin, Italian or English
   word set `word_language`; it stays on this server.
   Build the next search from `suggested_query`. Forms in `omitted_forms` with the
   reason `query_length` had no room in it: search them in a second query, OR-ed. Read the passages of each `check`
@@ -400,9 +400,9 @@ one word can need more than one of them.
   `show|shew`, `expense|expence`, `surprise|surprize`, `complete|compleat`. *Today*
   was mostly printed *to-day*: `"to day"` finds it, but *from day to day* as well.
 - **Using `sgbr_spelling_variants`:** first search the forms you know, then call it
-  with `word_language` `fr`, `la` or `it` and the dictionary form as `term`. Set the
-  language by the word you mean, whatever a warning guesses, and do not call it for an
-  English word. For French and Italian it adds the plural and its old forms. For
+  with `word_language` `fr`, `la`, `it` or `en` and the dictionary form as `term`. Set the
+  language by the word you mean, whatever a warning guesses. For French, Italian and
+  English it adds the plural and its old forms. For
   Latin, each spelling is one entry with its endings in `inflections`, all counted and
   searched together; nouns and adjectives only. A form that several words share
   (*rei*: *res* or *reus*) is not looked up: `headwords` lists them, so call again
@@ -415,9 +415,10 @@ one word can need more than one of them.
   Italian words with their article) are no other spellings either.
 - **The warning on a search for one bare word** holds, for these languages, only the
   readings of its long s and the forms with an article: no endings and no period
-  spellings. An Italian word needs a `language` filter as well (`Italienisch`): the
-  collection has few Italian books, and Latin or French ones hold many of the same
-  forms.
+  spellings. An English word has no warning of its own: a search without a language
+  filter may show the one for German words, which you then ignore. An Italian or English word needs a `language`
+  filter as well (`Italienisch`, `Englisch`): the collection has few such books, and
+  others hold many of the same forms.
 - **Titles:** try the Latin title of a work when the vernacular one comes up empty.
 
 ## OCR text

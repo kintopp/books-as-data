@@ -3,6 +3,7 @@
 
 import { germanLongS, ruleForms, tzAsSz } from './spelling_rules.js';
 import { elidedForms, frenchRuleForms } from './spelling_rules_fr.js';
+import { englishSpellings } from './spelling_rules_en.js';
 import { italianElided, italianSpellings } from './spelling_rules_it.js';
 import { italianFacts, latinHeadwords, latinSpellings, listedSpellings, longSKept, longSMisread, withLigatures } from './spelling_list.js';
 import { SPELLING_LONG_S_BEFORE, SPELLING_MAX_RULE_FORMS, SPELLING_OCR_SURE_LETTERS } from '../config.js';
@@ -152,6 +153,19 @@ function italian(term, yearFrom, used, fullText) {
   return { ...all, suggestions: [...all.suggestions, ...elided] };
 }
 
+// One entry per rule, with all the endings. The rules hold closed lists, so no form needs a trap table.
+function english(term, yearFrom, used) {
+  const lower = term.toLowerCase();
+  const cased = (f) => (term.charAt(0) === lower.charAt(0) ? f : f.charAt(0).toUpperCase() + f.slice(1));
+  const suggestions = englishSpellings(lower).map(({ forms, rules, group }) => (
+    { forms: forms.map(cased), origin: ['rule'], rules, group, listed: null, pastCap: false }));
+  const found = { suggestions, traps: new Set(), listed: false, headwords: [] };
+  if (yearFrom >= SPELLING_LONG_S_BEFORE) return found;
+  const printed = printedForms(term, used, found);
+  const read = { ...found, suggestions: [...suggestions, ...ofOcr(longSMisread(printed, 'en'), 'ocr_long_s')] };
+  return withLongS(printed, read, longSKept);
+}
+
 // `article` finds a term given with its article; `elided` names the articles in a report.
 // `elisionIsProof`: a form with its article shows the language by itself. `trustsFilter`: where the caller's
 // language filter holds this language only, a form is kept whatever its share is without the filter. For a language with
@@ -164,4 +178,5 @@ export const SPELLING_LANGUAGES = Object.freeze({
     name: 'Italian', facet: /^italienisch$/i, dictionaries: false, suggest: italian, trustsFilter: true,
     article: /^(?:[ld]|un|gl|(?:de|a|da|ne|su)(?:ll|gl))'(.+)$/i, elided: "l', d', dell' and the like",
   }),
+  en: Object.freeze({ name: 'English', facet: /^englisch$/i, dictionaries: false, suggest: english, trustsFilter: true }),
 });

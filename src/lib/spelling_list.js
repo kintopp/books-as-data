@@ -13,7 +13,7 @@ const FILES = Object.freeze({
 });
 const LATIN_FILE = 'latin-spellings.tsv';
 const FRENCH_WORDS = 'french-words.tsv';
-const LONG_S_TRAPS = Object.freeze({ la: 'latin-long-s-traps.tsv', fr: 'french-long-s-traps.tsv', it: 'italian-long-s-traps.tsv' });
+const LONG_S_TRAPS = Object.freeze({ la: 'latin-long-s-traps.tsv', fr: 'french-long-s-traps.tsv', it: 'italian-long-s-traps.tsv', en: 'english-long-s-traps.tsv' });
 
 /** The word lists, as they appear in a form's `origin`. */
 export const LIST_NAMES = Object.freeze([...Object.values(FILES).flatMap((f) => Object.keys(f.lists)), 'latin', 'liita']);
@@ -134,7 +134,7 @@ const longSTraps = new Map();
 /**
  * The f-forms of all `forms`, without those that are words of the language themselves (fero for sero).
  * @param {string[]} forms  printed strings of one word
- * @param {'la'|'fr'|'it'} language
+ * @param {'la'|'fr'|'it'|'en'} language
  * @returns {string[]}
  */
 export function longSMisread(forms, language) {

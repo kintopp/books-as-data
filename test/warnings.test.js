@@ -410,8 +410,8 @@ test('each query tool output schema accepts a warnings array', () => {
 
 // --- detectSpellingWarnings ----------------------------------------------------
 
-const SPELLING_WARNING = 'No records for this single word, which is not proof of absence: the index does no spelling normalisation. If this is a German word: books of before 1900 often spell it differently (Thal for Tal, Arzney for Arznei, Gefängniß for Gefängnis). OR the period spellings (sgbr_guide topic historic_spelling) before concluding the collection lacks it. If that finds little, sgbr_spelling_variants (for German, or with word_language for French, Latin or Italian; no other language) looks for further spellings.';
-const SPELLING_HINT = 'Period spellings may find more records. If this is a German word: books of before 1900 spell many words differently. Search again with the period spellings you know OR-ed in. For a thorough search, sgbr_spelling_variants (for German, or with word_language for French, Latin or Italian; no other language) then finds further ones. Skip both if the user has asked for the modern word alone.';
+const SPELLING_WARNING = 'No records for this single word, which is not proof of absence: the index does no spelling normalisation. If this is a German word: books of before 1900 often spell it differently (Thal for Tal, Arzney for Arznei, Gefängniß for Gefängnis). OR the period spellings (sgbr_guide topic historic_spelling) before concluding the collection lacks it. If that finds little, sgbr_spelling_variants (for German, or with word_language for French, Latin, Italian or English; no other language) looks for further spellings.';
+const SPELLING_HINT = 'Period spellings may find more records. If this is a German word: books of before 1900 spell many words differently. Search again with the period spellings you know OR-ed in. For a thorough search, sgbr_spelling_variants (for German, or with word_language for French, Latin, Italian or English; no other language) then finds further ones. Skip both if the user has asked for the modern word alone.';
 
 // Lawine and Hebamme are not in the word list, Heirat and Zeugnis are.
 test('a zero for one bare word warns in every spelling-relevant scope', () => {
@@ -459,10 +459,10 @@ test('one bare word with hits gets the hint while the search can reach German be
 test('a word the list knows gets a ready query with its printed spellings', () => {
   const base = { query: ' Heirat ', scope: 'all' };
   assert.deepEqual(detectSpellingWarnings(base, 3), [
-    'Period spellings may find more records. If this is a German word: books of 1700–1899 also print it as in: Heirat|Heirath|Heyrath|Heurath — search again with that query, leaving out any form with another meaning; for a thorough search, sgbr_spelling_variants (for German, or with word_language for French, Latin or Italian; no other language) then finds further ones. Skip both if the user has asked for the modern word alone.',
+    'Period spellings may find more records. If this is a German word: books of 1700–1899 also print it as in: Heirat|Heirath|Heyrath|Heurath — search again with that query, leaving out any form with another meaning; for a thorough search, sgbr_spelling_variants (for German, or with word_language for French, Latin, Italian or English; no other language) then finds further ones. Skip both if the user has asked for the modern word alone.',
   ]);
   assert.deepEqual(detectSpellingWarnings(base, 0), [
-    'No records for this single word, which is not proof of absence: the index does no spelling normalisation. If this is a German word: books of 1700–1899 also print it as in: Heirat|Heirath|Heyrath|Heurath — search with that query, leaving out any form with another meaning, before concluding the collection lacks it. If that finds little, sgbr_spelling_variants (for German, or with word_language for French, Latin or Italian; no other language) looks for further spellings.',
+    'No records for this single word, which is not proof of absence: the index does no spelling normalisation. If this is a German word: books of 1700–1899 also print it as in: Heirat|Heirath|Heyrath|Heurath — search with that query, leaving out any form with another meaning, before concluding the collection lacks it. If that finds little, sgbr_spelling_variants (for German, or with word_language for French, Latin, Italian or English; no other language) looks for further spellings.',
   ]);
   assert.deepEqual(detectSpellingWarnings({ ...base, year_from: 1850 }, 3), []);
   assert.deepEqual(detectSpellingWarnings({ ...base, filters: { language: ['Französisch'] } }, 0), []);
@@ -522,7 +522,7 @@ test('an English or Italian word outside the lists is advised as German only on 
     for (const total of [3, 0]) {
       const [w] = detectSpellingWarnings({ query, scope: 'all' }, total);
       assert.match(w, /If this is a German word: /, query);
-      assert.match(w, /sgbr_spelling_variants \(for German, or with word_language for French, Latin or Italian; no other language\)/, query);
+      assert.match(w, /sgbr_spelling_variants \(for German, or with word_language for French, Latin, Italian or English; no other language\)/, query);
     }
   }
 });
