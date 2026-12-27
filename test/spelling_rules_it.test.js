@@ -40,7 +40,7 @@ test('plurals follow the endings, and the list has those that do not', () => {
   const plurals = (w) => italianFacts(w).plurals ?? regularPlurals(w);
   for (const [w, expected] of [
     ['arte', ['arti']], ['musica', ['musiche']], ['lago', ['laghi']], ['medico', ['medici']], ['provincia', ['province', 'provincie']], ['università', []],
-    ['uomo', ['uomini']], ['problema', ['problemi']], ['teologo', ['teologi']], ['lista', ['liste']], ['principio', ['principi']], ['zio', ['zii']],
+    ['uomo', ['uomini']], ['problema', ['problemi']], ['teologo', ['teologi']], ['lista', ['liste']], ['principio', ['principi']], ['zio', ['zii']], ['partner', []],
   ]) assert.deepEqual(plurals(w), expected, w);
 });
 

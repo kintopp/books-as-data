@@ -54,7 +54,8 @@ const pluralLines = [];
 const trapLines = [];
 const longS = new Set();
 for (const [word, known] of [...plurals].sort(([a], [b]) => (a < b ? -1 : 1))) {
-  const real = [...known].filter((p) => p !== word).sort();
+  // Foreign plurals (partners, hobbies) mostly find foreign words.
+  const real = [...known].filter((p) => p !== word && /[aeiouàèéìòù]$/.test(p)).sort();
   // The rules make the -ii of principii themselves, beside principi.
   const ruled = regularPlurals(word);
   const madeAnyway = /.{3}io$/.test(word) ? [`${word.slice(0, -2)}ii`] : [];
