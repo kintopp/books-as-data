@@ -410,8 +410,8 @@ test('each query tool output schema accepts a warnings array', () => {
 
 // --- detectSpellingWarnings ----------------------------------------------------
 
-const SPELLING_WARNING = 'No records for this single word, which is not proof of absence: the index does no spelling normalisation, and pre-1900 German often spells a word differently (Thal for Tal, Arzney for Arznei, Gefängniß for Gefängnis). OR the period spellings (sgbr_guide topic historic_spelling) before concluding the collection lacks it. If that finds little, sgbr_spelling_variants looks for further spellings.';
-const SPELLING_HINT = 'Period spellings may find more records: pre-1900 German spells many words differently. Search again with the period spellings you know OR-ed in. For a thorough search, sgbr_spelling_variants then finds further ones. Skip both if the user has asked for the modern word alone.';
+const SPELLING_WARNING = 'No records for this single word, which is not proof of absence: the index does no spelling normalisation. If this is a German word: books of before 1900 often spell it differently (Thal for Tal, Arzney for Arznei, Gefängniß for Gefängnis). OR the period spellings (sgbr_guide topic historic_spelling) before concluding the collection lacks it. If that finds little, sgbr_spelling_variants (for German, or with word_language for French or Latin; no other language) looks for further spellings.';
+const SPELLING_HINT = 'Period spellings may find more records. If this is a German word: books of before 1900 spell many words differently. Search again with the period spellings you know OR-ed in. For a thorough search, sgbr_spelling_variants (for German, or with word_language for French or Latin; no other language) then finds further ones. Skip both if the user has asked for the modern word alone.';
 
 // Lawine and Hebamme are not in the word list, Heirat and Zeugnis are.
 test('a zero for one bare word warns in every spelling-relevant scope', () => {
@@ -459,10 +459,10 @@ test('one bare word with hits gets the hint while the search can reach German be
 test('a word the list knows gets a ready query with its printed spellings', () => {
   const base = { query: ' Heirat ', scope: 'all' };
   assert.deepEqual(detectSpellingWarnings(base, 3), [
-    'Period spellings may find more records. German books of 1700–1899 also print this word as in: Heirat|Heirath|Heyrath|Heurath — search again with that query, leaving out any form with another meaning; for a thorough search, sgbr_spelling_variants then finds further ones. Skip both if the user has asked for the modern word alone.',
+    'Period spellings may find more records. If this is a German word: books of 1700–1899 also print it as in: Heirat|Heirath|Heyrath|Heurath — search again with that query, leaving out any form with another meaning; for a thorough search, sgbr_spelling_variants (for German, or with word_language for French or Latin; no other language) then finds further ones. Skip both if the user has asked for the modern word alone.',
   ]);
   assert.deepEqual(detectSpellingWarnings(base, 0), [
-    'No records for this single word, which is not proof of absence: the index does no spelling normalisation, and German books of 1700–1899 also print this word as in: Heirat|Heirath|Heyrath|Heurath — search with that query, leaving out any form with another meaning, before concluding the collection lacks it. If that finds little, sgbr_spelling_variants looks for further spellings.',
+    'No records for this single word, which is not proof of absence: the index does no spelling normalisation. If this is a German word: books of 1700–1899 also print it as in: Heirat|Heirath|Heyrath|Heurath — search with that query, leaving out any form with another meaning, before concluding the collection lacks it. If that finds little, sgbr_spelling_variants (for German, or with word_language for French or Latin; no other language) looks for further spellings.',
   ]);
   assert.deepEqual(detectSpellingWarnings({ ...base, year_from: 1850 }, 3), []);
   assert.deepEqual(detectSpellingWarnings({ ...base, filters: { language: ['Französisch'] } }, 0), []);
@@ -510,6 +510,23 @@ test('a French or Latin word with a long s gets both readings of it, by the filt
   assert.equal(queryIn({ query: 'quaestio', scope, filters: { language: ['Latein'] } }), 'quaestio|quæstio|quaeftio|quæftio|quaeſtio|quæſtio');
 });
 
+test('without a filter, a word of the Latin list may be Italian, and only a Latin one is sent to the tool', () => {
+  const hint = (args) => detectSpellingWarnings({ query: 'storia', scope: 'all', ...args }, 3)[0];
+  assert.match(hint({}), /^If this is a Latin or Italian word: .*storia\|ftoria\|ſtoria.*For a thorough search on a Latin word, sgbr_spelling_variants with word_language "la"/);
+  assert.match(hint({ filters: { language: ['Latein'] } }), /^If this is a Latin word: .*For a thorough search, sgbr/);
+  assert.match(detectSpellingWarnings({ query: 'maisons', scope: 'all' }, 3)[0], /^If this is a French word/);
+});
+
+test('an English or Italian word outside the lists is advised as German only on condition', () => {
+  for (const query of ['history', 'chiesa', 'honour']) {
+    for (const total of [3, 0]) {
+      const [w] = detectSpellingWarnings({ query, scope: 'all' }, total);
+      assert.match(w, /If this is a German word: /, query);
+      assert.match(w, /sgbr_spelling_variants \(for German, or with word_language for French or Latin; no other language\)/, query);
+    }
+  }
+});
+
 test('a French word that takes an elided article gets those forms, at any date and beside the long s', () => {
   const French = { scope: 'all', filters: { language: ['Französisch'] } };
   assert.deepEqual(detectSpellingWarnings({ ...French, query: 'horlogerie', year_from: 1850 }, 3), [
@@ -534,7 +551,7 @@ test('no f-form that is a word of its own, or too short, is put in the query', (
   assert.equal(queryIn({ ...French, query: 'sang' }), 'sang|ſang');
   // Forte is a Latin word as well: one of the two languages is enough.
   assert.equal(queryIn({ ...French, query: 'sorte', filters: { language: ['Latein', 'Französisch'] } }), 'sorte|ſorte');
-  for (const query of ['Reise', 'Haus', 'Statue', 'Gesundheit', 'Post', 'Saison']) assert.doesNotMatch(detectSpellingWarnings({ query, scope: 'all' }, 3)[0], /Reife|French|Latin/, query);
+  for (const query of ['Reise', 'Haus', 'Statue', 'Gesundheit', 'Post', 'Saison']) assert.doesNotMatch(detectSpellingWarnings({ query, scope: 'all' }, 3)[0], /Reife|this is a (French|Latin)/, query);
 });
 
 test('the French and Latin hint stays away where the long s does not matter', () => {
@@ -544,7 +561,7 @@ test('the French and Latin hint stays away where the long s does not matter', ()
     { ...base, filters: { language: ['Italienisch'] } }, { ...base, filters: { language: ['Französisch', 'Italienisch'] } },
   ]) assert.deepEqual(detectSpellingWarnings(args, 3), [], JSON.stringify(args));
   assert.ok(queryIn({ ...base, year_from: 1819 }));
-  assert.doesNotMatch(detectSpellingWarnings({ query: 'possessio', scope: 'all', exclude: { language: ['Latein'] } }, 3)[0], /Latin/);
+  assert.doesNotMatch(detectSpellingWarnings({ query: 'possessio', scope: 'all', exclude: { language: ['Latein'] } }, 3)[0], /this is a Latin/);
 });
 
 test('a short word gets no spelling that only a few texts print', () => {

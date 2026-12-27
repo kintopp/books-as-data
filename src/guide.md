@@ -264,7 +264,9 @@ far more records than `Heirat` alone.
   list behind it has gaps, dialect forms above all: a word without such a query
   may still have other spellings. For a French or Latin word, the warning
   holds only the readings of its long s and the French forms with *l'* and *d'*, no
-  endings and no period spellings.
+  endings and no period spellings. The warning only guesses the language from its word
+  lists. Set `word_language` by the word you mean, and do not call the tool for an
+  English or Italian word.
 - First search with the spellings you know, OR-ed. For an overview that is
   usually enough. When the user wants everything, or a dialect or early form is
   likely, call `sgbr_spelling_variants` with the word, and the forms you searched

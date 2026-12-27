@@ -324,7 +324,9 @@ function frenchLatinHint(word, args, total) {
   const codes = hintLanguages(word, args);
   const elides = codes.includes('fr') && canElide(word);
   if (!codes.length || !(hasLongS || elides)) return null;
-  const names = codes.map((c) => HINT_LANGUAGES[c].name).join(' or ');
+  // Many Italian words are in the Latin list too (storia, causa), and their long s reads the same.
+  const orItalian = codes.join() === 'la' && !args.filters?.language?.length;
+  const names = `${codes.map((c) => HINT_LANGUAGES[c].name).join(' or ')}${orItalian ? ' or Italian' : ''}`;
   const { misread, readings } = hasLongS ? longSReadings(word, codes) : { misread: [], readings: [word] };
   const query = [...readings, ...(elides ? elidedForms(readings, word) : [])].join('|');
   const why = [
@@ -333,7 +335,7 @@ function frenchLatinHint(word, args, total) {
   ].filter(Boolean).join('; and ');
   return (total > 0 ? '' : 'No records for this single word, which is not proof of absence. ')
     + `If this is a ${names} word: ${why}. Search again with: ${query}${misread.length ? ' (the f is a misreading: quote the word with s)' : ''}. `
-    + `For a thorough search, sgbr_spelling_variants with word_language ${codes.map((c) => `"${c}"`).join(' or ')} then finds its endings and period spellings. `
+    + `For a thorough search${orItalian ? ' on a Latin word' : ''}, sgbr_spelling_variants with word_language ${codes.map((c) => `"${c}"`).join(' or ')} then finds its endings and period spellings. `
     + 'Skip both if the user has asked for this spelling alone.';
 }
 
@@ -343,6 +345,10 @@ function longSReadings(word, codes) {
     : printed.filter((w) => codes.every((c) => longSMisread([w], c).length)).flatMap((w) => longSMisread([w], codes[0]));
   return { misread, readings: [...new Set([...printed, ...misread, ...printed.map(longSKept)])] };
 }
+
+// The model may know better than the lists which language the word is of, and the tool sends a word
+// that it takes for German to outside dictionaries.
+const TOOL_LANGUAGES = ' (for German, or with word_language for French or Latin; no other language)';
 
 const SPELLING_SCOPES = new Set(['all', 'fulltext', 'title', 'subject']);
 
@@ -372,31 +378,31 @@ export function detectSpellingWarnings(args, total, check) {
     const query = printedQuery(word, args.scope);
     if (query) {
       return [
-        `Period spellings may find more records. German books of 1700–1899 also print this word as in: ${query} ` +
+        `Period spellings may find more records. If this is a German word: books of 1700–1899 also print it as in: ${query} ` +
         '— search again with that query, leaving out any form with another meaning; for a thorough search, ' +
-        'sgbr_spelling_variants then finds further ones. Skip both if the user has asked for the modern word alone.',
+        `sgbr_spelling_variants${TOOL_LANGUAGES} then finds further ones. Skip both if the user has asked for the modern word alone.`,
       ];
     }
     return [
-      'Period spellings may find more records: pre-1900 German spells many words differently. ' +
+      'Period spellings may find more records. If this is a German word: books of before 1900 spell many words differently. ' +
       `Search again with the period spellings you know OR-ed in.${longSAdvice(word, args.scope)} For a thorough search, ` +
-      'sgbr_spelling_variants then finds further ones. Skip both if the user has asked for the modern word alone.',
+      `sgbr_spelling_variants${TOOL_LANGUAGES} then finds further ones. Skip both if the user has asked for the modern word alone.`,
     ];
   }
   const query = printedQuery(word, args.scope);
   if (query) {
     return [
-      'No records for this single word, which is not proof of absence: the index does no spelling normalisation, ' +
-      `and German books of 1700–1899 also print this word as in: ${query} ` +
+      'No records for this single word, which is not proof of absence: the index does no spelling normalisation. ' +
+      `If this is a German word: books of 1700–1899 also print it as in: ${query} ` +
       '— search with that query, leaving out any form with another meaning, before concluding the collection lacks it. ' +
-      'If that finds little, sgbr_spelling_variants looks for further spellings.',
+      `If that finds little, sgbr_spelling_variants${TOOL_LANGUAGES} looks for further spellings.`,
     ];
   }
   return [
-    'No records for this single word, which is not proof of absence: the index does no spelling normalisation, ' +
-    'and pre-1900 German often spells a word differently (Thal for Tal, Arzney for Arznei, Gefängniß for Gefängnis). ' +
+    'No records for this single word, which is not proof of absence: the index does no spelling normalisation. ' +
+    'If this is a German word: books of before 1900 often spell it differently (Thal for Tal, Arzney for Arznei, Gefängniß for Gefängnis). ' +
     `OR the period spellings (sgbr_guide topic historic_spelling) before concluding the collection lacks it.${longSAdvice(word, args.scope)} ` +
-    'If that finds little, sgbr_spelling_variants looks for further spellings.',
+    `If that finds little, sgbr_spelling_variants${TOOL_LANGUAGES} looks for further spellings.`,
   ];
 }
 
