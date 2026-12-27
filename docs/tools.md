@@ -334,7 +334,7 @@ The research guidance for the other tools, one topic per call: what the collecti
 ### Tool description
 
 <!-- generated:sgbr_guide:description -->
-> How to search Books as Data well: read it before your first search. Read one topic at a time. Topics: overview, collection, query_syntax, historic_spelling, ocr_text, facets, evidence, ordering_and_scale, patterns, collection_scale, citing_pages, cross_tabs, foldouts. Start with overview, then read the topics the question needs; each result names the others.
+> How to search Books as Data well: read it before your first search. Read one topic at a time. Topics: overview, collection, query_syntax, historic_spelling, spelling_in_other_languages, ocr_text, facets, evidence, ordering_and_scale, patterns, collection_scale, citing_pages, cross_tabs, foldouts. Start with overview, then read the topics the question needs; each result names the others.
 <!-- /generated -->
 
 ### Parameters
@@ -342,5 +342,5 @@ The research guidance for the other tools, one topic per call: what the collecti
 <!-- generated:sgbr_guide:parameters -->
 | Param | Type | Default | Description |
 |---|---|---|---|
-| `topic` | enum: `overview` · `collection` · `query_syntax` · `historic_spelling` · `ocr_text` · `facets` · `evidence` · `ordering_and_scale` · `patterns` · `collection_scale` · `citing_pages` · `cross_tabs` · `foldouts` | `overview` | Topic to read: overview (Overview), collection (Collection), query_syntax (Query syntax), historic_spelling (Historic spelling), ocr_text (OCR text), facets (Facets), evidence (Evidence), ordering_and_scale (Ordering and scale), patterns (Patterns), collection_scale (Collection scale), citing_pages (Citing pages), cross_tabs (Cross-tabs), foldouts (Foldouts). Default overview |
+| `topic` | enum: `overview` · `collection` · `query_syntax` · `historic_spelling` · `spelling_in_other_languages` · `ocr_text` · `facets` · `evidence` · `ordering_and_scale` · `patterns` · `collection_scale` · `citing_pages` · `cross_tabs` · `foldouts` | `overview` | Topic to read: overview (Overview), collection (Collection), query_syntax (Query syntax), historic_spelling (Historic spelling), spelling_in_other_languages (Spelling in other languages), ocr_text (OCR text), facets (Facets), evidence (Evidence), ordering_and_scale (Ordering and scale), patterns (Patterns), collection_scale (Collection scale), citing_pages (Citing pages), cross_tabs (Cross-tabs), foldouts (Foldouts). Default overview |
 <!-- /generated -->
