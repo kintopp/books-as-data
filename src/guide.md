@@ -279,17 +279,17 @@ form alone — and that ratio worsens the further back you go.
   contributor of matching records, not just people named X, and its counts are
   scoped to your query — take the form from the facet, the count from
   `sgbr_search`; see topic `facets`.)
-- **Latin and French words with an s, in books of before about 1820:** roman type
+- **Latin, French, Italian and English words with an s, in books of before about 1820:** roman type
   printed a long s (ſ) that the OCR reads as f or keeps as ſ, and full-text search
   matches neither with s. OR both forms, with every s but a final one changed:
   `possessio|poffeffio|poſſeſſio`, `raison|raifon|raiſon`. Without them many of the
   older books are missed. Leave out the f-form where it is a word of its own (Latin
-  *sero*/*fero*); the ſ-form never is. Quote the word with s.
+  *sero*/*fero*, English *same*/*fame*, *sound*/*found*); the ſ-form never is. Quote the word with s.
 - **German words with an s, in books of any year up to 1900:** the OCR of Fraktur
   seldom reads ſ as f, but sometimes keeps it. When the user wants everything, OR the
   ſ-form in full text: `Verfassung|Verfaſſung`. An s at the end of a word or of a
   part of it stays: `Geſchichtsbuch`.
-- **Latin words with *ae* or *oe* and French words with *œ*, in books of any year:** the
+- **Latin and English words with *ae* or *oe* and French words with *œ*, in books of any year:** the
   full text often has the pair as one letter (*æ*, *œ*), and full-text search does not
   match the two. OR both, in endings too: `naturae|naturæ`, `coeur|cœur`. If the word
   also has an s, most books of before about 1820 need both changes at once:
@@ -301,6 +301,18 @@ form alone — and that ratio worsens the further back you go.
   also has a long s, its other readings need them too (`l'hiftoire|l'hiſtoire`). Type the
   straight apostrophe ('): the curly one (’) finds almost nothing. In titles the bare word
   finds them all, except on fold-out plates.
+- **Italian words, in books of any year:** OR *j* for an *i* between vowels, at the
+  start and in the plural of words in *-io*, which also ends in *-ii*
+  (`gennaio|gennajo`, `ieri|jeri`, `studi|studj|studii`). Other shifts:
+  `ufficio|uffizio|officio`, `pubblico|publico`, `immagine|imagine`, and *perchè* for
+  *perché*. Search singular and plural.
+- **English words, in books of any year:** OR the British and the American form, since
+  the collection has books from both (`colour|color`, `civilisation|civilization`),
+  and `connection|connexion`, `encyclopaedia|encyclopædia|encyclopedia`. Add a
+  `language` filter: *color* is a Latin and a Spanish word too. Mostly before 1800, also
+  *-ick* (`public|publick`), `show|shew`, `expense|expence`, `surprise|surprize`,
+  `complete|compleat`. *Today* was mostly printed *to-day*: `"to day"` finds it, but
+  *from day to day* as well.
 
 ## OCR text
 
