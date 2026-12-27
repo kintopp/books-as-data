@@ -172,7 +172,7 @@ export function registerSearchTool(server) {
       });
       const check = await checkFilterValues(args, shaped.structured.total, { signal: ctx?.mcpReq?.signal });
       const warnings = [
-        ...detectQueryWarnings(args.query),
+        ...detectQueryWarnings(args.query, args.scope),
         ...detectUnknownValueWarnings(check),
         ...detectVocabularyWarnings(args, shaped.structured.total, check),
         ...shortPageWarnings(shaped.structured),

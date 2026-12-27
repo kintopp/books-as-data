@@ -104,6 +104,25 @@ test('does not mistake a URL scheme or a time for field:value', () => {
   assert.deepEqual(detectQueryWarnings('12:30'), []); // digit-led, not a field
 });
 
+// --- detectQueryWarnings: curly apostrophe --------------------------------------
+
+test('flags a curly apostrophe where full text is searched, and gives the straight form', () => {
+  for (const scope of ['all', 'fulltext']) {
+    for (const q of ['l’histoire', '"l’histoire de France"', 'histoire|l’histoire']) {
+      const w = detectQueryWarnings(q, scope);
+      assert.equal(w.length, 1, `expected one warning for ${q} in ${scope}`);
+      assert.match(w[0], /curly apostrophe.*Search again.*l'histoire/);
+    }
+  }
+});
+
+test('does not flag a straight or lone apostrophe, a form that is there with the straight one, or a catalogue scope', () => {
+  for (const q of ["l'histoire", '’', 'Voss’ Luise', "l’histoire|L'Histoire"]) {
+    assert.deepEqual(detectQueryWarnings(q, 'all'), [], q);
+  }
+  for (const scope of ['title', 'author', undefined]) assert.deepEqual(detectQueryWarnings('l’histoire', scope), [], scope);
+});
+
 test('does not flag colons inside a quoted phrase', () => {
   assert.deepEqual(detectQueryWarnings('"Basel: a history"'), []);
 });

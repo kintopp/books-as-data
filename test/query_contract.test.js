@@ -140,7 +140,7 @@ test('live: the elision contract — book titles split at the apostrophe, full t
   assert.equal(books, 0, `${books} book titles have l'histoire and are not found by histoire: the guide says none are lost`);
   assert.ok(fulltext > 100, `full text now splits at the apostrophe (${fulltext} records only by l'histoire): drop the elision guidance`);
   assert.ok(foldouts > 0, 'foldout titles now split at the apostrophe: drop the exception in the guide');
-  assert.ok(curly < straight / 100, `the curly apostrophe now works in full text (${curly} vs ${straight}): drop the warning in the guide`);
+  assert.ok(curly < straight / 100, `the curly apostrophe now works in full text (${curly} vs ${straight}): drop the warning in the guide and in warnings.js`);
 });
 
 // --- diacritics: folded per scope AND per record family --------------------------

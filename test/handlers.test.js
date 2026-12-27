@@ -200,6 +200,15 @@ test('search: echoes narrowing as applied_filters and compiles the filter clause
   });
 });
 
+test('search and facet values: the curly-apostrophe warning follows the scope', async () => {
+  serve({ graphql: { Search: { search: searchPayload([]) }, FacetFilter: { facetFiltered: facetPayload('library', [['Bern, UB', 5]]) } } });
+  for (const [tool, args] of [[search, SEARCH_ARGS], [facetValues, FACET_ARGS]]) {
+    const warned = async (scope) => ((await tool({ ...args, query: 'l’histoire', scope }, { mcpReq: {} }))
+      .structuredContent.warnings ?? []).some((w) => /curly apostrophe/.test(w));
+    assert.deepEqual([await warned('all'), await warned('title')], [true, false]);
+  }
+});
+
 test('search: attaches query-misuse warnings to BOTH channels', async () => {
   serve({ graphql: { Search: { search: searchPayload([], { totalCount: 0 }) } } });
   const res = await search({ ...SEARCH_ARGS, query: 'Basel AND Bern' }, { mcpReq: {} });

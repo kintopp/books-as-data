@@ -12,7 +12,7 @@ books, so treat every figure as an order of magnitude, and re-derive current
 numbers with `sgbr_facet_values` when they matter.
 
 The server appends `⚠` warnings. Query-shape and vocabulary warnings (boolean
-words, `field:value`, a stale or unknown filter value), an `sgbr_facet_values` facet
+words, `field:value`, a curly apostrophe, a stale or unknown filter value), an `sgbr_facet_values` facet
 clashing with its own filter, and a search page past the last one mean the
 numbers answer a different question: fix the call and re-issue it. Every other `⚠` note (image sizing, a short page, locate
 coverage, facet integrity, an `sgbr_facet_breakdown` axis you also filter)
