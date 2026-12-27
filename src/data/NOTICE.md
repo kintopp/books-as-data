@@ -72,6 +72,7 @@ Adapted from [Morph-it!](https://docs.sslmit.unibo.it/doku.php?id=resources:morp
 Source and files: [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/) (the source also under the GNU LGPL).
 
 **Changes made.** Only single facts on nouns and adjectives were taken over, worked out from its forms, lemmas and plurals.
+Where two nouns share a plural, or a verb form looks like a misread long s, counts from the library's own books decided.
 
 **Format.** Fields separated by tabs.
 

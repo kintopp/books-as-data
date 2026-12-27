@@ -17,6 +17,19 @@ const { values, positionals: [source] } = parseArgs({ allowPositionals: true, op
 if (!source) throw new Error('usage: build-spellings-it.mjs <morph-it_048.txt> [--out DIR]');
 const out = resolve(values.out ?? join(dirname(fileURLToPath(import.meta.url)), '../src/data'));
 
+const countsOf = (name) => new Map(readFileSync(new URL(name, import.meta.url), 'utf8').split('\n')
+  .filter((l) => l && !l.startsWith('#')).map((l) => l.split('\t')).map(([word, ...n]) => [word, n.map(Number)]));
+// A shared plural counts as the word's own where the other nouns together are in at most this share of its records.
+const MAX_OTHER_NOUNS = 0.2;
+const nounCounts = countsOf('./italian-noun-counts.tsv');
+const isMostly = (word, rivals) => [word, ...rivals].every((w) => nounCounts.has(w))
+  && rivals.reduce((n, w) => n + nounCounts.get(w)[0], 0) <= nounCounts.get(word)[0] * MAX_OTHER_NOUNS;
+// As for French (build-spellings-fr.mjs): a form that hardly any book of after 1850 prints is a misread long s.
+const ALL_RECORDS = { early: 3481, late: 6982 };
+const MAX_LATE_SHARE = 0.03;
+const misreadOnly = new Set([...countsOf('./italian-long-s-counts.tsv')]
+  .filter(([, [early, late]]) => late / ALL_RECORDS.late <= (early / ALL_RECORDS.early) * MAX_LATE_SHARE).map(([form]) => form));
+
 const isWord = (w) => /^[a-zàèéìòù]{2,40}$/.test(w);
 const lemmas = new Map(); // form -> every lemma it belongs to
 const nouns = new Map(); // form -> its nouns; an adjective beside a noun (noto, nota) is no other word
@@ -33,7 +46,8 @@ for (const line of readFileSync(source, 'latin1').split('\n')) {
   if (noun ? tag.endsWith(':p') : tag.endsWith('+m+p')) plurals.get(lemma).add(form);
 }
 
-const others = (map, form, word) => [...(map.get(form) ?? [])].some((l) => l !== word);
+const others = (map, form, word) => [...(map.get(form) ?? [])].filter((l) => l !== word);
+const isShared = (form, word) => others(nouns, form, word).length > 0 && !isMostly(word, others(nouns, form, word));
 // Where the changed form is a word of its own too, it is nearly always this one (annuncio, annunzio).
 const SAME = new Set(['cio_zio', 'zio_cio', 'ist_inst', 'uffi_offi']);
 const pluralLines = [];
@@ -49,11 +63,11 @@ for (const [word, known] of [...plurals].sort(([a], [b]) => (a < b ? -1 : 1))) {
   if (known.size && !isRight) pluralLines.push([word, ...real].join('\t'));
   const entries = italianSpellings(word, known.size && !isRight ? real : ruled);
   const trapped = entries.flatMap(({ forms, rules, group }) => forms.filter((f) => (
-    group === 'change' ? !SAME.has(rules[0]) && others(lemmas, f, word) : rules[0] === 'plural' && others(nouns, f, word))));
+    group === 'change' ? !SAME.has(rules[0]) && others(lemmas, f, word).length > 0 : rules[0] === 'plural' && isShared(f, word))));
   if (trapped.length) trapLines.push([word, ...trapped].join('\t'));
   for (const form of [word, ...entries.flatMap((e) => e.forms)]) {
     const misread = longSAsF(form);
-    if (misread !== form && lemmas.has(misread)) longS.add(misread);
+    if (misread !== form && lemmas.has(misread) && !misreadOnly.has(misread)) longS.add(misread);
   }
 }
 const write = (name, lines) => {

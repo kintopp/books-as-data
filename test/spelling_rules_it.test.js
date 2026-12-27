@@ -45,8 +45,9 @@ test('plurals follow the endings, and the list has those that do not', () => {
 test('a form that is another word is known, one that only a related adjective has is not', () => {
   assert.ok(italianFacts('parto').traps.has('parti'));
   assert.ok(italianFacts('principio').traps.has('principi'));
+  assert.ok(italianFacts('arto').traps.has('arti') && !italianFacts('arte').traps.has('arti'), 'arti is nearly always of arte');
   for (const [w, f] of [['nota', 'note'], ['annuncio', 'annunzio'], ['ufficio', 'officio']]) assert.ok(!italianFacts(w).traps.has(f), f);
-  assert.deepEqual(longSMisread(['storia', 'sorte', 'possesso'], 'it'), ['ftoria', 'poffeffo'], 'forte is a word');
+  assert.deepEqual(longSMisread(['storia', 'sorte', 'possesso', 'sogno'], 'it'), ['ftoria', 'poffeffo', 'fogno'], 'forte is a word; fogno hardly one');
 });
 
 test('a plural takes d\' only, un\' no word in -o, and sull\' shares the long s of the word', () => {
