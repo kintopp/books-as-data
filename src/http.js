@@ -16,6 +16,7 @@ import { parseAllowedOrigins, isAllowedOrigin, allowedHosts, isAllowedHost, bind
 import { SERVER_NAME, SERVER_VERSION } from './config.js';
 import {
   HTTP_PORT, HTTP_MAX_BODY_BYTES, HTTP_RESPONSE_TIMEOUT_MS, HTTP_MAX_INFLIGHT,
+  HTTP_MAX_BATCH, HTTP_BODY_TIMEOUT_MS, HTTP_MAX_READING,
   MCP_ALLOWED_ORIGINS, MCP_ALLOWED_HOSTS, MCP_BIND_HOST, RAILWAY_PUBLIC_DOMAIN, GLAMA_CLAIM,
   DEPLOYED_COMMIT, HTTP_BUSY_RETRY_AFTER_S, HTTP_CORS_MAX_AGE_S, HTTP_DRAIN_MS,
 } from './http-config.js';
@@ -92,21 +93,8 @@ const handler = createMcpHandler(() => logInitialize(createServer({ icons })), {
   onerror: (err) => log('error', 'transport error', err),
 });
 
-const handleRequest = toNodeHandler({
-  fetch: async (request, options) => {
-    const response = await handler.fetch(request, options);
-    // Nobody reads a response that arrives after the guard answered, and an unread SSE body
-    // queues keep-alive chunks forever. An already-aborted signal does not tear it down either.
-    if (request.signal.aborted) response.body?.cancel().catch(() => {});
-    return response;
-  },
-}, {
-  maxRequestBodySize: HTTP_MAX_BODY_BYTES,
-  // ECONNRESET is the client dropping the socket while sending its body, not a server failure.
-  onerror: (err) => { if (err.code !== 'ECONNRESET') log('error', 'request failed', err); },
-});
-
-let inflight = 0;
+let inflight = 0; // tool calls being answered
+let reading = 0; // requests whose body is still arriving
 
 function sendJson(res, status, body, headers = {}) {
   if (res.headersSent || res.writableEnded) return;
@@ -135,6 +123,17 @@ function flushOnWriteHead(res) {
   };
 }
 
+const BUSY = { 'Retry-After': String(HTTP_BUSY_RETRY_AFTER_S) };
+
+// What a request asks for: its messages, and the slots it takes. The SDK runs every message of
+// a batch at once, so a slot per request would let one batch take the whole server.
+async function weigh(request) {
+  const body = request.method === 'POST' ? await request.clone().json().catch(() => undefined) : undefined;
+  if (!Array.isArray(body)) return { messages: 1, slots: 1, batch: false };
+  const calls = body.filter((m) => m?.method === 'tools/call').length;
+  return { messages: body.length, slots: Math.max(1, calls), batch: true };
+}
+
 async function handleTransport(req, res) {
   // Nothing here decodes bodies; refusing them keeps any later decoder off the request path.
   const encoding = req.headers['content-encoding']?.trim().toLowerCase();
@@ -142,29 +141,74 @@ async function handleTransport(req, res) {
     sendJson(res, 415, { error: 'Compressed request bodies are not accepted' }, { 'Accept-Encoding': 'identity', Connection: 'close' });
     return;
   }
-  if (inflight >= HTTP_MAX_INFLIGHT) {
-    sendJson(res, 503, { error: 'Server busy' }, { 'Retry-After': String(HTTP_BUSY_RETRY_AFTER_S) });
+  if (inflight >= HTTP_MAX_INFLIGHT || reading >= HTTP_MAX_READING) {
+    sendJson(res, 503, { error: 'Server busy' }, BUSY);
     return;
   }
-  inflight++;
-  let timedOut = false;
+  let held = 0;
+  let cut = false;
+  reading++;
+  let isReading = true;
+  const bodyRead = () => {
+    if (!isReading) return;
+    isReading = false;
+    reading--;
+    clearTimeout(bodyGuard);
+  };
+  const bodyGuard = setTimeout(() => {
+    cut = true;
+    sendJson(res, 408, { error: 'Request body timeout' }, { Connection: 'close' });
+  }, HTTP_BODY_TIMEOUT_MS);
   // Wall clock, not res.setTimeout: SSE keep-alive frames would reset an idle timer.
   const guard = setTimeout(() => {
-    timedOut = true;
+    cut = true;
     if (!res.headersSent) sendJson(res, 504, { error: 'Request timeout' });
     else res.destroy();
   }, HTTP_RESPONSE_TIMEOUT_MS);
   res.once('close', () => {
     clearTimeout(guard);
-    inflight--;
+    bodyRead();
+    inflight -= held;
+  });
+
+  // toNodeHandler calls this once the whole body has arrived.
+  const admit = async (request, options) => {
+    bodyRead();
+    const { messages, slots, batch } = await weigh(request);
+    // The close above has already run, so a slot taken now would never come back.
+    if (request.signal.aborted) return new Response(null, { status: 503 });
+    const tooLong = messages > HTTP_MAX_BATCH;
+    const busy = !tooLong && inflight + slots > HTTP_MAX_INFLIGHT;
+    if (batch) {
+      console.error(JSON.stringify({
+        level: 'info', server: SERVER_NAME, msg: 'batch', messages, calls: slots, ok: !tooLong && !busy,
+      }));
+    }
+    if (tooLong) {
+      const message = `Batch must not exceed ${HTTP_MAX_BATCH} messages; send the rest in further requests.`;
+      return Response.json({ jsonrpc: '2.0', error: { code: -32600, message }, id: null }, { status: 400 });
+    }
+    if (busy) return Response.json({ error: 'Server busy' }, { status: 503, headers: BUSY });
+    held = slots;
+    inflight += slots;
+    const response = await handler.fetch(request, options);
+    // Nobody reads a response that arrives after the guard answered, and an unread SSE body
+    // queues keep-alive chunks forever. An already-aborted signal does not tear it down either.
+    if (request.signal.aborted) response.body?.cancel().catch(() => {});
+    return response;
+  };
+  const handleRequest = toNodeHandler({ fetch: admit }, {
+    maxRequestBodySize: HTTP_MAX_BODY_BYTES,
+    // ECONNRESET is the client dropping the socket while sending its body, not a server failure.
+    onerror: (err) => { if (!cut && err.code !== 'ECONNRESET') log('error', 'request failed', err); },
   });
 
   flushOnWriteHead(res);
   try {
     await runAsCaller(callerIpFrom(req.headers), () => handleRequest(req, res));
   } catch (err) {
-    // After a 504, toNodeHandler's unconditional writeHead throws ERR_HTTP_HEADERS_SENT.
-    if (!timedOut || err.code !== 'ERR_HTTP_HEADERS_SENT') throw err;
+    // After a 408 or 504, toNodeHandler's unconditional writeHead throws ERR_HTTP_HEADERS_SENT.
+    if (!cut || err.code !== 'ERR_HTTP_HEADERS_SENT') throw err;
   }
 }
 

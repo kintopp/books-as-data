@@ -31,6 +31,9 @@
 //   that leaves other subdomains alone
 // - a slow call is not cut at the wall-clock guard, or keeps reaching the backend after it; the request
 //   over the in-flight limit is not 503; a 2025 SSE answer holds back its headers until the tool is done
+// - a batch's calls are not counted against the in-flight limit, a batch over the limit is run or
+//   refused without naming the limit, a batch within it is refused, or a batch leaves no log line
+// - requests whose body never arrives keep others out, or are never cut
 // - importing the stdio server reads the HTTP entry's env
 // - a call is not logged, a log line has no level or a failure no error_type, or it holds the
 //   input or an error that quotes it
@@ -45,6 +48,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { once } from 'node:events';
 import { readFileSync } from 'node:fs';
 import { request } from 'node:http';
+import { connect } from 'node:net';
 import { join } from 'node:path';
 import { ENVELOPE, MODERN_VERSION, ROOT, withClient } from './helpers.js';
 import { makeRouter, startStubServer } from './stub-backend.js';
@@ -581,6 +585,90 @@ test('a request over the in-flight limit is 503 with Retry-After, and the slot c
     assert.equal(second.status, 503);
     assert.equal(second.headers.get('retry-after'), '5');
     assert.equal((await first).status, 200);
+    assert.equal((await modern(server, 'tools/list')).status, 200);
+  }, slow);
+});
+
+const batchOf = (n, message) => Array.from({ length: n }, (_, i) => ({ jsonrpc: '2.0', id: i + 1, ...message() }));
+const locate = () => ({ method: 'tools/call', params: { name: 'sgbr_locate_text', arguments: locateArgs() } });
+const guide = () => ({ method: 'tools/call', params: { name: 'sgbr_guide', arguments: {} } });
+const send = (server, body) => post(server, { 'mcp-protocol-version': LEGACY }, body);
+
+test('a batch counts each of its calls against the in-flight limit, and gives the slots back', async () => {
+  await withServer({ SGBR_HTTP_MAX_INFLIGHT: '3' }, async (server) => {
+    const first = send(server, batchOf(2, locate));
+    await sleep(250);
+    const second = await send(server, batchOf(2, guide));
+    assert.equal(second.status, 503);
+    assert.equal(second.headers.get('retry-after'), '5');
+    assert.equal((await modern(server, 'tools/list')).status, 200, 'the third slot is free');
+    assert.equal((await first).status, 200);
+    assert.equal((await send(server, batchOf(3, guide))).status, 200);
+    assert.equal((await send(server, batchOf(3, guide))).status, 200);
+    const logged = server.lines().filter((l) => l.msg === 'batch').map((l) => [l.messages, l.calls, l.ok]);
+    assert.deepEqual(logged, [[2, 2, true], [2, 2, false], [3, 3, true], [3, 3, true]]);
+  }, slow);
+});
+
+test('a batch over the limit is a 400 naming the limit, and none of it runs', async () => {
+  await withServer({}, async (server) => {
+    const small = await fetch(server.mcp, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream', 'mcp-protocol-version': LEGACY },
+      body: JSON.stringify(batchOf(8, guide)),
+    });
+    assert.equal(small.status, 200);
+    assert.equal((await small.text()).match(/^data: /gm).length, 8);
+    const big = await send(server, batchOf(9, guide));
+    assert.equal(big.status, 400);
+    assert.equal(big.body.error.code, -32600);
+    assert.match(big.body.error.message, /must not exceed 8 messages/);
+    await sleep(100);
+    assert.equal(server.lines().filter((l) => l.tool).length, 8);
+  });
+});
+
+// Opens a POST that announces a body and sends one byte of it.
+async function stall(server) {
+  const socket = connect(Number(new URL(server.url).port), '127.0.0.1');
+  let answer = '';
+  socket.on('data', (d) => { answer += d; });
+  socket.on('error', () => {});
+  const closed = once(socket, 'close').then(() => answer);
+  await once(socket, 'connect');
+  socket.write('POST /mcp HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Type: application/json\r\n'
+    + 'Accept: application/json, text/event-stream\r\nContent-Length: 500\r\n\r\n{');
+  return { socket, closed };
+}
+
+test('requests whose body never arrives keep nobody out, and are cut', async () => {
+  // The body limit never exceeds the response limit, which is how the test shortens it.
+  await withServer({ SGBR_HTTP_MAX_INFLIGHT: '2', SGBR_HTTP_RESPONSE_TIMEOUT_MS: '1000' }, async (server) => {
+    const stalled = await Promise.all(Array.from({ length: 4 }, () => stall(server)));
+    await sleep(200);
+    assert.equal((await modern(server, 'tools/list')).status, 200);
+    for (const { closed } of stalled) assert.match(await closed, /^HTTP\/1\.1 408 /);
+    assert.equal((await modern(server, 'tools/list')).status, 200);
+    assert.doesNotMatch(server.stderr(), /unhandled|request failed/);
+  });
+});
+
+test('a client that drops its request gives its slot back', async () => {
+  await withServer({ SGBR_HTTP_MAX_INFLIGHT: '1' }, async (server) => {
+    const { socket, closed } = await stall(server);
+    socket.destroy();
+    await closed;
+    const dropped = new AbortController();
+    const pending = fetch(server.mcp, {
+      method: 'POST',
+      signal: dropped.signal,
+      headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream', 'mcp-protocol-version': LEGACY },
+      body: JSON.stringify(batchOf(1, locate)),
+    }).then((res) => res.text()).catch(() => {});
+    await sleep(250);
+    dropped.abort();
+    await pending;
+    await sleep(100);
     assert.equal((await modern(server, 'tools/list')).status, 200);
   }, slow);
 });
