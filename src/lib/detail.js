@@ -23,14 +23,20 @@ function text(record, key) {
 function texts(record, key) {
   return entries(record, key).map((m) => m.text).filter(Boolean);
 }
+// Links are catalogue data, and a host may make them clickable: keep only schemes that
+// cannot run anything.
+const SAFE_SCHEMES = new Set(['http:', 'https:', 'urn:']);
+function safeUrl(url) {
+  return typeof url === 'string' && SAFE_SCHEMES.has(URL.parse(url)?.protocol) ? url : '';
+}
 function link(record, key) {
   return serviceUrl(entries(record, key)[0]?.link || '');
 }
 // A `graphql:/…` link is relative to the GraphQL service root, so it resolves
 // against the configured endpoint and follows SGBR_GRAPHQL_ENDPOINT to whatever
-// host serves this index. Anything else passes through.
+// host serves this index.
 function serviceUrl(url) {
-  if (!url.startsWith('graphql:/')) return url;
+  if (!url.startsWith('graphql:/')) return safeUrl(url);
   return new URL(url.slice('graphql:/'.length), GRAPHQL_ENDPOINT).href;
 }
 // The record's own full-text links name an internal host; rebuild the URL on
@@ -96,8 +102,9 @@ function buildAgents(record) {
         if (!cur.roles.includes(role)) cur.roles.push(role);
       }
       for (const a of e?.authorities || []) {
-        if (a.link && !cur.authorities.some((x) => x.url === a.link)) {
-          cur.authorities.push({ type: a.text || 'authority', url: a.link });
+        const url = safeUrl(a.link);
+        if (url && !cur.authorities.some((x) => x.url === url)) {
+          cur.authorities.push({ type: a.text || 'authority', url });
         }
       }
       byName.set(name, cur);
@@ -110,11 +117,11 @@ function buildAgents(record) {
 // under mediaNew's metadata.license[]. Pull the first we find.
 function buildLicense(record) {
   const flat = ext(record, 'media')?.content?.find((c) => c.license);
-  if (flat) return { label: flat.license, url: flat.licenseUrl || null };
+  if (flat) return { label: flat.license, url: safeUrl(flat.licenseUrl) || null };
   const nested = ext(record, 'mediaNew')?.content
     ?.map((c) => c.metadata?.license?.[0])
     .find(Boolean);
-  if (nested) return { label: nested.text, url: nested.link || null };
+  if (nested) return { label: nested.text, url: safeUrl(nested.link) || null };
   return null;
 }
 
@@ -140,9 +147,12 @@ export function getCopies(record) {
     const recordId = /\/iiif\/([^/]+)\/manifest$/.exec(c.url || '')?.[1];
     if (recordId?.split('_')[0] === work) local.set(recordId, labelOf(c));
     // A plate lists its parent volume, which is no copy of the plate.
-    else if (c.url && !isFoldout(record)) external.push({ label: labelOf(c), url: c.metadata?.source?.[0]?.link || c.url });
+    else if (!isFoldout(record)) {
+      const url = safeUrl(c.metadata?.source?.[0]?.link) || safeUrl(c.url);
+      if (url) external.push({ label: labelOf(c), url });
+    }
   }
-  const urns = entries(record, 'locationDigital').map((m) => m.link || '');
+  const urns = entries(record, 'locationDigital').map((m) => safeUrl(m.link));
   const scanIds = getScanIds(record);
   const scans = scanIds.map((scanId) => {
     // A single-volume work is listed under its own id, without a scan suffix.
@@ -185,7 +195,7 @@ function buildDigital(record) {
     // identifier beside viewer_url, not as the link: the resolver chain behind
     // ark_url can dead-end in a 404 while the id itself stays valid.
     ark: ark?.text || null,
-    ark_url: ark?.link || null,
+    ark_url: safeUrl(ark?.link) || null,
     // Google re-runs images and OCR and the platform keeps only the latest run,
     // so the text behind a scan id can change; this date is the site's marker
     // for which run is served ("process date" on the detail page).

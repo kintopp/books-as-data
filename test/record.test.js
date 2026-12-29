@@ -669,3 +669,34 @@ test('a single-volume work, listed under its bare id, is labelled too', () => {
   }));
   assert.equal(structured.digital.scan_label, 'UBH Un 207:1896');
 });
+
+test('links that are not http(s) or a URN are left out of both channels', () => {
+  const bad = 'javascript:alert(1)';
+  const book = raw('id991', {
+    titleInfoMainTitle: ['Chronik'],
+    sgbrScannedDigIds: ['ZBZ-00000001', 'ZBZ-00000002'],
+    facetGeneralAuthor: [{ text: 'Muster, Hans', extended: JSON.stringify({ roles: ['author'], authorities: [
+      { text: 'GND', link: 'java\nscript:alert(1)' }, { text: 'VIAF', link: 'https://viaf.org/1' },
+    ] }) }],
+    thumbnail: [{ link: 'data:text/html,x' }],
+    iiifManifest: [{ link: bad }],
+    completeText: [{ link: bad }],
+    sgbrFullZipDl: [{ link: bad }],
+    sgbrOcrZipDl: [{ link: bad }],
+    locationDigital: [{ link: 'javascript:urn:ch:slsp:ZBZ-00000001:full' }, { link: 'urn:ch:slsp:ZBZ-00000002:full' }],
+    media: [{ extended: JSON.stringify({ content: [{ license: 'CC0', licenseUrl: bad }] }) }],
+    mediaIiif: mediaIiif(
+      { ...manifestEntry('id991', 'work'), metadata: { pid: [{ text: 'ark:/1/x', link: bad }] } },
+      { url: bad, metadata: { title: [{ text: 'all bad' }], source: [{ link: bad }] } },
+      { url: 'https://www.e-rara.ch/1/manifest', metadata: { title: [{ text: 'bad source' }], source: [{ link: bad }] } },
+    ),
+  });
+  const { structured, text } = buildRecordResponse(book);
+  assertWireValid(recordOutput, structured);
+  assert.doesNotMatch(JSON.stringify(structured) + text, /script:|data:/);
+  assert.deepEqual(structured.authors[0].authorities, [{ type: 'VIAF', url: 'https://viaf.org/1' }]);
+  assert.deepEqual(structured.digital.external_copies, [{ label: 'bad source', url: 'https://www.e-rara.ch/1/manifest' }]);
+  assert.equal(structured.digital.scans[1].persistent_urn, 'urn:ch:slsp:ZBZ-00000002:full');
+  assert.equal(structured.digital.license.label, 'CC0');
+  assert.equal(structured.digital.ark, 'ark:/1/x', 'the identifier stays when only its link is bad');
+});
