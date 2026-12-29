@@ -492,6 +492,12 @@ claim no broader than the data supports:
   top and looks like a discovery. Cross-check against the `year` facet's
   distribution (where an implausible early year shows up as an isolated bucket),
   then open the record and confirm the date is real before citing it.
+- **The years 1700 and 1800 also hold books of unknown date.** Where the
+  catalogue knows only the century (`[17--]`, `[18--]`), the search, the year
+  filter and the `year` facet use its first year; a decade (`[185-]`) likewise
+  counts as 1850. So check a peak at 1700 or 1800 before reporting it: a "first
+  use in 1800" may be a book of the 1880s. `sgbr_get_record` shows the date as
+  the catalogue writes it.
 - Deep pagination is capped (on the order of ten thousand results). Don't page
   through a broad query; narrow with filters or a year window instead. Sorting
   does not raise the cap — it only changes which records the first pages hold.
