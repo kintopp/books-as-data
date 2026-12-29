@@ -204,8 +204,9 @@ async function handleTransport(req, res) {
   });
 
   flushOnWriteHead(res);
+  // Only Railway's edge vouches for X-Real-IP; anywhere else the client can write it.
   try {
-    await runAsCaller(callerIpFrom(req.headers), () => handleRequest(req, res));
+    await runAsCaller(RAILWAY_PUBLIC_DOMAIN ? callerIpFrom(req.headers) : undefined, () => handleRequest(req, res));
   } catch (err) {
     // After a 408 or 504, toNodeHandler's unconditional writeHead throws ERR_HTTP_HEADERS_SENT.
     if (!cut || err.code !== 'ERR_HTTP_HEADERS_SENT') throw err;

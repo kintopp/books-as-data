@@ -8,7 +8,7 @@ import { isLibraryOrigin } from './egress.js';
 
 const store = new AsyncLocalStorage();
 
-// Railway's edge overwrites X-Real-IP with the peer it saw, on every public request.
+// Railway's edge sets X-Real-IP, so src/http.js calls this only when it runs there.
 // X-Forwarded-For is not read: a client could forge entries the library would trust.
 export function callerIpFrom(headers) {
   const raw = headers['x-real-ip'];
