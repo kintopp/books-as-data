@@ -2,7 +2,7 @@
 // Retry-After loop (lib/http.js) and the LRU+TTL cache with the other clients, but
 // returns a binary image body instead of normalized text — no text handling here.
 
-import { IMAGE_CACHE_MAX, IMAGE_INFO_CACHE_MAX, IMAGE_CACHE_TTL_MS } from '../config.js';
+import { IMAGE_CACHE_MAX, IMAGE_INFO_CACHE_MAX, IMAGE_CACHE_TTL_MS, MAX_IMAGE_BYTES } from '../config.js';
 import { createAsyncCache } from '../lib/cache.js';
 import { authHeaders, authFingerprint } from '../lib/auth.js';
 import { fetchWithRetry } from '../lib/http.js';
@@ -29,6 +29,7 @@ function download(url, opts = {}) {
     service: 'Image service',
     makeError: (message, meta) => new ImageError(message, meta),
     fetchOptions: { headers: authHeaders() },
+    maxBytes: MAX_IMAGE_BYTES,
     onOk: async (res) => {
       // A 200 with a non-image body (an HTML error page, a JSON fault) must not
       // be cached or handed to the model as pixels. A missing header still
@@ -50,7 +51,7 @@ function download(url, opts = {}) {
 
 /**
  * Fetch image bytes for a IIIF Image API URL (cached). Returns
- * { buffer, mimeType }.
+ * { buffer, mimeType }, or throws an ImageError marked `tooLarge` past MAX_IMAGE_BYTES.
  */
 export async function fetchImage(url, opts = {}) {
   const { buffer, mimeType } = await cache.fetchCached(

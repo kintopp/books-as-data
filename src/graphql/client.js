@@ -63,8 +63,9 @@ function execute(query, variables, opts) {
       try {
         body = await res.json();
       } catch (err) {
-        // Our own timer firing mid-read must reach the loop's timeout relabel.
-        if (err?.name === 'AbortError') throw err;
+        // Our own timer firing mid-read must reach the loop's timeout relabel, and an
+        // oversized answer must not be retried as a parse failure.
+        if (err?.name === 'AbortError' || err?.tooLarge) throw err;
         // A 2xx with a non-JSON body is a proxy/gateway artefact (error page,
         // truncated stream), not a GraphQL response. Typed — and marked
         // transient so the shared retry loop treats it like a network flake.

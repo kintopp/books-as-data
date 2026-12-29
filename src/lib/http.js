@@ -5,7 +5,7 @@
 // supplies only what differs: its fetch options, a success extractor (`onOk`),
 // and an error factory (`makeError(message, { status })`).
 
-import { REQUEST_TIMEOUT_MS, MAX_RETRIES, RETRY_MAX_DELAY_MS, userAgent } from '../config.js';
+import { REQUEST_TIMEOUT_MS, MAX_RETRIES, RETRY_MAX_DELAY_MS, RESPONSE_MAX_BYTES, userAgent } from '../config.js';
 import { abortableSleep, throwIfAborted } from './async.js';
 import { forwardedFor } from './caller.js';
 import { assertEgress } from './egress.js';
@@ -34,6 +34,21 @@ const isNetworkFailure = (err) =>
 // about to be surfaced.
 export function discardBody(res) {
   try { res.body?.cancel().catch(() => {}); } catch { /* best-effort */ }
+}
+
+// The response with a body that fails with `tooLarge()` once more than `maxBytes` have
+// been read. Counted while streaming: the library sends no reliable content-length.
+function limitBody(res, maxBytes, tooLarge) {
+  if (!res.body) return res;
+  let size = 0;
+  const body = res.body.pipeThrough(new TransformStream({
+    transform(chunk, controller) {
+      size += chunk.byteLength;
+      if (size > maxBytes) throw tooLarge();
+      controller.enqueue(chunk);
+    },
+  }));
+  return new Response(body, { status: res.status, headers: res.headers });
 }
 
 // Parse an HTTP `Retry-After` header (RFC 9110) into milliseconds, or undefined
@@ -85,12 +100,13 @@ async function fetchFollowingRedirects(url, init) {
  * @param {string}       cfg.service         human label for error messages
  * @param {(msg: string, meta: {status?: number}) => Error} cfg.makeError
  * @param {(res: Response) => Promise<any>}  cfg.onOk  success-body extractor
+ * @param {number}      [cfg.maxBytes]       body size limit; past it reading fails with an error marked `tooLarge`
  * @param {number}      [cfg.timeoutMs]      per-attempt limit (default REQUEST_TIMEOUT_MS)
  * @param {number}      [cfg.maxRetries]     retries after the first attempt (default MAX_RETRIES)
  */
 export async function fetchWithRetry(url, {
   signal, fetchOptions = {}, service, makeError, onOk,
-  timeoutMs: timeoutOpt, maxRetries = MAX_RETRIES,
+  timeoutMs: timeoutOpt, maxRetries = MAX_RETRIES, maxBytes = RESPONSE_MAX_BYTES,
 }) {
   const timeoutMs = timeoutOpt ?? REQUEST_TIMEOUT_MS;
   assertEgress(url);
@@ -136,6 +152,10 @@ export async function fetchWithRetry(url, {
         }
         throw makeError(`${service} returned HTTP ${res.status}`, { status: res.status });
       }
+      res = limitBody(res, maxBytes, () => Object.assign(
+        makeError(`${service} returned more than ${maxBytes} bytes.`, { status: res.status }),
+        { tooLarge: true },
+      ));
       return await onOk(res);
     } catch (err) {
       // An onOk throw abandons its 2xx response — cancel any body it left

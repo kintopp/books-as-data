@@ -178,18 +178,17 @@ export function registerInspectImageTool(server) {
             'digital.file_count with sgbr_get_record.',
           );
         }
+        if (err instanceof ImageError && err.tooLarge) {
+          throw new ToolError(
+            `Image too large to return at long edge ${edge}px.`,
+            'Retry with a smaller max_long_edge.',
+          );
+        }
         throw err;
       }
       const { data, structured } = buildImageResponse({
         scanId, recordId: attributedId, page, longEdge: edge, regionPct: args.region_pct, buffer, mimeType, url,
       });
-
-      if (!data) {
-        throw new ToolError(
-          `Image too large to return at long edge ${edge}px.`,
-          'Retry with a smaller max_long_edge.',
-        );
-      }
 
       const size = structured.delivered_width
         ? `${structured.delivered_width}×${structured.delivered_height}px`

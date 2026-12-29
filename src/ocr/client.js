@@ -5,7 +5,7 @@
 // two different asset kinds (hocr/text) at two different paths for the same page.
 
 import {
-  OCR_CACHE_MAX, OCR_CACHE_TTL_MS, OCR_PAGE_TEXT_CACHE_MAX, OCR_PAGE_CONCURRENCY,
+  OCR_CACHE_MAX, OCR_CACHE_TTL_MS, OCR_PAGE_TEXT_CACHE_MAX, OCR_PAGE_CONCURRENCY, PAGE_OCR_MAX_BYTES,
 } from '../config.js';
 import { createAsyncCache } from '../lib/cache.js';
 import { authHeaders, authFingerprint } from '../lib/auth.js';
@@ -37,6 +37,7 @@ function download(url, opts = {}) {
     service: 'OCR service',
     makeError: (message, meta) => new OcrError(message, meta),
     fetchOptions: { headers: authHeaders() },
+    maxBytes: PAGE_OCR_MAX_BYTES,
     onOk: async (res) => res.text(),
   });
 }

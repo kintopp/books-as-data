@@ -7,8 +7,11 @@ import assert from 'node:assert/strict';
 import { graphqlRequest, GraphQLError, clearGraphqlCache } from '../src/graphql/client.js';
 import { fetchFullText } from '../src/fulltext/client.js';
 import { fetchImage, ImageError } from '../src/image/client.js';
+import { fetchOcrAsset } from '../src/ocr/client.js';
 import { parseRetryAfter, fetchWithRetry } from '../src/lib/http.js';
-import { MAX_RETRIES, GRAPHQL_ENDPOINT, IMAGE_ENDPOINT_BASE, CONTENT_SEARCH_MAX_BYTES } from '../src/config.js';
+import {
+  MAX_RETRIES, GRAPHQL_ENDPOINT, IMAGE_ENDPOINT_BASE, CONTENT_SEARCH_MAX_BYTES, RESPONSE_MAX_BYTES, PAGE_OCR_MAX_BYTES,
+} from '../src/config.js';
 import { fetchContentSearch, contentSearchUrl, ContentSearchError } from '../src/contentsearch/client.js';
 import { createServer } from 'node:http';
 import { setEnv } from './helpers.js';
@@ -438,7 +441,7 @@ test('fetchWithRetry cancels the abandoned 2xx body when onOk throws, transient 
       ok: true,
       status: 200,
       headers: { get: () => null },
-      body: { cancel: () => { cancelled.push(attempt); return Promise.resolve(); } },
+      body: new ReadableStream({ cancel() { cancelled.push(attempt); } }),
     };
   };
   // Attempt 1's extractor throws transient (the unparseable-2xx shape) without
@@ -708,6 +711,34 @@ test('fetchContentSearch stops reading past the byte cap, says the result was to
   }
   assert.equal(calls, 1, 'a repeat call must not stream the capped body again');
 });
+
+// A body that never ends, so only a cap can stop the read.
+function endless() {
+  const seen = { fetches: 0, bytes: 0, cancelled: 0 };
+  const chunk = new Uint8Array(1_000_000).fill(0x20);
+  globalThis.fetch = async () => {
+    seen.fetches++;
+    return new Response(new ReadableStream({
+      pull(controller) { seen.bytes += chunk.length; controller.enqueue(chunk); },
+      cancel() { seen.cancelled++; },
+    }));
+  };
+  return seen;
+}
+
+for (const [name, read, limit] of [
+  ['a GraphQL answer', () => graphqlRequest('q', {}), RESPONSE_MAX_BYTES],
+  ['a full text', () => fetchFullText('SCAN-ENDLESS'), RESPONSE_MAX_BYTES],
+  ['a page of OCR', () => fetchOcrAsset(`${GRAPHQL_ENDPOINT}/endless.hocr`), PAGE_OCR_MAX_BYTES],
+]) {
+  test(`${name} past the byte cap is refused once, and the rest is not downloaded`, { timeout: 20_000 }, async () => {
+    const seen = endless();
+    await assert.rejects(read, (e) => e.tooLarge === true && e.message.includes(`more than ${limit} bytes`));
+    assert.equal(seen.fetches, 1, 'an oversized answer must not be fetched again');
+    assert.equal(seen.cancelled, 1, 'the connection is released');
+    assert.ok(seen.bytes < limit + 5_000_000, `read ${seen.bytes} bytes`);
+  });
+}
 
 test('every request carries the identifying User-Agent alongside client headers', async () => {
   const seen = [];

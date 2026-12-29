@@ -3,7 +3,7 @@
 // spike-confirmed (rdv-iiif-images.md *(internal)*).
 
 import {
-  IMAGE_ENDPOINT_BASE, DEFAULT_IMAGE_LONG_EDGE, MAX_IMAGE_LONG_EDGE, MAX_IMAGE_BYTES,
+  IMAGE_ENDPOINT_BASE, DEFAULT_IMAGE_LONG_EDGE, MAX_IMAGE_LONG_EDGE,
   FRONTEND_BASE_URL,
 } from '../config.js';
 import { visualTokens } from './vision.js';
@@ -154,10 +154,7 @@ export function parseGbooksId(id) {
 }
 
 export function buildImageResponse({ scanId, recordId, page, longEdge, regionPct, buffer, mimeType, url }) {
-  // Null over the receiving client's per-image budget (10 MB on claude.ai and the
-  // Claude API, 5 MB on Bedrock/Vertex — sized for the smaller); the caller turns
-  // it into a ToolError telling the LLM to lower `max_long_edge`.
-  const data = buffer.length > MAX_IMAGE_BYTES ? null : buffer.toString('base64');
+  const data = buffer.toString('base64');
   // What actually arrived, read from the bytes. `long_edge` is the box that was
   // requested after clamping; these are the pixels behind it, and the two differ
   // whenever the server rounds. Null when the body isn't a readable JPEG.

@@ -712,9 +712,8 @@ test('inspect_image: a 400 on a cropped request is translated into crop advice',
 });
 
 test('inspect_image: an over-budget image is refused with a smaller-edge suggestion', async () => {
-  // The shaper drops `data` rather than blowing the response budget; the handler
-  // must turn that into actionable text instead of returning an image block with
-  // no image in it.
+  // The image client stops reading past the budget; the handler must turn that
+  // into actionable text.
   const huge = Buffer.alloc(MAX_IMAGE_BYTES + 1024, 0x41);
   serve({ image: { 'page:1': huge } });
   const res = await inspectImage({ ...IMAGE_ARGS, scan_id: freshScanId(), page: 1 }, { mcpReq: {} });

@@ -62,6 +62,11 @@ export const VIEW = 'sgbr';
 
 export const REQUEST_TIMEOUT_MS = posIntEnv('SGBR_TIMEOUT_MS', 30000, { min: 100, max: 600000 });
 export const MAX_RETRIES = 3;
+// Most bytes read of one upstream answer. A long volume's full text runs to 8 MB and its
+// record to several, so this only stops a faulty server.
+export const RESPONSE_MAX_BYTES = 32_000_000;
+// One page's hOCR or text; a locate call reads many pages at once. Dense pages reach 0.3 MB.
+export const PAGE_OCR_MAX_BYTES = 8_000_000;
 // Ceiling (ms) for retry backoff sleeps, and the threshold above which a server
 // `Retry-After` is treated as non-retryable: if the backend asks us to wait
 // longer than this, retrying sooner is guaranteed to fail, so we surface an

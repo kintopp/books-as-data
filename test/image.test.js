@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { imageUrl, buildImageResponse } from '../src/lib/image.js';
-import { MAX_IMAGE_LONG_EDGE, MAX_IMAGE_BYTES, FRONTEND_BASE_URL, DEFAULT_IMAGE_LONG_EDGE } from '../src/config.js';
+import { MAX_IMAGE_LONG_EDGE, FRONTEND_BASE_URL, DEFAULT_IMAGE_LONG_EDGE } from '../src/config.js';
 
 test('imageUrl caps the long edge with an IIIF confined-box size', () => {
   const url = imageUrl({ scanId: 'UBBS-00190048', page: 1 });
@@ -26,15 +26,6 @@ test('imageUrl clamps long edge to MAX_IMAGE_LONG_EDGE', () => {
 test('imageUrl zero-pads the page to 8 digits, 1-based', () => {
   assert.ok(imageUrl({ scanId: 'UBBS-00190048', page: 5 }).includes('_00000005.jp2'));
   assert.ok(imageUrl({ scanId: 'UBBS-00190048', page: 179 }).includes('_00000179.jp2'));
-});
-
-test('buildImageResponse withholds the bytes over MAX_IMAGE_BYTES', () => {
-  const { data, structured } = buildImageResponse({
-    scanId: 'UBBS-00190048', recordId: null, page: 1, longEdge: DEFAULT_IMAGE_LONG_EDGE,
-    buffer: Buffer.alloc(MAX_IMAGE_BYTES + 1), mimeType: 'image/jpeg', url: 'http://x/page.jpg',
-  });
-  assert.equal(data, null);
-  assert.equal(structured.byte_size, MAX_IMAGE_BYTES + 1);
 });
 
 test('buildImageResponse keeps base64 out of structuredContent', () => {
