@@ -246,6 +246,7 @@ function propType(prop) {
   // Arrays of numbers (e.g. inspect.region_pct) — route through the numeric
   // coercion so each element is Number()-checked; comma form is split first.
   if (prop.type === 'array' && (prop.items?.type === 'number' || prop.items?.type === 'integer')) return 'numarray';
+  if (prop.type === 'array' && prop.items?.type === 'object') return 'json';
   if (prop.type === 'array') return 'array';
   if (prop.type === 'integer' || prop.type === 'number') return 'number';
   if (prop.type === 'boolean') return 'boolean';
@@ -302,9 +303,9 @@ function coerce(value, type, name) {
     });
   }
   if (type === 'json') {
-    if (typeof value !== 'string') throw new UsageError(`--${name} expects a single JSON object (pass it once)`);
+    if (typeof value !== 'string') throw new UsageError(`--${name} expects a single JSON value (pass it once)`);
     try { return JSON.parse(value); }
-    catch (e) { throw new UsageError(`--${name} expects a JSON object (e.g. '{"language":["ger"]}') — ${e.message}`); }
+    catch (e) { throw new UsageError(`--${name} expects JSON (e.g. '{"language":["ger"]}') — ${e.message}`); }
   }
   return value;
 }
@@ -515,6 +516,7 @@ function resultNotes(verbCfg, data) {
       ? `, ${axis.others_count.toLocaleString('en-US')} record(s) in the un-shown values` : '';
     notes.push(`${role} truncated — showing the top ${axis.returned}${of} "${axis.dimension}" values${rest}; raise ${flag}`);
   }
+  if (data.period_note) notes.push(data.period_note);
   // The tool searched one scan of the work; an empty result is not "absent from the work".
   const named = (scan) => (data.scan_labels?.[scan] ? `${scan} (${data.scan_labels[scan]})` : scan);
   if (data.siblings) {

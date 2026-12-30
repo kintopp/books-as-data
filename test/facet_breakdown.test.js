@@ -639,3 +639,105 @@ test('crosstab: the cell limit counts a filtered axis by its filter values, not 
   assert.equal(over.isError, true);
   assert.match(over.content[0].text, /25×25 = 625 cells/);
 });
+
+// Period rows: facet="year" with `periods`.
+const PERIOD_ARGS = {
+  query: '', scope: 'all', full_text_only: false, facet: 'year', breakdown: 'genre', size: 10, breakdown_size: 2,
+  periods: [{ from: 1780, to: 1799 }, { from: 1800, to: 1819 }],
+};
+const PERIOD_GRID = {
+  '0:total': 100, '0:touching': 130, '0:0': 60, '0:1': 50, '1:total': 200, '1:touching': 260, '1:0': 20, '1:1': 0,
+};
+const DATES = FACET_DIMENSIONS.year.field;
+const yearsOf = (clause) => clause.boolTerm.rangeValues.map((r) => [+r.startTime.slice(0, 4), +r.endTime.slice(0, 4)])[0];
+
+test('periods: a cell takes only records dated inside the period, total_touching every record that touches it', async () => {
+  const { statsVars } = await runCrosstab({ ...PERIOD_ARGS, filters: { library: ['Bern, UB Münstergasse'] } }, [PERIOD_GRID]);
+  for (const vars of statsVars) assert.deepEqual(vars.filters.map((f) => f.boolTerm.field), ['flags'], 'no narrowing is shared');
+  const cells = new Map(statsVars[0].queryFilters.map((c) => [c.name, c.inFilter]));
+  const dates = (name) => cells.get(name).filter((f) => f.boolTerm.field === DATES)
+    .map((f) => [...yearsOf(f), f.boolTerm.not === true]);
+  const inside = [[1780, 1799, false], [0, 1779, true], [1800, 9999, true]];
+  assert.deepEqual(dates('0:total'), inside);
+  assert.deepEqual(dates('0:1'), inside);
+  assert.deepEqual(dates('0:touching'), [[1780, 1799, false]]);
+  for (const [name, clauses] of cells) {
+    const values = clauses.flatMap((f) => f.boolTerm.values);
+    assert.ok(values.includes('[library].Bern, UB Münstergasse'), `${name}: the filter`);
+    assert.equal(values.includes('[genre].Hochschulschrift'), name.endsWith(':1'), `${name}: the column`);
+  }
+});
+
+test('periods: both channels give the two totals, the columns and the counting rule', async () => {
+  const { res } = await runCrosstab(PERIOD_ARGS, [PERIOD_GRID]);
+  const s = res.structuredContent;
+  assert.deepEqual(s.rows.map((r) => [r.value, r.total, r.total_touching, ...r.cells.map((c) => c.count)]),
+    [['1780–1799', 100, 130, 60, 50], ['1800–1819', 200, 260, 20, 0]]);
+  assert.match(s.period_note, /wholly inside/);
+  assert.match(s.period_note, /filed under its first year/, 'the 1800 pile-up concerns this grid');
+  const { text } = res.content[0];
+  assert.ok(text.includes(s.period_note));
+  assert.match(text, /1780–1799: total 100 \(touching 130\) \| Nachruf 60 \| Hochschulschrift 50/);
+});
+
+test('periods: the columns are discovered over the span of all periods', async () => {
+  const seen = [];
+  const stub = installFetchStub(makeRouter({ graphql: {
+    FacetFilter: (vars) => { seen.push(vars); return { facetFiltered: facetPayload('genre', GENRE_ROWS) }; },
+    Stats: (vars) => ({ stats: { statsResult: vars.queryFilters.map(({ name }) => ({ name, countResult: { resultCount: 1 } })) } }),
+  } }));
+  try {
+    await crosstab({ ...PERIOD_ARGS, periods: [{ from: 1850, to: 1859 }, { from: 1790, to: 1799 }] });
+  } finally { stub.restore(); clearGraphqlCache(); }
+  assert.equal(seen.length, 1);
+  assert.deepEqual(yearsOf(seen[0].filters.find((f) => f.boolTerm.field === DATES)), [1790, 1859]);
+});
+
+test('periods: without breakdown the totals alone come back, and no facet is asked for', async () => {
+  const { res, statsVars } = await runCrosstab({ ...PERIOD_ARGS, breakdown: undefined }, [PERIOD_GRID]);
+  assert.notEqual(res.isError, true, res.content[0].text);
+  assert.deepEqual(res.structuredContent.rows.map((r) => [r.total, r.cells]), [[100, []], [200, []]]);
+  assert.deepEqual(statsVars[0].queryFilters.map((c) => c.name).sort(), ['0:total', '0:touching', '1:total', '1:touching']);
+});
+
+test('periods: two first answers that are both too low are not returned; the grid that agrees is', async () => {
+  const low = (cell) => ({ ...PERIOD_GRID, [cell]: PERIOD_GRID[cell] - 7 });
+  const { res, statsCalls } = await runCrosstab(PERIOD_ARGS, [low('0:0'), low('1:total'), PERIOD_GRID]);
+  assert.equal(statsCalls, 4);
+  assert.deepEqual(cellsOf(res), [[60, 50], [20, 0]]);
+  assert.equal(res.structuredContent.rows[1].total, 200);
+});
+
+test('periods: grids that never agree give an error, no counts, and advice that names the other counting rule', async () => {
+  const grids = [1, 2, 3, 4].map((n) => ({ ...PERIOD_GRID, '0:0': n }));
+  const { res } = await runCrosstab(PERIOD_ARGS, grids);
+  assert.equal(res.isError, true);
+  assert.equal(res.structuredContent, undefined);
+  assert.match(res.content[0].text, /cannot be trusted.*partly inside/s);
+  assert.doesNotMatch(res.content[0].text, /sgbr_facet_values/);
+});
+
+test('periods: calls that cannot be answered are refused before any request, with the way out', async () => {
+  const forty = Array.from({ length: 40 }, (_, i) => ({ from: 1700 + 5 * i, to: 1704 + 5 * i }));
+  const cases = [
+    [{ periods: undefined }, /needs `periods`/],
+    [{ facet: 'language' }, /rows of facet="year"/],
+    [{ facet: 'language', breakdown: 'year' }, /rows of facet="year"/],
+    [{ year_from: 1700 }, /cannot be combined/],
+    [{ periods: [{ from: 1810, to: 1800 }] }, /ends before it starts/],
+    [{ periods: forty, breakdown_size: 10 }, /40 periods × \(10 columns \+ 2 totals\) = 480.*breakdown_size to 3/s],
+    [{ facet: 'language', breakdown: undefined, periods: undefined }, /`breakdown` is required/],
+  ];
+  for (const [change, expected] of cases) {
+    const { res, statsCalls } = await runCrosstab({ ...PERIOD_ARGS, ...change }, [PERIOD_GRID]);
+    assert.equal(res.isError, true, String(expected));
+    assert.match(res.content[0].text, expected);
+    assert.equal(statsCalls, 0);
+  }
+});
+
+test('periods: a filter on the column dimension narrows the total too, and the result says so', async () => {
+  const { res } = await runCrosstab({ ...PERIOD_ARGS, filters: { genre: ['Nachruf', 'Hochschulschrift'] } }, [PERIOD_GRID]);
+  assert.match(res.structuredContent.period_note, /narrowed by your genre filter/);
+  assert.doesNotMatch(res.content[0].text, /totals are omitted/);
+});

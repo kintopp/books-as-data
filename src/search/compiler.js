@@ -223,6 +223,43 @@ export function buildStatsCrosstabVariables({
   return { query: q, searchFields, filters: [FLAGS_ALL], queryFilters };
 }
 
+// The clauses of one period row. `touching` is what year_from/year_to build: every
+// record whose dates touch the period. `inside` also drops the records whose dates
+// reach past either end, which would otherwise count in several periods.
+function periodClauses({ from, to }) {
+  const { family } = RANGE_FILTERS.find((r) => r.lo === 'year_from');
+  const not = (clause) => ({ boolTerm: { ...clause.boolTerm, not: true } });
+  const touching = [familyRangeFilter(family, from, to)];
+  return {
+    touching,
+    inside: [...touching, not(familyRangeFilter(family, null, from - 1)), not(familyRangeFilter(family, to + 1, null))],
+  };
+}
+
+// The period-by-dimension twin of buildStatsCrosstabVariables: the same request, with
+// all narrowing in the cells. Each row adds the cells "i:total" and "i:touching".
+// Without `breakdown` those two are the whole row.
+export function buildStatsPeriodVariables({
+  query = '', scope = 'all', fullTextOnly = false, periods, breakdown, colValues = [], ...narrowing
+}) {
+  const { query: q, searchFields } = queryBase(query, scope, false);
+  const narrowed = [...(fullTextOnly ? [FULLTEXT_ONLY] : []), ...buildDimensionFilters(narrowing)];
+  const columns = colValues.map(({ value }) => {
+    const [clause] = buildDimensionFilters({ filters: { [breakdown]: [value] } });
+    if (!clause) throw new Error(`unfilterable axis value: ${JSON.stringify(value)}`);
+    return clause;
+  });
+  const queryFilters = periods.flatMap((period, i) => {
+    const { inside, touching } = periodClauses(period);
+    return [
+      { name: `${i}:total`, inFilter: [...inside, ...narrowed] },
+      { name: `${i}:touching`, inFilter: [...touching, ...narrowed] },
+      ...columns.map((clause, j) => ({ name: `${i}:${j}`, inFilter: [clause, ...inside, ...narrowed] })),
+    ];
+  });
+  return { query: q, searchFields, filters: [FLAGS_ALL], queryFilters };
+}
+
 // Variables for autocomplete (takes no `view`). `scope` selects which suggestion
 // groups to request; each becomes a SearchNamedField mapping name → search field.
 export function buildAutocompleteVariables({ query = '', scope = 'all', fullTextOnly = false }) {

@@ -456,9 +456,17 @@ form alone — and that ratio worsens the further back you go.
   filter's own values, omits its row totals, and every cell stays exact.
 - **Cross-tab two dimensions with `sgbr_facet_breakdown`.** It auto-discovers the
   top values of both axes and prices the whole grid **exactly** with batched
-  `stats` calls — e.g. `facet: "language", breakdown: "genre"`. It rejects `year` and
-  `object_type` as axes; for those, or more values than it caps, fan out
+  `stats` calls — e.g. `facet: "language", breakdown: "genre"`. It rejects
+  `object_type` as an axis; for that, or more values than it caps, fan out
   `sgbr_facet_values` calls as topic `cross_tabs` describes.
+- **Compare periods with one `sgbr_facet_breakdown` call, never one call per
+  period**: `facet: "year"`, the periods in `periods`, and the other dimension as
+  `breakdown` (leave it out for the totals alone). `total` and the cells count
+  only records dated wholly inside the period, so a serial or a book dated
+  "1770–1780" does not turn up in every period it touches; `total_touching` counts
+  those too and equals `sgbr_search` with the same `year_from`/`year_to`. For the
+  share of books that use a word, make the call twice, with the word and with an
+  empty `query`, and divide `total` by `total`.
 
 ## Evidence
 
@@ -605,13 +613,13 @@ The page is a *scan* page throughout, never the number printed on the leaf (topi
 
 ## Cross-tabs
 
-Read this when `sgbr_facet_breakdown` cannot build the grid: an axis is `year`
-or `object_type`, or you need more values than its caps allow.
+Read this when `sgbr_facet_breakdown` cannot build the grid: an axis is
+`object_type`, or you need more values than its caps allow. Periods it can build
+(`facet: "year"` with `periods`, topic `facets`).
 
 - **One `sgbr_facet_values` call per slice**: facet dimension A while filtering
   one value of dimension B. It takes the same `filters` and ranges as
-  `sgbr_search`, so a language-by-period breakdown is one call per period, not an
-  N×M grid, and each returns the top `size` values of A (default 20; raise it,
+  `sgbr_search`, and each returns the top `size` values of A (default 20; raise it,
   up to 200, until `others_count` is 0 for the complete list).
 - **Slice by the low-cardinality dimension** (top ~5–8). Never cross-tab two
   open-ended ones (`author` × anything), and never slice *by* year and sum

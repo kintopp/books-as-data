@@ -86,7 +86,7 @@ test('tools --compact is a small manifest with verb/positional/result/paging', a
   assert.equal(xtab.verb, 'crosstab');
   assert.equal(xtab.positional, 'facet');
   assert.equal(xtab.result, 'rows');
-  assert.match(xtab.args.breakdown, /!$/, 'breakdown is required');
+  assert.match(xtab.args.facet, /!$/, 'facet is required');
   // Compact must be far cheaper than the full schema dump.
   const full = await runCli(['tools', '--json']);
   assert.ok(r.stdout.length < full.stdout.length, 'compact smaller than --json');
@@ -124,6 +124,13 @@ test('--show-call maps crosstab positional/flags to facet/breakdown/size/breakdo
   assert.equal(call.arguments.query, 'Basel');
   assert.equal(call.arguments.size, 4, '--max resolved to size (number-coerced)');
   assert.equal(call.arguments.breakdown_size, 3);
+});
+
+test('--show-call takes crosstab --periods as JSON', async () => {
+  const periods = [{ from: 1800, to: 1819 }, { from: 1820, to: 1839 }];
+  const r = await runCli(['--show-call', 'crosstab', 'year', '--periods', JSON.stringify(periods)]);
+  assert.equal(r.code, 0, r.stderr);
+  assert.deepEqual(JSON.parse(r.stdout).arguments, { facet: 'year', periods });
 });
 
 // REGRESSION: `--max` mapped to locate's `max_pages` — a COST cap on pages scanned,

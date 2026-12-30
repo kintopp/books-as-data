@@ -23,7 +23,7 @@ import { buildSearchVariables } from '../src/search/compiler.js';
 import { OBJECT_TYPE_VALUES, FULLTEXT_AVAILABILITY_RE, GRAPHQL_ENDPOINT, MAX_PAGE_SIZE } from '../src/config.js';
 import {
   KNOWN_ID, KNOWN_SCAN, KNOWN_OCR_SCAN, KNOWN_OCR_PAGE, KNOWN_OCR_PHRASE,
-  KNOWN_FOLDOUT_ID, KNOWN_FOLDOUT_SCAN, KNOWN_FOLDOUT_PAGE, LIVE, withClient, assertWireValid,
+  DATE_RANGE_PARENT, KNOWN_FOLDOUT_ID, KNOWN_FOLDOUT_SCAN, KNOWN_FOLDOUT_PAGE, LIVE, withClient, assertWireValid,
 } from './helpers.js';
 
 // The complete read-only annotation block every tool must expose, and the hosts
@@ -32,7 +32,7 @@ const REQUIRED_PROPS = {
   sgbr_search: ['query', 'scope', 'full_text_only', 'filters', 'year_from', 'year_to', 'pages_min', 'pages_max', 'ocr_quality_min', 'sort', 'page', 'page_size'],
   sgbr_get_record: ['id'],
   sgbr_facet_values: ['facet', 'query', 'scope', 'full_text_only', 'filters', 'year_from', 'year_to', 'pages_min', 'pages_max', 'ocr_quality_min', 'size'],
-  sgbr_facet_breakdown: ['facet', 'breakdown', 'query', 'scope', 'full_text_only', 'size', 'breakdown_size', 'filters', 'year_from', 'year_to', 'pages_min', 'pages_max', 'ocr_quality_min'],
+  sgbr_facet_breakdown: ['facet', 'breakdown', 'periods', 'query', 'scope', 'full_text_only', 'size', 'breakdown_size', 'filters', 'year_from', 'year_to', 'pages_min', 'pages_max', 'ocr_quality_min'],
   sgbr_get_fulltext: ['id', 'scan_id', 'page_from', 'page_to', 'offset', 'max_chars'],
   sgbr_autocomplete: ['query', 'scope', 'full_text_only', 'limit'],
   sgbr_inspect_image: ['id', 'scan_id', 'page', 'region_pct', 'max_long_edge'],
@@ -551,6 +551,24 @@ test('live: sgbr_facet_breakdown cells stay exact on a narrowed grid', { skip: !
   });
 });
 
+test('live: a period grid counts a record only in the periods that hold its whole date range', { skip: !LIVE }, async () => {
+  await withClient('ub-sgbr-smoke', async (client) => {
+    const res = await client.callTool({
+      name: 'sgbr_facet_breakdown',
+      arguments: {
+        facet: 'year', full_text_only: true, filters: { parent_record: [DATE_RANGE_PARENT] },
+        periods: [{ from: 1770, to: 1774 }, { from: 1775, to: 1779 }, { from: 1770, to: 1780 }, { from: 1760, to: 1789 }, { from: 1781, to: 1789 }],
+      },
+    });
+    assert.notEqual(res.isError, true, `tool errored: ${res.content?.[0]?.text}`);
+    const { rows } = res.structuredContent;
+    const all = rows[2].total_touching;
+    assert.ok(all > 0, 'the fixture volumes were not found');
+    assert.deepEqual(rows.map((r) => r.total), [0, 0, all, all, 0]);
+    assert.deepEqual(rows.map((r) => r.total_touching), [all, all, all, all, 0]);
+  });
+});
+
 test('sgbr_facet_breakdown rejects facet === breakdown', async () => {
   await withClient('ub-sgbr-smoke', async (client) => {
     const res = await client.callTool({
@@ -562,14 +580,21 @@ test('sgbr_facet_breakdown rejects facet === breakdown', async () => {
   });
 });
 
-test('sgbr_facet_breakdown rejects "year" and "object_type" as an axis', async () => {
+test('sgbr_facet_breakdown rejects "year" without periods or as a column, and "object_type" as an axis', async () => {
   await withClient('ub-sgbr-smoke', async (client) => {
     const yearRes = await client.callTool({
       name: 'sgbr_facet_breakdown',
       arguments: { facet: 'year', breakdown: 'genre' },
     });
-    assert.equal(yearRes.isError, true, 'expected isError for facet="year"');
-    assert.match(yearRes.content?.[0]?.text || '', /not supported as a cross-tab axis/i);
+    assert.equal(yearRes.isError, true, 'expected isError for facet="year" without periods');
+    assert.match(yearRes.content?.[0]?.text || '', /needs `periods`/);
+
+    const yearColumns = await client.callTool({
+      name: 'sgbr_facet_breakdown',
+      arguments: { facet: 'language', breakdown: 'year' },
+    });
+    assert.equal(yearColumns.isError, true, 'expected isError for breakdown="year"');
+    assert.match(yearColumns.content?.[0]?.text || '', /not supported as a cross-tab axis/i);
 
     const objectTypeRes = await client.callTool({
       name: 'sgbr_facet_breakdown',

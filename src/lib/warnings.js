@@ -296,6 +296,12 @@ const SAME_DIMENSION_SURFACES = {
     trusted: "the grid's CELLS are still correct (each ANDs its own axis clauses on top of the "
       + "filter, so a cell IS the true intersection), as is every other dimension's narrowing",
   },
+  period_columns: {
+    effect: (_d, cause) => (cause === 'full_text_only'
+      ? 'the columns are discovered as if full_text_only were false (so values outside the full-text ones show zero cells)'
+      : "the columns list your filter's own values instead of discovered ones"),
+    trusted: "every count is still correct, each period's `total` included, which is narrowed by it too",
+  },
 };
 
 /**

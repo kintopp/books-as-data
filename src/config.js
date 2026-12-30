@@ -551,6 +551,8 @@ export const FILTER_CHECK_TIMEOUT_MS = 5_000;
 export const DEFAULT_CROSSTAB_AXIS_SIZE = 10;
 export const MAX_CROSSTAB_AXIS_SIZE = 25;
 export const MAX_CROSSTAB_CELLS = 200;
+// Period rows: 1700–1899 in five-year steps.
+export const MAX_CROSSTAB_PERIODS = 40;
 // Every cell of a narrowed grid repeats the filter, exclude and range clauses, so
 // a `stats` body weighs cells × narrowing, and a caller filling every dimension
 // with the longest values allowed would have it built at tens of MB, twice at
@@ -649,8 +651,8 @@ export const SERVER_INSTRUCTIONS = [
   'Results rank by relevance. Workflow: run `sgbr_search`, then pass a result `id` to',
   '`sgbr_get_record` for full detail (CSL-JSON citation, IIIF manifest, full-text links,',
   'GND/GeoNames authorities). Use `sgbr_facet_values` to break a query down by one dimension,',
-  'and `sgbr_facet_breakdown` for exact two-dimension cross-tabs; fall back to facet values',
-  'for year/object_type axes. Use `sgbr_get_fulltext` to read a scanned',
+  'and `sgbr_facet_breakdown` for exact two-dimension cross-tabs and to compare periods; fall back to',
+  'facet values for an object_type axis. Use `sgbr_get_fulltext` to read a scanned',
   "item's OCR text (paged, or a marked span of scan pages; expect OCR errors on this 1700–1900",
   'Fraktur material).',
   "Use `sgbr_get_page_ocr` to get one page's OCR text plus line/word layout regions",

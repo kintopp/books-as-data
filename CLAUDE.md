@@ -265,7 +265,9 @@ write-up, implementation in `src/config.js` + `src/search/compiler.js`):
   a narrowed grid of up to three cells one cell per call (one name, nothing to
   mislabel), and accepts a larger one only once two calls agree whose cell orders
   differ by more than a rotation or reflection — a mislabel that follows
-  submission position survives either. →
+  submission position survives either. The first answer to a large full-text grid with a
+  date range in every cell can also hold counts that are too low, so a period grid
+  (`facet: "year"`) always takes this path. →
   `rdv-stats-crosstab.md` *(internal)*
 - **Search returns at most 25 hits per page** whatever `size` asks for, while
   the next offset follows the requested size — hence `MAX_PAGE_SIZE = 25`.
@@ -293,7 +295,8 @@ write-up, implementation in `src/config.js` + `src/search/compiler.js`):
   `[<family>]` are silently ignored). That fixes the year filter's over-matching
   and backs `pages_min/max` + `ocr_quality_min`; it also makes `facet=year` honour
   its own range, spilling buckets past the window (multi-year spans) that
-  `facet.js` trims. The measures facet only via `term.include` (the field-suffix
+  `facet.js` trims. A record matches a year range when its dates touch it; "wholly inside"
+  is that clause plus one negated range on each side (`periodClauses`). The measures facet only via `term.include` (the field-suffix
   form silently echoes the publication histogram). Because the form rides on a
   website bug, `test/daterange_contamination.test.js` (live) pins it. →
   `rdv-prod-reprobe-2026-09-27.md` *(internal)*

@@ -92,6 +92,7 @@ const FIXTURES = {
     Stats: ({ queryFilters }) => ({
       stats: {
         statsResult: queryFilters.map(({ name }) => {
+          if (/:t/.test(name)) return { name, countResult: { resultCount: name.endsWith('total') ? 50 : 70 } };
           const [i, j] = name.split(':').map(Number);
           return { name, countResult: { resultCount: 10 * (i + 1) + (j + 1) } };
         }),
@@ -215,6 +216,30 @@ test('crosstab --json returns a grid that satisfies the advertised outputSchema'
     obj.rows.map((row) => [row.value, ...row.cells.map((c) => c.count)]),
     [['Basel, UB', 11, 12], ['Bern, UB', 21, 22]],
   );
+});
+
+test('crosstab year --periods satisfies the outputSchema, with and without columns', async () => {
+  const periods = ['--periods', '[{"from":1780,"to":1799},{"from":1800,"to":1819}]'];
+  const read = (obj) => obj.rows.map((row) => [row.value, row.total, row.total_touching, ...row.cells.map((c) => c.count)]);
+  const grid = await runCli(['crosstab', 'year', ...periods, '--breakdown', 'genre', '--json']);
+  assert.equal(grid.code, 0, grid.stderr);
+  assert.deepEqual(read(assertWireValid(facetBreakdownOutput, JSON.parse(grid.stdout))),
+    [['1780–1799', 50, 70, 11, 12], ['1800–1819', 50, 70, 21, 22]]);
+  const totals = await runCli(['crosstab', 'year', ...periods, '--json']);
+  assert.equal(totals.code, 0, totals.stderr);
+  assert.deepEqual(read(assertWireValid(facetBreakdownOutput, JSON.parse(totals.stdout))), [['1780–1799', 50, 70], ['1800–1819', 50, 70]]);
+});
+
+test('crosstab year --periods: rows carry both totals, and stderr states the counting rule', async () => {
+  const args = ['crosstab', 'year', '--periods', '[{"from":1780,"to":1799}]'];
+  const r = await runCli(args);
+  assert.equal(r.code, 0, r.stderr);
+  const [row] = jsonlRows(r.stdout);
+  assert.deepEqual([row.value, row.total, row.total_touching], ['1780–1799', 50, 70]);
+  assert.match(r.stderr, /wholly inside the period/);
+  const table = await runCli([...args, '--table']);
+  assert.equal(table.code, 0, table.stderr);
+  assert.match(table.stdout, /total_touching/);
 });
 
 test('the server\'s own stderr reaches ours, its startup banner excepted', async () => {
