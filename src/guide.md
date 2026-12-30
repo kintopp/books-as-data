@@ -41,6 +41,9 @@ is cheaper and more informative than paging through search results.
 
 - Survey with facets before paging through search results; never page past the
   deep-pagination cap — narrow instead.
+- Set `page_size` to what you will read: 1 for a total alone, up to 10 to pick
+  examples, 25 only to go through a whole list. Large pages of a word search
+  over all fields are slow.
 - Only these operators: bare terms (AND), `a|b`, `"phrase"`,
   `"phrase"~N`, `term~1`, trailing `*`, `-term` to exclude. No `AND`/`OR`/`NOT`
   words, no `field:value`, no parentheses, no mid-word wildcards; restrict

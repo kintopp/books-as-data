@@ -61,7 +61,7 @@ const inputSchema = z.object({
   ),
   page: z.number().int().min(1).default(1).describe('1-based page number.'),
   page_size: z.number().int().min(1).max(MAX_PAGE_SIZE).default(DEFAULT_PAGE_SIZE)
-    .describe(`Results per page (max ${MAX_PAGE_SIZE}).`),
+    .describe(`Results per page (max ${MAX_PAGE_SIZE}). Use 1 when only the total matters; large pages are slower.`),
 }, { error: misplacedFilterError }).strict();
 
 // Output contract for structuredContent. We declare it and echo the applied

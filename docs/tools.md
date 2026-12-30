@@ -37,7 +37,7 @@ Faceted search over the corpus, relevance-ranked by default and re-orderable by 
 | `ocr_quality_min` | int (0–100) | — | Only records whose OCR quality score (0–100, mostly 90–95) is at least this; records without their own scan (multivolume parent works, metadata-only records) are excluded. |
 | `sort` | enum: `relevance` · `year_asc` · `year_desc` · `title_asc` · `title_desc` | `relevance` | Result ordering: "relevance" (default, best match first — the only ordering that makes snippets meaningful), "year_asc"/"year_desc" by publication date, or "title_asc"/"title_desc" by title. Use a catalogue sort to find the earliest/latest or to page a set alphabetically; keep relevance when the query is a research question rather than an enumeration. |
 | `page` | int (≥ 1) | `1` | 1-based page number. |
-| `page_size` | int (1–25) | `10` | Results per page (max 25). |
+| `page_size` | int (1–25) | `10` | Results per page (max 25). Use 1 when only the total matters; large pages are slower. |
 <!-- /generated -->
 
 Notes:
