@@ -60,6 +60,14 @@ function readCells(statsResult, names, fallback = 'use sgbr_facet_values per dim
   return cellCounts;
 }
 
+// The cells of row `i`, named "i:j" by the compiler.
+const cellsOfRow = (counts, i, colValues) => colValues.map((cv, j) => ({
+  value: cv.value, count: counts.get(`${i}:${j}`), ...(cv.gnd_id && { gnd_id: cv.gnd_id }),
+}));
+
+const overQuery = (s) => `for query ${s.query ? `"${s.query}"` : '(all records)'}`
+  + `${s.scope && s.scope !== 'all' ? `, scope: ${s.scope}` : ''}${s.full_text_only ? ', full text only' : ''}`;
+
 // Reconstruct the N×M grid from the flat, index-named `statsResult[]` the `stats` op
 // returns (cell names are "i:j", built by buildStatsCrosstabVariables).
 export function buildFacetBreakdownResponse({
@@ -69,12 +77,7 @@ export function buildFacetBreakdownResponse({
   const cellCounts = readCells(statsResult, rowValues.flatMap((_, i) => colValues.map((__, j) => `${i}:${j}`)));
 
   const rows = rowValues.map((rv, i) => {
-    const cells = colValues.map((cv, j) => {
-      const cell = { value: cv.value, count: cellCounts.get(`${i}:${j}`) };
-      if (cv.gnd_id) cell.gnd_id = cv.gnd_id;
-      return cell;
-    });
-    const row = { value: rv.value, cells };
+    const row = { value: rv.value, cells: cellsOfRow(cellCounts, i, colValues) };
     if (rv.gnd_id) row.gnd_id = rv.gnd_id;
     // The row's OWN facet-bucket count (from axis discovery) — NOT a sum of its
     // cells, which can legitimately disagree when the column dimension is
@@ -129,9 +132,7 @@ export function buildPeriodBreakdownResponse({
     value: periodLabel(period),
     total: counts.get(`${i}:total`),
     total_touching: counts.get(`${i}:touching`),
-    cells: colValues.map((cv, j) => ({
-      value: cv.value, count: counts.get(`${i}:${j}`), ...(cv.gnd_id && { gnd_id: cv.gnd_id }),
-    })),
+    cells: cellsOfRow(counts, i, colValues),
   }));
   const notes = [
     `\`total\`${breakdown ? ' and the cells count' : ' counts'} only records dated wholly inside the period; ` +
@@ -167,8 +168,7 @@ export function buildPeriodBreakdownResponse({
 function renderPeriodText(s) {
   const n = (x) => x.toLocaleString('en-US');
   const lines = [
-    `Records per period${s.breakdown ? ` × "${s.breakdown}"` : ''} for query ${s.query ? `"${s.query}"` : '(all records)'}` +
-    `${s.scope !== 'all' ? `, scope: ${s.scope}` : ''}${s.full_text_only ? ', full text only' : ''}:`,
+    `Records per period${s.breakdown ? ` × "${s.breakdown}"` : ''} ${overQuery(s)}:`,
   ];
   const narrowing = renderApplied(s.applied_filters);
   if (narrowing) lines.push(`Narrowed by: ${narrowing}`);
@@ -193,12 +193,9 @@ function axisNote(axis, role) {
 }
 
 function renderBreakdownText(s) {
-  const scopeNote = s.scope && s.scope !== 'all' ? `, scope: ${s.scope}` : '';
-  const ftNote = s.full_text_only ? ', full text only' : '';
-  const q = s.query ? `"${s.query}"` : '(all records)';
   const cols = s.rows[0]?.cells.length ?? 0;
   const lines = [
-    `Cross-tab "${s.facet}" (rows) × "${s.breakdown}" (columns) for query ${q}${scopeNote}${ftNote} — ` +
+    `Cross-tab "${s.facet}" (rows) × "${s.breakdown}" (columns) ${overQuery(s)} — ` +
     `${s.rows.length} row(s) × ${cols} column(s):`,
   ];
   const narrowing = renderApplied(s.applied_filters);

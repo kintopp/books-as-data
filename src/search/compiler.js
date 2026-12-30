@@ -98,6 +98,10 @@ function queryBase(query, scope, fullTextOnly) {
   return { query: query.trim(), searchFields, filters };
 }
 
+// A copy, never a mutation: a clause builder that ever returned a shared object
+// would stay negated for good.
+const negate = (clause) => ({ boolTerm: { ...clause.boolTerm, not: true } });
+
 function dimensionClauses(filters, not) {
   const clauses = [];
   for (const [dimKey, vals] of Object.entries(filters || {})) {
@@ -105,9 +109,8 @@ function dimensionClauses(filters, not) {
     if (!values.length) continue;
     const clause = dimensionFilter(dimKey, values);
     if (!clause) continue;
-    // `not` negates the whole OR-ed clause. A copy, never a mutation: a clause
-    // builder that ever returned a shared object would stay negated for good.
-    clauses.push(not ? { boolTerm: { ...clause.boolTerm, not: true } } : clause);
+    // `not` negates the whole OR-ed clause.
+    clauses.push(not ? negate(clause) : clause);
   }
   return clauses;
 }
@@ -181,6 +184,18 @@ export function buildFacetVariables({
   };
 }
 
+// The request of both cross-tab builders, whose `cells` carry only their axis clauses.
+// Any narrowing clause in the shared `filters` (a range, an exclude, even a
+// positive filter) makes stats attach real counts to the wrong cell names,
+// differently on every call. Inside each cell's inFilter it mostly counts
+// correctly; the tool double-checks the rest (see facet_breakdown.js).
+function statsVariables({ query, scope, fullTextOnly, narrowing }, cells) {
+  const { query: q, searchFields } = queryBase(query, scope, false);
+  const narrowed = [...(fullTextOnly ? [FULLTEXT_ONLY] : []), ...buildDimensionFilters(narrowing)];
+  const queryFilters = cells.map(({ name, inFilter }) => ({ name, inFilter: [...inFilter, ...narrowed] }));
+  return { query: q, searchFields, filters: [FLAGS_ALL], queryFilters };
+}
+
 // Variables for the `stats` batched cross-tab (takes no `view` — stats rejects
 // it, like get/autocomplete). `rowValues`/`colValues` are SHAPED facet rows
 // ({ value, count, gnd_id? }) from buildFacetResponse; each cell's `inFilter`
@@ -196,13 +211,7 @@ export function buildStatsCrosstabVariables({
 }) {
   if (!FACET_DIMENSIONS[facet]) throw new Error(`unknown facet dimension: ${facet}`);
   if (!FACET_DIMENSIONS[breakdown]) throw new Error(`unknown breakdown dimension: ${breakdown}`);
-  const { query: q, searchFields } = queryBase(query, scope, false);
-  // Any narrowing clause in the shared `filters` (a range, an exclude, even a
-  // positive filter) makes stats attach real counts to the wrong cell names,
-  // differently on every call. Inside each cell's inFilter it mostly counts
-  // correctly; the tool double-checks the rest (see facet_breakdown.js).
-  const narrowed = [...(fullTextOnly ? [FULLTEXT_ONLY] : []), ...buildDimensionFilters(narrowing)];
-  const queryFilters = [];
+  const cells = [];
   rowValues.forEach((rv, i) => colValues.forEach((cv, j) => {
     // Pass the shaped rows' scalar `.value`, NOT the row object — passing the
     // object would silently encode `[dim].[object Object]` (string dims) or
@@ -218,9 +227,9 @@ export function buildStatsCrosstabVariables({
         `(unfilterable axis value: ${JSON.stringify(rv.value)} × ${JSON.stringify(cv.value)})`,
       );
     }
-    queryFilters.push({ name: `${i}:${j}`, inFilter: [...inFilter, ...narrowed] });
+    cells.push({ name: `${i}:${j}`, inFilter });
   }));
-  return { query: q, searchFields, filters: [FLAGS_ALL], queryFilters };
+  return statsVariables({ query, scope, fullTextOnly, narrowing }, cells);
 }
 
 // The clauses of one period row. `touching` is what year_from/year_to build: every
@@ -231,7 +240,7 @@ function periodClauses({ from, to }) {
   const outside = [...buildDimensionFilters({ year_to: from - 1 }), ...buildDimensionFilters({ year_from: to + 1 })];
   return {
     touching,
-    inside: [...touching, ...outside.map((clause) => ({ boolTerm: { ...clause.boolTerm, not: true } }))],
+    inside: [...touching, ...outside.map(negate)],
   };
 }
 
@@ -241,22 +250,20 @@ function periodClauses({ from, to }) {
 export function buildStatsPeriodVariables({
   query = '', scope = 'all', fullTextOnly = false, periods, breakdown, colValues = [], ...narrowing
 }) {
-  const { query: q, searchFields } = queryBase(query, scope, false);
-  const narrowed = [...(fullTextOnly ? [FULLTEXT_ONLY] : []), ...buildDimensionFilters(narrowing)];
   const columns = colValues.map(({ value }) => {
     const [clause] = buildDimensionFilters({ filters: { [breakdown]: [value] } });
     if (!clause) throw new Error(`unfilterable axis value: ${JSON.stringify(value)}`);
     return clause;
   });
-  const queryFilters = periods.flatMap((period, i) => {
+  const cells = periods.flatMap((period, i) => {
     const { inside, touching } = periodClauses(period);
     return [
-      { name: `${i}:total`, inFilter: [...inside, ...narrowed] },
-      { name: `${i}:touching`, inFilter: [...touching, ...narrowed] },
-      ...columns.map((clause, j) => ({ name: `${i}:${j}`, inFilter: [clause, ...inside, ...narrowed] })),
+      { name: `${i}:total`, inFilter: inside },
+      { name: `${i}:touching`, inFilter: touching },
+      ...columns.map((clause, j) => ({ name: `${i}:${j}`, inFilter: [clause, ...inside] })),
     ];
   });
-  return { query: q, searchFields, filters: [FLAGS_ALL], queryFilters };
+  return statsVariables({ query, scope, fullTextOnly, narrowing }, cells);
 }
 
 // Variables for autocomplete (takes no `view`). `scope` selects which suggestion
