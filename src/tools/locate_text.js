@@ -300,6 +300,8 @@ export function registerLocateTextTool(server) {
         // Enumerates sibling volumes itself and runs Content Search only on the
         // record for exactly one scan.
         allowMultiScan: true,
+        // findSiblings reads the volume labels from the full record.
+        fullRecord: true,
         // NOT allowDerivedScan: this tool sweeps a page RANGE, so a plate's
         // parent scan would silently turn "search this record" into "search the
         // whole parent volume" and attribute every hit to the one-page plate.

@@ -508,6 +508,30 @@ test('get_fulltext: resolves a record id to its scan and keeps the attribution',
   assertWireValid(fulltextOutput, res.structuredContent);
 });
 
+test('a page tool finds the scan without downloading the per-page file lists', async () => {
+  const scanId = freshScanId();
+  const calls = serve({
+    graphql: { Get: { get: record('id-42', { sgbrScannedDigIds: [scanId] }) } },
+    fulltext: { [scanId]: LONG_TEXT },
+  });
+  const res = await getFullText({ ...FULLTEXT_ARGS, id: 'id-42' }, { mcpReq: {} });
+  assert.notEqual(res.isError, true, res.content?.[0]?.text);
+  const [lookup] = calls.filter((c) => c.method === 'POST');
+  assert.doesNotMatch(lookup.query, /extended/, 'the file lists travel in `extended`');
+});
+
+test('a page tool reuses the record sgbr_get_record has just read', async () => {
+  const scanId = freshScanId();
+  const calls = serve({
+    graphql: { Get: { get: record('id-42', { titleInfoMainTitle: ['Basler Chronik'], sgbrScannedDigIds: [scanId] }) } },
+    fulltext: { [scanId]: LONG_TEXT },
+  });
+  await getRecord({ id: 'id-42' }, { mcpReq: {} });
+  const res = await getFullText({ ...FULLTEXT_ARGS, id: 'id-42' }, { mcpReq: {} });
+  assert.equal(res.structuredContent.scan_id, scanId);
+  assert.equal(postVars(calls).length, 1, 'one record request serves both tools');
+});
+
 test('get_fulltext: refuses a multi-scan work id, lists its scans and fetches no text', async () => {
   const calls = serve({
     graphql: { Get: { get: record('id991-ft', { sgbrScannedDigIds: ['ZHBL-1', 'UBBS-1'] }) } },

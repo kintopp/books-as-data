@@ -248,11 +248,11 @@ export function installFetchStub(router) {
   const calls = [];
   globalThis.fetch = async (url, init = {}) => {
     const method = (init.method || 'GET').toUpperCase();
-    let variables;
+    let variables, query;
     if (method === 'POST' && init.body) {
-      try { variables = JSON.parse(init.body).variables; } catch { /* not JSON */ }
+      try { ({ variables, query } = JSON.parse(init.body)); } catch { /* not JSON */ }
     }
-    calls.push({ url: String(url), method, headers: init.headers ?? {}, variables });
+    calls.push({ url: String(url), method, headers: init.headers ?? {}, variables, query });
     return fakeResponse(router(url, init));
   };
   return { calls, restore: () => { globalThis.fetch = realFetch; } };

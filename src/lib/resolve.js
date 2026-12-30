@@ -8,8 +8,8 @@
 // accompanying `id` is unverified — attaching it would misattribute this scan's
 // content to a record we never looked up.
 
-import { GET_RECORD_QUERY, SEARCH_QUERY } from '../graphql/operations.js';
-import { graphqlRequest } from '../graphql/client.js';
+import { GET_RECORD_QUERY, GET_SCAN_QUERY, SEARCH_QUERY } from '../graphql/operations.js';
+import { graphqlRequest, cachedGraphql } from '../graphql/client.js';
 import { isEmptyRecord, getScanIds, formatScanIds, deriveScanTarget, isFoldout, MULTI_SCAN_KINDS } from './detail.js';
 import { buildSearchVariables } from '../search/compiler.js';
 import { ToolError } from './errors.js';
@@ -35,12 +35,14 @@ import { ToolError } from './errors.js';
  *   label it as the whole work. sgbr_locate_text opts in because it enumerates
  *   sibling volumes itself, searches only the record for exactly one scan, and
  *   names the scans it left unsearched from `scanIds`.
+ * @param {boolean} [cfg.fullRecord]  read the whole record, for a tool that goes on
+ *   to ask for it anyway: the cache then answers its second read.
  * @param {(derived: {scanId: string, page: number}) => {what: string, hint: string}}
  *   [cfg.missing.derived]  for a tool that refuses the derived scan: build the
  *   error text from what WAS derivable, so a plate gets pointed at the tools that
  *   can read it rather than a flat "no OCR" dead end.
  */
-export async function resolveScanTarget({ id, scan_id: scanIdArg }, { signal, missing, allowDerivedScan = false, allowMultiScan = false }) {
+export async function resolveScanTarget({ id, scan_id: scanIdArg }, { signal, missing, allowDerivedScan = false, allowMultiScan = false, fullRecord = false }) {
   const providedRecordId = id?.trim() || null;
   // Scan ids are uppercase and every downstream id comparison is case-sensitive.
   const scanId = (scanIdArg?.trim() || '').toUpperCase();
@@ -63,7 +65,9 @@ export async function resolveScanTarget({ id, scan_id: scanIdArg }, { signal, mi
       'Use the id from an sgbr_search result, or digital.scan_id from sgbr_get_record.',
     );
   }
-  const data = await graphqlRequest(GET_RECORD_QUERY, { id: providedRecordId }, { signal });
+  const variables = { id: providedRecordId };
+  const data = (!fullRecord && cachedGraphql(GET_RECORD_QUERY, variables))
+    || await graphqlRequest(fullRecord ? GET_RECORD_QUERY : GET_SCAN_QUERY, variables, { signal });
   const record = data?.get;
   if (isEmptyRecord(record)) {
     throw new ToolError(

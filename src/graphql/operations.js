@@ -35,6 +35,16 @@ query Get($id: String!) {
   }
 }`;
 
+// The same record without `extended`, which is nearly all of its megabytes (two
+// per-page file lists). Enough to find its scan; volume labels need the full one.
+export const GET_SCAN_QUERY = /* GraphQL */ `
+query Get($id: String!) {
+  get(id: $id) {
+    id
+    result { key metadata { text link } }
+  }
+}`;
+
 // Values + counts for one facet dimension, scoped to a query (the same
 // searchFields/filters as search, so counts agree with sgbr_search). Values are
 // a union: strings (strVal), authors (label + GND identifier), years (timeRange).

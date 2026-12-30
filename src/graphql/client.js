@@ -93,6 +93,12 @@ function execute(query, variables, opts) {
   });
 }
 
+/** The cached `data` of an operation, or undefined; never sends a request. */
+export function cachedGraphql(query, variables) {
+  const data = cache.get(cacheKey(query, variables));
+  return data == null ? undefined : structuredClone(data);
+}
+
 /**
  * Execute a GraphQL operation. Returns the `data` object, or throws GraphQLError.
  * Identical (operation, variables) calls within the cache TTL are coalesced; a

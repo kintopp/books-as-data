@@ -80,6 +80,18 @@ test('auto on a volume id answers from content search: hit pages in page order, 
   assert.match(res.content[0].text, /by content search: 2 page\(s\)/);
 });
 
+test('locating by record id reads the record once, for its scan and its volume labels alike', async () => {
+  const { scan, volumeId } = fresh();
+  const calls = serve({
+    search: { [volumeId]: csBody(scan, [[3, '110,10,90,90', 'die <em>Brücke</em>']]) },
+    ocr: { 'hocr:3': hocr(['die', 'Brücke']) },
+    graphql: { Get: getVolume(scan) },
+  });
+  const res = await locate({ ...ARGS, id: volumeId, phrase: 'Brücke' }, { mcpReq: {} });
+  assert.notEqual(res.isError, true, res.content?.[0]?.text);
+  assert.equal(calls.filter((c) => c.method === 'POST').length, 1);
+});
+
 test('auto falls back to the page scan when content search finds nothing', async () => {
   const { scan, volumeId } = fresh();
   serve({
