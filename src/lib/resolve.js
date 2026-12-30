@@ -66,8 +66,9 @@ export async function resolveScanTarget({ id, scan_id: scanIdArg }, { signal, mi
     );
   }
   const variables = { id: providedRecordId };
-  const data = (!fullRecord && cachedGraphql(GET_RECORD_QUERY, variables))
-    || await graphqlRequest(fullRecord ? GET_RECORD_QUERY : GET_SCAN_QUERY, variables, { signal });
+  const data = fullRecord
+    ? await graphqlRequest(GET_RECORD_QUERY, variables, { signal })
+    : cachedGraphql(GET_RECORD_QUERY, variables) ?? await graphqlRequest(GET_SCAN_QUERY, variables, { signal });
   const record = data?.get;
   if (isEmptyRecord(record)) {
     throw new ToolError(

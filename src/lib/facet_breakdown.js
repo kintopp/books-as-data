@@ -5,6 +5,7 @@
 
 import { clashCause, renderApplied } from './applied.js';
 import { ToolError } from './errors.js';
+import { CENTURY_ONLY_YEARS } from '../config.js';
 
 // Per-axis truncation metadata for one cross-tab dimension. A grid only ever
 // shows the top `requestedSize` values of each axis (most frequent first), but
@@ -149,7 +150,7 @@ export function buildPeriodBreakdownResponse({
     notes.push('The columns are the top values of the whole span, the years between your periods included, '
       + 'so a value common in only one period can be missing.');
   }
-  const centuries = [1700, 1800].filter((y) => periods.some(({ from, to }) => from <= y && to >= y));
+  const centuries = CENTURY_ONLY_YEARS.filter((y) => periods.some(({ from, to }) => from <= y && to >= y));
   if (centuries.length) {
     notes.push(`Records dated only to the century ("[18--]") are filed under its first year and inflate the period with ${centuries.join(' or ')}.`);
   }

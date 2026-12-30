@@ -553,6 +553,8 @@ export const MAX_CROSSTAB_AXIS_SIZE = 25;
 export const MAX_CROSSTAB_CELLS = 200;
 // Period rows: 1700–1899 in five-year steps.
 export const MAX_CROSSTAB_PERIODS = 40;
+// Records dated only to the century ("[18--]") are filed under its first year.
+export const CENTURY_ONLY_YEARS = [1700, 1800];
 // Every cell of a narrowed grid repeats the filter, exclude and range clauses, so
 // a `stats` body weighs cells × narrowing, and a caller filling every dimension
 // with the longest values allowed would have it built at tens of MB, twice at

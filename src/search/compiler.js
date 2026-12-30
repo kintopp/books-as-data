@@ -227,12 +227,11 @@ export function buildStatsCrosstabVariables({
 // record whose dates touch the period. `inside` also drops the records whose dates
 // reach past either end, which would otherwise count in several periods.
 function periodClauses({ from, to }) {
-  const { family } = RANGE_FILTERS.find((r) => r.lo === 'year_from');
-  const not = (clause) => ({ boolTerm: { ...clause.boolTerm, not: true } });
-  const touching = [familyRangeFilter(family, from, to)];
+  const touching = buildDimensionFilters({ year_from: from, year_to: to });
+  const outside = [...buildDimensionFilters({ year_to: from - 1 }), ...buildDimensionFilters({ year_from: to + 1 })];
   return {
     touching,
-    inside: [...touching, not(familyRangeFilter(family, null, from - 1)), not(familyRangeFilter(family, to + 1, null))],
+    inside: [...touching, ...outside.map((clause) => ({ boolTerm: { ...clause.boolTerm, not: true } }))],
   };
 }
 
