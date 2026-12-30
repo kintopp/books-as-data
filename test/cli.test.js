@@ -131,6 +131,9 @@ test('--show-call takes crosstab --periods as JSON', async () => {
   const r = await runCli(['--show-call', 'crosstab', 'year', '--periods', JSON.stringify(periods)]);
   assert.equal(r.code, 0, r.stderr);
   assert.deepEqual(JSON.parse(r.stdout).arguments, { facet: 'year', periods });
+  const bad = await runCli(['--show-call', 'crosstab', 'year', '--periods', '[{from:1800}]']);
+  assert.equal(bad.code, 2);
+  assert.match(bad.stderr, /--periods expects JSON \(e\.g\. '\[\{"from":1800/, 'the example is a period, not a filter');
 });
 
 // REGRESSION: `--max` mapped to locate's `max_pages` — a COST cap on pages scanned,

@@ -44,10 +44,11 @@ export const KNOWN_OCR_PHRASE = 'Beschäftigungen';
 // scan. Most offline foldout tests still model a scan-less plate (only
 // resolve.test.js stubs the parent-scan shape, at the resolver), so this live pair
 // is what proves the plate path end to end.
-export const DATE_RANGE_PARENT = '991087932849705501'; // Yverdon Encyclopédie, volumes all dated 1770–1780
 export const KNOWN_FOLDOUT_ID = 'ZBZ-00138157_00000165'; // plate 165 of an 1854 geology thesis
 export const KNOWN_FOLDOUT_SCAN = 'ZBZ-00138157';        // its PARENT volume's scan
 export const KNOWN_FOLDOUT_PAGE = 165;
+
+export const DATE_RANGE_PARENT = '991087932849705501'; // Yverdon Encyclopédie, volumes all dated 1770–1780
 
 // Set (or, when value === undefined, clear) an env var and return a function that
 // restores its previous value. The primitive behind scoped env overrides — used by

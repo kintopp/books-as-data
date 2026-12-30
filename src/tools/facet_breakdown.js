@@ -3,7 +3,8 @@
 // batched `stats` call that prices every cell exactly (rdv-stats-crosstab.md
 // *(internal)*) — 3 calls total for a full N×M grid, vs. the N+1-call
 // `sgbr_facet_values` fan-out (rdv-facet-breakdown.md *(internal)*) that
-// remains the manual fallback.
+// remains the manual fallback. With facet="year" the caller's `periods` are the rows,
+// so at most the columns are discovered.
 
 import { z } from 'zod';
 import { STATS_QUERY, FACET_FILTERED_QUERY } from '../graphql/operations.js';
@@ -101,6 +102,7 @@ const axisOut = z.object({
 // flat values[] — a cross-tab ships the whole grid as one payload). `total` on a row
 // is that row's OWN facet-bucket count (from axis discovery), never a sum of its
 // cells — string dimensions can be multi-valued per record, so cells may overlap.
+// On a period row `total` is a `stats` cell instead: the records dated wholly inside it.
 // Axis discovery would inherit RDV's exclude-own-filter aggregation, so a filtered
 // axis lists the filter's own values and omits its row totals; its cells stay exact.
 // `row_axis`/`col_axis` report whether each axis was capped (top-N, not a complete
@@ -157,7 +159,7 @@ const STATS_MAX_ATTEMPTS = 4;
 // reads bypass the response cache: a cached copy of an earlier attempt would
 // "agree" with itself.
 // The first answer to a large grid with a date range in every cell can also count
-// some cells too low; two agreeing calls rule that out as well.
+// some cells too low; two agreeing calls make that unlikely as well.
 // An un-narrowed grid has never mislabelled, so its single call stays cached.
 const SMALL_GRID_CELLS = 3;
 

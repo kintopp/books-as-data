@@ -258,6 +258,8 @@ function propType(prop) {
   return 'string';
 }
 
+const jsonExample = (name) => JSON.stringify(name === 'periods' ? [{ from: 1800, to: 1819 }] : { language: ['ger'] });
+
 function coerce(value, type, name) {
   if (type === 'number') {
     // Reject anything but a finite number here (exit 2, actionable): JSON.stringify
@@ -305,7 +307,7 @@ function coerce(value, type, name) {
   if (type === 'json') {
     if (typeof value !== 'string') throw new UsageError(`--${name} expects a single JSON value (pass it once)`);
     try { return JSON.parse(value); }
-    catch (e) { throw new UsageError(`--${name} expects JSON (e.g. '{"language":["ger"]}') — ${e.message}`); }
+    catch (e) { throw new UsageError(`--${name} expects JSON (e.g. '${jsonExample(name)}') — ${e.message}`); }
   }
   return value;
 }
@@ -536,7 +538,8 @@ function resultNotes(verbCfg, data) {
     notes.push(`copies hosted elsewhere, not searchable: ${data.external_copies.map((c) => c.url).join(', ')}`);
   }
   // Cross-tab row totals are each value's own facet count, so they cannot be re-derived from the cells.
-  if (Array.isArray(data.rows) && data.rows.some((r) => r.total != null)) {
+  // A period's total is not one; its rule is in `period_note`.
+  if (!data.period_note && Array.isArray(data.rows) && data.rows.some((r) => r.total != null)) {
     notes.push('row totals are each value\'s own facet count, not a sum of its cells (cells can overlap)');
   }
   // The facet rows carry an empty-value bucket as a blank `value`, which reads as

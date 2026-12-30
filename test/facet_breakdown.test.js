@@ -427,14 +427,14 @@ const CROSSTAB_ARGS = {
 
 // Answers each Stats call from `grids` in turn (the last one repeats), naming
 // cells as the request did, whatever order the request listed them in.
-function runCrosstab(args, grids, { rows = LANGS, cols = GENRE_ROWS, keepCache = false } = {}) {
+function runCrosstab(args, grids, { rows = LANGS, cols = GENRE_ROWS, colsOthers = 0, keepCache = false } = {}) {
   const statsVars = [];
   const stub = installFetchStub(makeRouter({
     graphql: {
       FacetFilter: (vars) => ({
         facetFiltered: vars.facet.term.field === FACET_DIMENSIONS.language.field
           && vars.facet.term.include?.[0] === FACET_DIMENSIONS.language.include[0]
-          ? facetPayload('language', rows) : facetPayload('genre', cols),
+          ? facetPayload('language', rows) : facetPayload('genre', cols, { othersCount: colsOthers }),
       }),
       Stats: (vars) => {
         const grid = grids[Math.min(statsVars.length, grids.length - 1)];
@@ -740,4 +740,22 @@ test('periods: a filter on the column dimension narrows the total too, and the r
   const { res } = await runCrosstab({ ...PERIOD_ARGS, filters: { genre: ['Nachruf', 'Hochschulschrift'] } }, [PERIOD_GRID]);
   assert.match(res.structuredContent.period_note, /narrowed by your genre filter/);
   assert.doesNotMatch(res.content[0].text, /totals are omitted/);
+});
+
+test('periods: the note names full_text_only when that, not a filter, narrows the columns', async () => {
+  const { res } = await runCrosstab({ ...PERIOD_ARGS, breakdown: 'availability', full_text_only: true }, [PERIOD_GRID]);
+  assert.match(res.structuredContent.period_note, /narrowed by `full_text_only`/);
+  assert.doesNotMatch(res.structuredContent.period_note, /your availability filter/);
+});
+
+test('periods: the note says that truncated columns come from the whole span only when years lie between the periods', async () => {
+  const noteFor = async (change, colsOthers = 40) =>
+    (await runCrosstab({ ...PERIOD_ARGS, ...change }, [PERIOD_GRID], { colsOthers })).res.structuredContent.period_note;
+  const spanNote = /years between your periods included/;
+  const apart = [{ from: 1890, to: 1899 }, { from: 1700, to: 1709 }];
+  assert.match(await noteFor({ periods: apart }), spanNote);
+  assert.doesNotMatch(await noteFor({ periods: apart }, 0), spanNote, 'every column is shown');
+  assert.doesNotMatch(await noteFor({}), spanNote, 'adjacent periods');
+  assert.doesNotMatch(await noteFor({ periods: [{ from: 1700, to: 1799 }, { from: 1720, to: 1729 }] }), spanNote, 'nested periods');
+  assert.doesNotMatch(await noteFor({ periods: apart, filters: { genre: ['Nachruf', 'Hochschulschrift'] } }), spanNote, 'the filter names the columns');
 });

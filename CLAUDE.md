@@ -267,7 +267,7 @@ write-up, implementation in `src/config.js` + `src/search/compiler.js`):
   differ by more than a rotation or reflection — a mislabel that follows
   submission position survives either. The first answer to a large full-text grid with a
   date range in every cell can also hold counts that are too low, so a period grid
-  (`facet: "year"`) always takes this path. →
+  (`facet: "year"`) always counts as narrowed. →
   `rdv-stats-crosstab.md` *(internal)*
 - **Search returns at most 25 hits per page** whatever `size` asks for, while
   the next offset follows the requested size — hence `MAX_PAGE_SIZE = 25`.

@@ -237,6 +237,7 @@ test('crosstab year --periods: rows carry both totals, and stderr states the cou
   const [row] = jsonlRows(r.stdout);
   assert.deepEqual([row.value, row.total, row.total_touching], ['1780–1799', 50, 70]);
   assert.match(r.stderr, /wholly inside the period/);
+  assert.doesNotMatch(r.stderr, /facet count/, 'a period total is not one');
   const table = await runCli([...args, '--table']);
   assert.equal(table.code, 0, table.stderr);
   assert.match(table.stdout, /total_touching/);

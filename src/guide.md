@@ -465,8 +465,9 @@ form alone — and that ratio worsens the further back you go.
   only records dated wholly inside the period, so a serial or a book dated
   "1770–1780" does not turn up in every period it touches; `total_touching` counts
   those too and equals `sgbr_search` with the same `year_from`/`year_to`. For the
-  share of books that use a word, make the call twice, with the word and with an
-  empty `query`, and divide `total` by `total`.
+  share of full-text records that match a word, make the call twice, with the word
+  and with an empty `query`, both with `full_text_only: true`, and divide `total` by
+  `total`. Without the flag the empty query also counts records that have no text.
 
 ## Evidence
 

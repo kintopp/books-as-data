@@ -3,7 +3,7 @@
 // (row/column labels, GND ids, year buckets) normalize identically to
 // sgbr_facet_values — the two can't silently drift apart.
 
-import { clashCause, narrowsDimension, renderApplied } from './applied.js';
+import { clashCause, renderApplied } from './applied.js';
 import { ToolError } from './errors.js';
 
 // Per-axis truncation metadata for one cross-tab dimension. A grid only ever
@@ -103,6 +103,16 @@ export function buildFacetBreakdownResponse({
 export const PERIOD_FALLBACK = 'count one period at a time with sgbr_search year_from/year_to, which also counts '
   + 'records dated only partly inside it';
 
+const hasGap = (periods) => {
+  const sorted = [...periods].sort((a, b) => a.from - b.from);
+  let end = sorted[0].to;
+  return sorted.some(({ from, to }) => {
+    if (from > end + 1) return true;
+    end = Math.max(end, to);
+    return false;
+  });
+};
+
 const periodLabel = ({ from, to }) => (from === to ? `${from}` : `${from}–${to}`);
 
 // The grid of a period call (buildStatsPeriodVariables). `period_note` carries the
@@ -130,8 +140,14 @@ export function buildPeriodBreakdownResponse({
   if (breakdown) {
     notes.push(`Take shares of \`total\`, never of the summed cells: a record can have several "${breakdown}" values or none.`);
   }
-  if (narrowsDimension({ ...applied, full_text_only: fullTextOnly }, breakdown)) {
-    notes.push(`\`total\` is narrowed by your ${breakdown} filter too, so it is not all records of the period.`);
+  const cause = clashCause({ ...applied, full_text_only: fullTextOnly }, breakdown);
+  if (cause) {
+    const by = cause === 'full_text_only' ? '`full_text_only`' : `your ${breakdown} filter`;
+    notes.push(`\`total\` is narrowed by ${by} too, so it is not all records of the period.`);
+  }
+  if (colAxis?.truncated && hasGap(periods)) {
+    notes.push('The columns are the top values of the whole span, the years between your periods included, '
+      + 'so a value common in only one period can be missing.');
   }
   const centuries = [1700, 1800].filter((y) => periods.some(({ from, to }) => from <= y && to >= y));
   if (centuries.length) {
