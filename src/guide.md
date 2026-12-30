@@ -63,6 +63,10 @@ is cheaper and more informative than paging through search results.
   `sgbr_get_page_ocr` or the page image, then cite `viewer_url` with `?page=N`.
 - Fetch whole page images deliberately, never speculatively across a result set;
   a `region_pct` crop is the cheap form.
+- The library allows only about 100 whole-book reads a day (`sgbr_get_fulltext`
+  without `page_from`), and other users may share them. Read just the pages you need
+  with `page_from`/`page_to`, and warn the user before a task that would read dozens
+  of whole books (topic `ocr_text`).
 - Treat `topic`/`subject_area`/`foldout_type`/`genre_ai` as automated enrichments, never
   sum `year` buckets, and re-derive counts live when they matter.
 - The user has no query box or filters in this chat. Do not give them a query to
@@ -337,6 +341,20 @@ form alone — and that ratio worsens the further back you go.
   `max_long_edge` — only a larger region carries more pixels. If you can't predict
   where on the page the evidence is, fetch the whole page — a crop that misses it
   is a false negative.
+- **Whole-book reads are limited by the library: about 100 a day for one IP address.**
+  After that it refuses them (HTTP 429) for up to about a day. Users of the hosted
+  server may all share one allowance, so one person's heavy reading can block the
+  others, and the user can be refused without having read much. A whole-book read is `sgbr_get_fulltext` without `page_from`; paging
+  on with `offset` can count again when more than 5 minutes have passed.
+  - Find the passage first (`sgbr_search` snippets, `sgbr_locate_text`), then read
+    the pages around it with `page_from`/`page_to`, up to 50 per call. Page spans
+    do not use up this limit. They are for reading a part, not for fetching whole
+    books page by page.
+  - Before a task that needs dozens of whole books, tell the user about the limit and
+    suggest a smaller selection, or the downloads in topic `patterns` ("A corpus to
+    download").
+  - When a whole-book read is refused with 429, do not retry it. Tell the user it may
+    take up to a day; search and page spans usually still work.
 - **Character offsets do not map to page numbers — so don't reach for arithmetic
   first.** The whole-book stream carries no page boundaries, so a
   `sgbr_get_fulltext` offset cannot be converted into a scanned-page citation
