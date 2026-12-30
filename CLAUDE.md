@@ -305,12 +305,13 @@ write-up, implementation in `src/config.js` + `src/search/compiler.js`):
   `rdv-graphql-schema.md` *(internal)*
 - **Full text is a separate REST service** keyed by scan id (from
   `sgbrScannedDigIds`), windowed + cached — not GraphQL. Its `/<from>-<to>`
-  page-range form is **capped at 100 requests per IP per day** (HTTP 429 with a
-  JSON message and no `Retry-After`; the whole-book form is not metered the same
-  way), so `sgbr_get_fulltext`'s page spans read the mediaserver's per-page `.txt`
+  page-range form and its whole-book form are both **capped at 100 requests per IP
+  per day** (HTTP 429 with a JSON message and no `Retry-After`; whether they share
+  one count is unknown). The block does not lift at midnight; a rolling 24 h fits.
+  So `sgbr_get_fulltext`'s page spans read the mediaserver's per-page `.txt`
   assets instead — they concatenate to exactly the book's text, answer 404 past
   the last page and an empty 200 on a blank one. Never build on the range form,
-  and don't probe it casually: a probing session can spend the day's allowance. →
+  and budget bulk reads and probes: one session can spend the day's allowance. →
   `rdv-graphql-schema.md`, `rdv-prod-reprobe-2026-09-27.md` *(internal)*
 - **IIIF Content Search (`/iiif/services/<record id>/search?q=`) is `sgbr_locate_text`'s
   first engine** — the website viewer's in-volume search. Keyed by RECORD id (a scan
