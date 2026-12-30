@@ -10,6 +10,7 @@ import { AjvJsonSchemaValidator } from '@modelcontextprotocol/client/validators/
 import { graphqlRequest } from '../src/graphql/client.js';
 import { SEARCH_QUERY } from '../src/graphql/operations.js';
 import { buildSearchVariables } from '../src/search/compiler.js';
+import { COUNT_PAGE_SIZE } from '../src/config.js';
 
 // The ONE live-suite gate. Every live test must spell it `{ skip: !LIVE }` (or
 // the equivalent `process.env.SGBR_LIVE !== '1'`) — exact equality, never
@@ -105,11 +106,11 @@ export function assertWireValid(outputSchema, structured) {
  * Record count for a compiled search, live. Bypasses the tool layer on purpose
  * so the live contract files can probe forms the tools refuse or rewrite:
  * `rawQuery` replaces the compiled (trimmed) query verbatim, `extraFilter`
- * appends one backend clause the compiler cannot express. `pageSize: 0` — the
- * count needs no hit documents (sgbr_facet_values counts the same way).
+ * appends one backend clause the compiler cannot express. Counts the
+ * way sgbr_facet_values does.
  */
 export async function liveSearchCount(args, { rawQuery, extraFilter } = {}) {
-  const vars = buildSearchVariables({ ...args, pageSize: 0 });
+  const vars = buildSearchVariables({ ...args, pageSize: COUNT_PAGE_SIZE });
   if (rawQuery !== undefined) vars.query = rawQuery;
   if (extraFilter) vars.filters.push(extraFilter);
   const data = await graphqlRequest(SEARCH_QUERY, vars);

@@ -269,6 +269,8 @@ write-up, implementation in `src/config.js` + `src/search/compiler.js`):
   `rdv-stats-crosstab.md` *(internal)*
 - **Search returns at most 25 hits per page** whatever `size` asks for, while
   the next offset follows the requested size — hence `MAX_PAGE_SIZE = 25`.
+  `size: 0` also returns 25, and a cold all-field search slows with every hit it
+  returns, so a count asks for one (`COUNT_PAGE_SIZE`).
 - **`get(id)`/`autocomplete` reject a `view` arg**; autocomplete suggestions land in
   `namedResults[]` (not the always-empty `titles/authors/subjects`); a bad id is
   **HTTP 200 with an empty `result`**, not a 404 (`isEmptyRecord`). →

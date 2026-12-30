@@ -372,6 +372,42 @@ test('facet_values: full_text_only on the availability facet is flagged as a sam
   assert.match(res.content[0].text, /both filtered and aggregated/);
 });
 
+test('facet_values: its counts ask the backend for one hit', async () => {
+  const calls = serve({
+    graphql: {
+      FacetFilter: { facetFiltered: facetPayload('library', [['Basel, UB', 5]]) },
+      Search: { search: searchPayload([], { totalCount: 5 }) },
+    },
+  });
+  await facetValues({ ...FACET_ARGS, query: 'Basel', filters: { language: ['CountA', 'CountB'] } });
+  const sizes = calls.map((c) => c.variables).filter((v) => 'size' in v).map((v) => v.size);
+  assert.ok(sizes.length >= 2, 'the total and the value check both counted');
+  // The backend answers size 0 with a full page of 25.
+  assert.ok(sizes.every((size) => size === 1), `sizes sent: ${sizes}`);
+});
+
+test('search: a failing value check does not fail the same search made by another caller', async () => {
+  serve({ graphql: { Search: { search: searchPayload([], { totalCount: 5 }) } } });
+  const answer = globalThis.fetch;
+  const { promise: checking, resolve: started } = Promise.withResolvers();
+  const { promise: release, resolve: fail } = Promise.withResolvers();
+  let refused = false;
+  globalThis.fetch = async (url, init) => {
+    const alone = init.body.includes('SharedA') && !init.body.includes('SharedB');
+    if (!alone || refused) return answer(url, init);
+    refused = true;
+    started();
+    await release;
+    return new Response('busy', { status: 502 });
+  };
+  const checked = search({ ...SEARCH_ARGS, query: 'Basel', filters: { language: ['SharedA', 'SharedB'] } });
+  await checking;
+  const other = search({ ...SEARCH_ARGS, page_size: 1, filters: { language: ['SharedA'] } });
+  fail();
+  const [, result] = await Promise.all([checked, other]);
+  assert.ok(!result.isError, result.content[0].text);
+});
+
 test('facet_values: a failed count degrades to null coverage instead of failing the tool', async () => {
   // The best-effort half of the parallel pair — untested offline until now.
   serve({

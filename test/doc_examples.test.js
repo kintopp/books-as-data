@@ -65,7 +65,7 @@ test('every sgbr_x mention names a registered tool', () => {
 });
 
 // The release-time live run only, never CI. Sequential and count-only (a
-// pageSize-0 search per pair, no other operation), and capped before the first
+// one-hit search per pair, no other operation), and capped before the first
 // call so a growing doc set cannot turn into a burst on the library's servers.
 // Raising the cap is a deliberate commit.
 const MAX_LIVE_PAIRS = 30;

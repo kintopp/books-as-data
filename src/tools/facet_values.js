@@ -21,7 +21,7 @@ import {
 } from './filter-schema.js';
 import {
   FACET_NAMES, FACET_DIMENSIONS, SCOPE_NAMES, DEFAULT_FACET_SIZE, MAX_FACET_SIZE, MAX_QUERY_LEN,
-  READ_ONLY_ANNOTATIONS,
+  COUNT_PAGE_SIZE, READ_ONLY_ANNOTATIONS,
 } from '../config.js';
 
 export const FACET_VALUES_TOOL_NAME = 'sgbr_facet_values';
@@ -146,7 +146,7 @@ export function registerFacetValuesTool(server) {
       // than failing the whole tool.
       const countVars = buildSearchVariables({
         query: args.query, scope: args.scope, fullTextOnly: args.full_text_only,
-        ...narrowing, page: 1, pageSize: 0,
+        ...narrowing, page: 1, pageSize: COUNT_PAGE_SIZE,
       });
       const [data, total] = await Promise.all([
         graphqlRequest(FACET_FILTERED_QUERY, facetVars, { signal }),

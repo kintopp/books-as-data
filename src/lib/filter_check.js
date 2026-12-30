@@ -8,7 +8,7 @@ import { authFingerprint } from './auth.js';
 import { isAbort, mapPool } from './async.js';
 import { createAsyncCache } from './cache.js';
 import {
-  FACET_DIMENSIONS, FILTER_CHECK_CACHE_MAX, FILTER_CHECK_CACHE_TTL_MS, FILTER_CHECK_CONCURRENCY,
+  COUNT_PAGE_SIZE, FACET_DIMENSIONS, FILTER_CHECK_CACHE_MAX, FILTER_CHECK_CACHE_TTL_MS, FILTER_CHECK_CONCURRENCY,
   FILTER_CHECK_MAX_VALUES, FILTER_CHECK_TIMEOUT_MS,
 } from '../config.js';
 
@@ -20,7 +20,9 @@ const known = createAsyncCache({ max: FILTER_CHECK_CACHE_MAX, ttlMs: FILTER_CHEC
 const isStored = (dim, value, signal) => known.fetchCached(
   JSON.stringify([authFingerprint(), dim, value]),
   async (sig) => {
-    const vars = buildSearchVariables({ filters: { [dim]: [value] }, pageSize: 0 });
+    // No highlights, so the request never equals a caller's own one-hit search: the
+    // response cache would join the two, and that search would fail on this one's limits.
+    const vars = { ...buildSearchVariables({ filters: { [dim]: [value] }, pageSize: COUNT_PAGE_SIZE }), highlights: [] };
     const data = await graphqlRequest(SEARCH_QUERY, vars, { signal: sig, timeoutMs: FILTER_CHECK_TIMEOUT_MS, maxRetries: 0 });
     const total = data?.search?.totalCount;
     if (typeof total !== 'number') throw new Error('The search returned no total.');

@@ -346,6 +346,9 @@ export const DEFAULT_PAGE_SIZE = 10;
 // the next page's offset is still computed from the requested size — so a
 // larger page_size silently skips the hits past 25 on every page.
 export const MAX_PAGE_SIZE = 25;
+// For a search read only for its total. Never 0: the backend answers that with 25
+// hits, which on a cold all-field search takes seconds longer than one.
+export const COUNT_PAGE_SIZE = 1;
 // Elasticsearch max_result_window guard for offset pagination. ES compares
 // `from + size` (not `from`) against this, so the guard in sgbr_search tests the
 // window's last result index — page × page_size — rather than its start offset.
