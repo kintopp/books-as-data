@@ -165,9 +165,11 @@ export const OCR_CACHE_MAX = 16;
 export const OCR_CACHE_TTL_MS = 5 * 60 * 1000;
 // Per-page plain text (sgbr_locate_text's scan, sgbr_get_fulltext's page spans)
 // is small and read in runs, so it gets its own far roomier cache, shared by both
-// tools so a span read right after a locate reuses the pages it scanned. Runs
-// keep this many page requests in flight.
-export const OCR_PAGE_TEXT_CACHE_MAX = 512;
+// tools so a span read right after a locate reuses the pages it scanned. It must
+// hold several whole volumes: models send one phrase to every volume of a work,
+// then the next phrase, and a cache of one volume reloads them all each time.
+export const OCR_PAGE_TEXT_CACHE_MAX = 2048;
+// Page requests one run keeps in flight.
 export const OCR_PAGE_CONCURRENCY = 8;
 // Floor between two progress notifications for one call (src/lib/progress.js).
 export const PROGRESS_MIN_INTERVAL_MS = 1000;

@@ -85,6 +85,23 @@ test('fetchOcrPageTexts: a page that fails to fetch fails the read — a span ne
   await assert.rejects(fetchOcrPageTexts(scanId, 1, 3), (err) => err instanceof OcrError && err.status === 400);
 });
 
+test('locate_text handler: a second phrase across three large volumes reloads no page', async () => {
+  const scans = [freshScanId(), freshScanId(), freshScanId()];
+  const fetched = stubOcrFetch(Object.fromEntries(Array.from({ length: 500 }, (_, i) => [`text:${i + 1}`, `Seite ${i + 1}`])));
+  const locateInAll = async (phrase) => {
+    for (const scan_id of scans) {
+      const res = await locateHandler({ ...LOCATE_ARGS, scan_id, phrase, max_pages: 500 }, { mcpReq: {} });
+      assert.equal(res.isError, undefined);
+      assert.equal(res.structuredContent.hits.length, 0);
+    }
+  };
+  await locateInAll('Drachen');
+  assert.ok(fetched.length >= 1500, `the first phrase reads every page, got ${fetched.length}`);
+  fetched.length = 0;
+  await locateInAll('Lindwurm');
+  assert.deepEqual(fetched, []);
+});
+
 // ── sgbr_get_page_ocr ────────────────────────────────────────────────────────
 
 test('get_page_ocr handler: refuses a multi-scan work id and lists its scans', async () => {
