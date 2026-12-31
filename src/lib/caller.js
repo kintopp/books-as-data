@@ -1,6 +1,6 @@
-// The hosted caller's IP, sent to the library as X-Forwarded-For: the library allowlists
-// our Railway egress IPs and counts its limits per forwarded IP instead. Outside a hosted
-// request (stdio, CLI) there is no store, and the backend sees the user's own address.
+// The hosted caller's IP, sent to the library as X-Forwarded-For, so that limits can be
+// counted per caller. Outside a hosted request (stdio, CLI) there is no store, and the
+// backend sees the user's own address.
 
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { isIP } from 'node:net';
