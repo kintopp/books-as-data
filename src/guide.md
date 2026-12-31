@@ -29,6 +29,7 @@ states.
 | `sgbr_get_fulltext` | Reading long stretches of OCR, or a span of scan pages (`page_from`/`page_to`, each marked `--- page N ---`); to *locate* a passage, use `sgbr_locate_text` (within a volume) or search snippets (across records). |
 | `sgbr_get_page_ocr` | Once you know the page: its OCR text plus line/word boxes, whose `region_pct` feeds straight into `sgbr_inspect_image` to crop and verify that exact spot. |
 | `sgbr_locate_text` | Don't know the page yet: find which page(s) of one scan volume contain a phrase, with a snippet and `region_pct` per hit. |
+| `sgbr_show_snippets` | Only when the user asks to see the printed passages or check the OCR: pictures of the matching lines, highlighted, beside their OCR. Words the OCR misread do not appear. |
 | `sgbr_inspect_image` | Plates, maps, and verifying OCR — the pixels when text fails — whole page or a `region_pct` crop. |
 
 **Canonical workflow: survey → search → record → read/look.** Facet a broad

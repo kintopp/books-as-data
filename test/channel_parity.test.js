@@ -40,7 +40,9 @@ import { registerAutocompleteTool } from '../src/tools/autocomplete.js';
 import { registerInspectImageTool } from '../src/tools/inspect_image.js';
 import { registerGetPageOcrTool } from '../src/tools/get_page_ocr.js';
 import { registerLocateTextTool } from '../src/tools/locate_text.js';
+import { registerShowSnippetsTool } from '../src/tools/show_snippets.js';
 import { registerGuideTool } from '../src/tools/guide.js';
+import { writeJpeg } from '../src/lib/snippet.js';
 import { clearGraphqlCache } from '../src/graphql/client.js';
 import { FACET_DIMENSIONS, GRAPHQL_ENDPOINT, MAX_IMAGE_LONG_EDGE } from '../src/config.js';
 import { makeRouter, installFetchStub, record, searchPayload, facetPayload } from './stub-backend.js';
@@ -96,6 +98,7 @@ const autocomplete = captureHandler(registerAutocompleteTool);
 const inspectImage = captureHandler(registerInspectImageTool);
 const getPageOcr = captureHandler(registerGetPageOcrTool);
 const locateText = captureHandler(registerLocateTextTool);
+const showSnippets = captureHandler(registerShowSnippetsTool);
 const guide = captureHandler(registerGuideTool);
 
 // Direct invocation bypasses zod, so every scenario spells out the defaults.
@@ -124,6 +127,8 @@ const hocr = (words) => `<div class='ocr_page' title='bbox 0 0 1000 2000'>
 <span class='ocr_line' title='bbox 10 10 990 100'>
 ${words.map((w, i) => `<span class='ocrx_word' title='bbox ${10 + i * 100} 10 ${100 + i * 100} 100;x_wconf 90'>${w}</span>`).join('\n')}
 </span></div></div>`;
+
+const blankJpeg = () => writeJpeg({ width: 100, height: 20, data: new Uint8Array(100 * 20 * 4).fill(255) });
 
 const plateRecord = (plateId) => record(plateId, {
   sgbrObjectType: ['Falttafel'],
@@ -361,6 +366,27 @@ const SCENARIOS = [
           ocr: { 'text:1': 'Der Mann war in Basel geboren' },
         },
         args: { ...LOCATE_ARGS, id: 'id991000000000005503', phrase: 'Basel' },
+      };
+    },
+  },
+  {
+    name: 'show_snippets: each passage names its link and crop, and the text where to resume',
+    tool: 'sgbr_show_snippets', handler: showSnippets, min: 5,
+    make: () => {
+      const scan = freshScan();
+      const id = `id991000000000005504_${scan}`;
+      const hit = (page) => ({
+        on: `https://host/media/gbooks/${scan.toLowerCase()}_${String(page).padStart(8, '0')}.jp2/iiif/v3/canvas#xywh=10,10,90,90`,
+        resource: { chars: '<em>Basel</em>' },
+      });
+      return {
+        fixtures: {
+          graphql: { Get: { get: record(id, { sgbrScannedDigIds: [scan] }) } },
+          search: { [id]: { resources: [hit(1), hit(2)] } },
+          ocr: { 'hocr:1': hocr(['Basel']) },
+          image: { 'page:1': blankJpeg() },
+        },
+        args: { id, phrase: 'Basel', start_page: 1, max_snippets: 1, layout: 'separate' },
       };
     },
   },

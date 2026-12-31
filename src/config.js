@@ -200,6 +200,15 @@ export const DEFAULT_LOCATE_MAX_HITS = 10;
 export const MAX_LOCATE_MAX_HITS = 50;
 export const LOCATE_SNIPPET_CONTEXT_CHARS = 120;
 export const LOCATE_MAX_REGIONS_PER_HIT = 20;
+
+// sgbr_show_snippets: one image per passage, and hosts cap a result's size.
+export const DEFAULT_SNIPPETS = 5;
+export const MAX_SNIPPETS = 10;
+export const SNIPPET_JPEG_QUALITY = 80;
+// A crop is at most DEFAULT_IMAGE_LONG_EDGE wide, so this only stops a bad file.
+export const SNIPPET_DECODE_MAX_MB = 64;
+export const SNIPPET_MATCH_NOTE =
+  'Passages are found through the OCR, so words it misread do not appear: these alone do not measure its accuracy.';
 // Cap on the failed-page list echoed in structuredContent (`failed_pages`).
 // `pages_failed` always carries the FULL count; only the enumerated list is
 // capped — a total-outage scan would otherwise echo max_pages (≤2000) numbers.

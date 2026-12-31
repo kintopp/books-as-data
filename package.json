@@ -54,6 +54,7 @@
     "inspector": "npx @modelcontextprotocol/inspector node src/index.js"
   },
   "dependencies": {
+    "@jimp/jpeg-js": "^2.4.0",
     "@modelcontextprotocol/server": "~2.4.0",
     "zod": "4.6.7"
   },

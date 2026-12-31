@@ -298,6 +298,35 @@ Notes:
 - A `scan_id` call reaches content search through the `identifier` lookup; the few scans without a record of their own fall back to the page scan.
 - `start_page` bounds both engines.
 
+## `sgbr_show_snippets`
+
+Show the passages of **one scan volume** that match a word or phrase as pictures of the print, with the match highlighted, beside the same lines' OCR text. It is for a person who wants to judge the OCR, so the model calls it only on request. The highlight is drawn into a JPEG by the server, at the positions the platform's content search and hOCR give, so any client that shows images can show it.
+
+### Tool description
+
+<!-- generated:sgbr_show_snippets:description -->
+> Show the user printed passages with a word or phrase highlighted. Each comes beside its OCR text, so they can judge the OCR for themselves. Use it only when the user asks to see the passages or to check the OCR; to find pages for yourself use sgbr_locate_text. Searches one scan. Give the user each passage's page, OCR text and viewer_url, which opens the page with the phrase marked. Passages are found through the OCR, so words it misread do not appear: tell the user that these alone do not measure its accuracy.
+<!-- /generated -->
+
+### Parameters
+
+<!-- generated:sgbr_show_snippets:parameters -->
+| Param | Type | Default | Description |
+|---|---|---|---|
+| `id` | string (≤ 200) | — | Record id from an sgbr_search result. Provide this OR scan_id. |
+| `scan_id` | string (≤ 200) | — | Scan id of one volume (`digital.scan_id`). Provide this OR id. |
+| `phrase` | string (≤ 200) | **required** | The word or phrase to show, spelled as in the OCR. Plain text, no search operators. |
+| `page` | int (1–100000) | — | Show every matching passage on this scanned page only (the viewer's `?page=N`). Omit it for the first matching passage on each page of the volume. |
+| `start_page` | int (1–100000) | `1` | First page to show passages from; pass `next_start_page` to continue. Ignored with `page`. |
+| `max_snippets` | int (1–10) | `5` | Passages to show (default 5, max 10). |
+| `layout` | enum: `separate` · `combined` | `separate` | "separate" returns one image per passage; "combined" returns one image with the passages one under another, for a client that shows only one. |
+<!-- /generated -->
+
+Notes:
+
+- With `page`, a page content search has no hit on is read directly, which also finds other accent forms and parts of words.
+- A **fold-out plate** `id` shows the plate's own page.
+
 ## `sgbr_guide`
 
 The research guidance for the other tools, one topic per call: what the collection holds, the query-syntax traps, historic spelling, OCR, facets, evidence, citing pages and fold-out plates. It serves the sections of `src/guide.md` and needs no backend. The default topic, `overview`, holds the tool roles and a checklist of every trap and names when to read each other topic; every result lists the other topic names. This is the only copy of the guidance: the `books-as-data` skill only points to this tool, so an installed skill never goes stale against the server.

@@ -73,6 +73,7 @@ const VERBS = {
   crosstab: { tool: 'sgbr_facet_breakdown',  pos: 'facet', list: 'rows', total: null, cap: 'size' },
   pageocr:  { tool: 'sgbr_get_page_ocr',     pos: 'id',    list: 'regions', total: null, cap: 'max_regions', aside: 'text' },
   locate:   { tool: 'sgbr_locate_text',      pos: 'phrase', list: 'hits', total: null, cap: 'max_hits' },
+  snippets: { tool: 'sgbr_show_snippets',    pos: 'phrase', list: 'snippets', total: null, cap: 'max_snippets' },
   guide:    { tool: 'sgbr_guide',            pos: 'topic', single: true },
 };
 const TOOL_TO_VERB = Object.fromEntries(Object.entries(VERBS).map(([v, c]) => [c.tool, v]));
@@ -93,6 +94,7 @@ const VERB_EXAMPLE = {
   crosstab: 'bbad crosstab language --breakdown genre --query Basel --json',
   pageocr:  'bbad pageocr --scan_id ZBZ-00057370 --page 5 --level line',
   locate:   'bbad locate "Beschäftigungen" --scan_id ZBZ-00057370 --level line',
+  snippets: 'bbad snippets "untere Rheinbrücke" --scan_id UBBS-00173645 --max 3',
   guide:    'bbad guide query_syntax --fields text',
 };
 // Invariant: every verb has an example. Catches a verb added to VERBS but not here at load.
@@ -519,6 +521,10 @@ function resultNotes(verbCfg, data) {
     notes.push(`${role} truncated — showing the top ${axis.returned}${of} "${axis.dimension}" values${rest}; raise ${flag}`);
   }
   if (data.period_note) notes.push(data.period_note);
+  if (data.match_note) {
+    notes.push(data.match_note);
+    if (data.next_start_page) notes.push(`more matching pages — resume with --start_page ${data.next_start_page}`);
+  }
   // The tool searched one scan of the work; an empty result is not "absent from the work".
   const named = (scan) => (data.scan_labels?.[scan] ? `${scan} (${data.scan_labels[scan]})` : scan);
   if (data.siblings) {

@@ -29,6 +29,7 @@ import { registerLocateTextTool } from '../src/tools/locate_text.js';
 import { registerAutocompleteTool } from '../src/tools/autocomplete.js';
 import { registerInspectImageTool } from '../src/tools/inspect_image.js';
 import { registerGetPageOcrTool } from '../src/tools/get_page_ocr.js';
+import { registerShowSnippetsTool } from '../src/tools/show_snippets.js';
 import { clearGraphqlCache } from '../src/graphql/client.js';
 import { FACET_DIMENSIONS, MAX_IMAGE_LONG_EDGE } from '../src/config.js';
 import { makeRouter, installFetchStub, searchPayload, facetPayload } from './stub-backend.js';
@@ -53,6 +54,7 @@ const textWarnings = (res) => (res.content ?? [])
 const search = captureHandler(registerSearchTool);
 const facetValues = captureHandler(registerFacetValuesTool);
 const facetBreakdown = captureHandler(registerFacetBreakdownTool);
+const showSnippets = captureHandler(registerShowSnippetsTool);
 const locateText = captureHandler(registerLocateTextTool);
 const autocomplete = captureHandler(registerAutocompleteTool);
 const inspectImage = captureHandler(registerInspectImageTool);
@@ -204,6 +206,16 @@ const SCENARIOS = [
     },
     args: { scan_id: 'UBBS-WARNPAGEOCR', page: 1, level: 'word', include_text: true, max_regions: 10 },
     expect: /plain text is missing/,
+  },
+  {
+    name: 'show_snippets: a phrase that is not on the page',
+    tool: 'sgbr_show_snippets', handler: showSnippets,
+    fixtures: {
+      graphql: { Search: { search: searchPayload([]) } },
+      ocr: { 'hocr:1': '<div class="ocr_page" title="bbox 0 0 1000 1500"></div>' },
+    },
+    args: { scan_id: 'UBBS-WARNSNIPPETS', phrase: 'Gletscher', page: 1, start_page: 1, max_snippets: 5, layout: 'separate' },
+    expect: /No match for the phrase/,
   },
 ];
 

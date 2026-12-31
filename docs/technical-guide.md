@@ -81,7 +81,8 @@ flowchart TD
     D --> T7["sgbr_inspect_image"]
     D --> T8["sgbr_get_page_ocr"]
     D --> T9["sgbr_locate_text"]
-    D --> T10["sgbr_guide"]
+    D --> T10["sgbr_show_snippets"]
+    D --> T11["sgbr_guide"]
 
     T1 --> W["withTool<br/>errors, logging, result shape"]
     T2 --> W
@@ -93,6 +94,7 @@ flowchart TD
     T8 --> W
     T9 --> W
     T10 --> W
+    T11 --> W
 
     W -->|"sgbr_guide — no backend"| GD["src/guide.md<br/>one section per topic"]
     GD --> O
@@ -155,7 +157,7 @@ flowchart TD
 
 ## CLI
 
-`scripts/cli.mjs` (bin `bbad`) is a headless command-line client with one verb for each of the ten MCP tools — useful for quick queries, piping into `jq`, and scripted checks. It's an MCP **client**, not a second implementation: it spawns the server over stdio and calls the same tools an LLM would, so a CLI query and an LLM query return identical results. stdout is pure JSONL; counts, warnings and note: lines go to stderr. The notes restate any caveat a tool reports (e.g. a capped or truncated result), so a partial result is never piped on as a complete one; --quiet suppresses them.
+`scripts/cli.mjs` (bin `bbad`) is a headless command-line client with one verb for each of the eleven MCP tools — useful for quick queries, piping into `jq`, and scripted checks. It's an MCP **client**, not a second implementation: it spawns the server over stdio and calls the same tools an LLM would, so a CLI query and an LLM query return identical results. stdout is pure JSONL; counts, warnings and note: lines go to stderr. The notes restate any caveat a tool reports (e.g. a capped or truncated result), so a partial result is never piped on as a complete one; --quiet suppresses them.
 
 The examples below use `npm run cli --`, which works in a fresh checkout with nothing else installed. To invoke it as `bbad` put the bin on your PATH with `npm link` from the checkout; both run the same script.
 
@@ -169,7 +171,7 @@ npm run cli -- locate "Beschäftigungen" --scan_id ZBZ-00057370 --level line
 bbad search "Basel" --max 5 --fields id,title,date   # the same call, after `npm link`
 ```
 
-Ten verbs: `search`, `get`, `facets`, `fulltext`, `comp` (autocomplete), `inspect` (page image), `crosstab` (facet breakdown), `pageocr` (per-page OCR text + layout regions), `locate` (find which page(s) contain a phrase), and `guide` (a topic of the research guidance). Each command's parameters are documented by its own `--help`, generated live from the tool's own schema:
+Eleven verbs: `search`, `get`, `facets`, `fulltext`, `comp` (autocomplete), `inspect` (page image), `crosstab` (facet breakdown), `pageocr` (per-page OCR text + layout regions), `locate` (find which page(s) contain a phrase), `snippets` (the matching passages; the images stay in the MCP result), and `guide` (a topic of the research guidance). Each command's parameters are documented by its own `--help`, generated live from the tool's own schema:
 
 ```bash
 npm run cli -- --help          # verbs and global flags
@@ -240,7 +242,8 @@ src/
                       facet_breakdown.js (cross-tab grid), fulltext.js
                       (windowing), autocomplete.js, image.js (IIIF URL +
                       response shaping), ocr.js (hOCR → layout regions + asset
-                      URLs), locate.js (normalize/match + locate shaping);
+                      URLs), locate.js (normalize/match + locate shaping),
+                      snippet.js (cuts passages, draws the highlight);
                       plumbing: http.js (the one fetch/timeout/retry loop every
                       client shares), tool.js (withTool handler wrapper),
                       resolve.js (id → scan_id resolution), cache.js
@@ -256,7 +259,7 @@ src/
   tools/              search.js, get_record.js, facet_values.js,
                       facet_breakdown.js, get_fulltext.js, autocomplete.js,
                       inspect_image.js, get_page_ocr.js, locate_text.js,
-                      guide.js, filter-schema.js (shared filters schema),
+                      show_snippets.js, guide.js, filter-schema.js (shared filters schema),
                       id-schema.js (shared id argument schema)
 test/                 smoke.test.js (real stdio server) + offline unit tests
                       (compiler, record, facet, config, clients, …)
