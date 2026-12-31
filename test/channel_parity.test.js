@@ -386,7 +386,7 @@ const SCENARIOS = [
           ocr: { 'hocr:1': hocr(['Basel']) },
           image: { 'page:1': blankJpeg() },
         },
-        args: { id, phrase: 'Basel', start_page: 1, max_snippets: 1, layout: 'separate' },
+        args: { id, phrase: 'Basel', start_page: 1, max_snippets: 1 },
       };
     },
   },

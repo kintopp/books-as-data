@@ -214,7 +214,7 @@ const SCENARIOS = [
       graphql: { Search: { search: searchPayload([]) } },
       ocr: { 'hocr:1': '<div class="ocr_page" title="bbox 0 0 1000 1500"></div>' },
     },
-    args: { scan_id: 'UBBS-WARNSNIPPETS', phrase: 'Gletscher', page: 1, start_page: 1, max_snippets: 5, layout: 'separate' },
+    args: { scan_id: 'UBBS-WARNSNIPPETS', phrase: 'Gletscher', page: 1, start_page: 1, max_snippets: 5 },
     expect: /No match for the phrase/,
   },
 ];

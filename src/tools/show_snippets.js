@@ -11,7 +11,7 @@ import { imageInfoUrl, imageUrl, viewerUrl } from '../lib/image.js';
 import { contentSearchPages, locateRegions, normalizeForMatch } from '../lib/locate.js';
 import { bboxToRegionPct, ocrAssetUrl, parseHocr } from '../lib/ocr.js';
 import { findScanRecordId, resolveScanTarget } from '../lib/resolve.js';
-import { countThatFit, cutPassages, highlight, marksInImage, readJpeg, stack, writeJpeg } from '../lib/snippet.js';
+import { cutPassages, highlight, marksInImage, readJpeg, writeJpeg } from '../lib/snippet.js';
 import { resolveDeliveryEdge } from '../lib/vision.js';
 import { withWarnings } from '../lib/warnings.js';
 import { withTool } from '../lib/tool.js';
@@ -39,35 +39,32 @@ const inputSchema = z.object({
   max_snippets: z.number().int().min(1).max(MAX_SNIPPETS).default(DEFAULT_SNIPPETS).describe(
     `Passages to show (default ${DEFAULT_SNIPPETS}, max ${MAX_SNIPPETS}).`
   ),
-  layout: z.enum(['separate', 'combined']).default('separate').describe(
-    '"separate" returns one image per passage; "combined" returns one image with the passages one ' +
-    'under another, for a client that shows only one.'
-  ),
 }).strict();
 
 const description =
   'Show the user printed passages with a word or phrase highlighted. ' +
   'Each comes beside its OCR text, so they can judge the OCR for themselves. Use it only when the user asks to ' +
   'see the passages or to check the OCR; to find pages for yourself use sgbr_locate_text. Searches one scan. ' +
-  'Give the user each passage\'s page, OCR ' +
-  'text and viewer_url, which opens the page in the library\'s viewer. Passages are found through the OCR, ' +
+  'Give the user every passage\'s page, OCR text and its own viewer_url as a link, copied whole: its `q=` ' +
+  'highlights the phrase in the library\'s viewer. Many apps do not show the user the images, so never say ' +
+  'they are shown above. Passages are found through the OCR, ' +
   'so words it misread do not appear: tell the user that these alone do not measure its accuracy.';
 
 export const outputSchema = z.object({
   scan_id: z.string(),
   id: z.string().nullable(),
   phrase: z.string(),
-  layout: z.enum(['separate', 'combined']),
   matching_pages: z.number().describe('Pages with a match, from start_page on.'),
   next_start_page: z.number().int().nullable(),
   match_note: z.string(),
   ocr_note: z.string(),
-  // In the order of the images, or of the passages in the combined image.
+  // In the order of the images.
   snippets: z.array(z.object({
     page: z.number(),
     ocr_text: z.string().nullable(),
     region_pct: z.array(z.number()).length(4),
     viewer_url: z.string().nullable(),
+    more_on_page: z.number().int().optional().describe('Further passages on this page, not shown: call again with `page`.'),
   })),
   warnings: z.array(z.string()).optional(),
 });
@@ -116,12 +113,6 @@ async function draw(passage, scanId, signal) {
   return { ...passage, regionPct, image: highlight(image, marksInImage(passage, pageWidth, pageHeight, image)) };
 }
 
-// The viewer reads bare words as alternatives, so a phrase goes out quoted.
-const viewerQuery = (phrase) => {
-  const q = phrase.replace(/["\\]/g, ' ').replace(/\s+/g, ' ').trim();
-  return /\s/.test(q) ? `"${q}"` : q;
-};
-
 export function registerShowSnippetsTool(server) {
   server.registerTool(
     SHOW_SNIPPETS_TOOL_NAME,
@@ -155,7 +146,7 @@ export function registerShowSnippetsTool(server) {
 
       const chosen = pages.slice(0, args.max_snippets);
       const perPage = await mapPool(chosen, OCR_PAGE_CONCURRENCY, (p) => passagesOn(p, { scanId, phrase: args.phrase, signal }));
-      const all = page ? perPage.flat() : perPage.flatMap((ps) => ps.slice(0, 1));
+      const all = page ? perPage.flat() : perPage.flatMap(([first, ...more]) => (first ? [{ ...first, more: more.length }] : []));
       const passages = all.slice(0, args.max_snippets);
       const failures = [];
       const drawn = (await mapPool(passages, OCR_PAGE_CONCURRENCY, (p) => draw(p, scanId, signal).catch((err) => {
@@ -168,25 +159,18 @@ export function registerShowSnippetsTool(server) {
       const viewerId = platePage ? recordId : scanRecordId ?? recordId;
       const viewerLink = (p) => {
         // A plate record's own viewer has no page N of the parent.
-        const url = platePage ? viewerUrl(viewerId) : viewerUrl(viewerId, p.page);
-        // The viewer's search is content search too, so it marks only what that found.
-        return url && p.searched ? `${url}&q=${encodeURIComponent(viewerQuery(args.phrase))}` : url;
+        return platePage ? viewerUrl(viewerId) : viewerUrl(viewerId, p.page, p.searched ? args.phrase : undefined);
       };
-      // A taller image would be scaled down before the model or the user reads it.
-      const fits = args.layout === 'combined' ? countThatFit(drawn.map((p) => p.image)) : drawn.length;
-      const shown = drawn.slice(0, fits);
-      const cut = drawn[fits];
-      const snippets = shown.map((p) => ({
+      const snippets = drawn.map((p) => ({
         page: p.page, ocr_text: p.text, region_pct: p.regionPct, viewer_url: viewerLink(p),
+        ...(p.more ? { more_on_page: p.more } : {}),
       }));
-      const nextPage = cut?.page ?? (pages.length > chosen.length ? chosen.at(-1).page + 1 : null);
       const structured = {
         scan_id: scanId,
         id: recordId || null,
         phrase: args.phrase,
-        layout: args.layout,
         matching_pages: page ? Number(all.length > 0) : pages.length,
-        next_start_page: page ? null : nextPage,
+        next_start_page: !page && pages.length > chosen.length ? chosen.at(-1).page + 1 : null,
         match_note: SNIPPET_MATCH_NOTE,
         ocr_note: OCR_SOURCE_NOTE,
         snippets,
@@ -198,11 +182,11 @@ export function registerShowSnippetsTool(server) {
           : 'No matches: content search matches whole words with exact accents. sgbr_locate_text with engine "page_scan" also ' +
             'finds other accent forms and parts of words; pass a page it returns as `page`.');
       }
-      if (page && cut) warnings.push(`Only ${fits} of ${drawn.length} passages fit in one image; use layout "separate" for the rest.`);
       if (all.length > passages.length) warnings.push(`Page ${page} has ${all.length} matching passages; only the first ${passages.length} were taken. Raise max_snippets to see more.`);
       if (failures.length) warnings.push(`The image could not be prepared for page ${failures.map((f) => f.page).join(', ')}.`);
 
-      const caption = (s, i) => `[${i + 1}] page ${s.page}${s.viewer_url ? ` ${s.viewer_url}` : ''} region_pct=[${s.region_pct.join(',')}]\nOCR: ${s.ocr_text ?? '(no OCR line here)'}`;
+      const caption = (s, i) => `[${i + 1}] page ${s.page}${s.viewer_url ? ` ${s.viewer_url}` : ''} region_pct=[${s.region_pct.join(',')}]\nOCR: ${s.ocr_text ?? '(no OCR line here)'}` +
+        `${s.more_on_page ? `\n${s.more_on_page} more passage(s) on this page, not shown: call again with page ${s.page}.` : ''}`;
       const head = [
         `"${args.phrase}" in scan ${scanId}: ${snippets.length} passage(s) shown, ${structured.matching_pages} matching page(s)` +
         `${page ? '' : ` from page ${args.start_page} on`}.`,
@@ -212,9 +196,7 @@ export function registerShowSnippetsTool(server) {
       ].join('\n');
       const { structured: checked, text } = withWarnings({ structured, text: head }, warnings);
       const picture = (image) => ({ type: 'image', data: writeJpeg(image).toString('base64'), mimeType: 'image/jpeg' });
-      const body = !shown.length ? [] : args.layout === 'combined'
-        ? [picture(stack(shown.map((p) => p.image))), { type: 'text', text: snippets.map(caption).join('\n\n') }]
-        : shown.flatMap((p, i) => [picture(p.image), { type: 'text', text: caption(snippets[i], i) }]);
+      const body = drawn.flatMap((p, i) => [picture(p.image), { type: 'text', text: caption(snippets[i], i) }]);
       return { content: [{ type: 'text', text }, ...body], structuredContent: checked };
     }),
   );

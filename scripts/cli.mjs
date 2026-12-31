@@ -524,6 +524,8 @@ function resultNotes(verbCfg, data) {
   if (data.match_note) {
     notes.push(data.match_note);
     if (data.next_start_page) notes.push(`more matching pages — resume with --start_page ${data.next_start_page}`);
+    const fuller = data.snippets.filter((s) => s.more_on_page).map((s) => s.page);
+    if (fuller.length) notes.push(`further passages on page ${fuller.join(', ')} — rerun with --page <page> to see them`);
   }
   // The tool searched one scan of the work; an empty result is not "absent from the work".
   const named = (scan) => (data.scan_labels?.[scan] ? `${scan} (${data.scan_labels[scan]})` : scan);

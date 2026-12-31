@@ -7,15 +7,14 @@
 //   - a passage takes in the neighbouring column, or loses the lines around the match;
 //   - a crop runs past the page edge, or is too small to read;
 //   - a page with no hOCR line for the match yields no passage;
-//   - the combined image loses or overlaps a passage;
-//   - the combined image grows past what a model receives undownscaled, or drops passages silently;
+//   - a page's further passages are left out without a word;
 //   - the viewer link carries a search that finds nothing there;
 //   - a failed image is reported as a shown passage.
 
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { cutPassages, highlight, marksInImage, readJpeg, stack, writeJpeg } from '../src/lib/snippet.js';
+import { cutPassages, highlight, marksInImage, readJpeg, writeJpeg } from '../src/lib/snippet.js';
 import { registerShowSnippetsTool } from '../src/tools/show_snippets.js';
 import { clearGraphqlCache } from '../src/graphql/client.js';
 import { makeRouter, installFetchStub, record } from './stub-backend.js';
@@ -74,16 +73,6 @@ test('a box past the image edge does not wrap onto the next row', () => {
   assert.equal(blue(image, 2, 15), 255);
 });
 
-test('the combined image holds every passage once, in order', () => {
-  const [a, b] = [highlight(white(80, 20), [[0, 0, 80, 20]]), white(120, 30)];
-  const all = stack([a, b]);
-  assert.equal(all.width, 120);
-  assert.ok(all.height >= 50, 'neither passage is cut');
-  assert.ok(blue(all, 40, 10) < 120);
-  assert.equal(blue(all, 100, 10), 255);
-  assert.equal(blue(all, 40, all.height - 5), 255);
-});
-
 // ── the tool ─────────────────────────────────────────────────────────────────
 
 const showSnippets = captureHandler(registerShowSnippetsTool);
@@ -91,32 +80,39 @@ let stub = null;
 afterEach(() => { stub?.restore(); stub = null; clearGraphqlCache(); });
 
 let next = 0;
-function volume({ pages, images = pages, size = [832, 72] }) {
+// `also`: pages with a second match, far below the first.
+function volume({ pages, images = pages, also = [] }) {
   const scan = `UBBS-0077${String(next++).padStart(4, '0')}`;
   const id = `id991000000000007701_${scan}`;
   const hocr = `<div class='ocr_page' title='bbox 0 0 1000 2000'><div class='ocrx_block' title='bbox 100 100 900 140'>
 <span class='ocr_line' title='bbox 100 100 900 140'><span class='ocrx_word' title='bbox 200 100 300 140;x_wconf 90'>Zürich</span></span></div></div>`;
-  const resources = pages.map((p) => ({
-    on: `https://host/media/gbooks/${scan.toLowerCase()}_${String(p).padStart(8, '0')}.jp2/iiif/v3/canvas#xywh=200,100,100,40`,
+  const hits = [...pages.map((p) => [p, 100]), ...also.map((p) => [p, 1500])];
+  const resources = hits.map(([p, y]) => ({
+    on: `https://host/media/gbooks/${scan.toLowerCase()}_${String(p).padStart(8, '0')}.jp2/iiif/v3/canvas#xywh=200,${y},100,40`,
     resource: { chars: '<em>Zürich</em>' },
   }));
   stub = installFetchStub(makeRouter({
     graphql: { Get: { get: record(id, { sgbrScannedDigIds: [scan] }) } },
     search: { [id]: resources.length ? { resources } : null },
     ocr: { 'hocr:1': hocr, 'hocr:2': hocr, 'hocr:3': hocr },
-    image: Object.fromEntries(images.map((p) => [`page:${p}`, writeJpeg(white(...size))])),
+    image: Object.fromEntries(images.map((p) => [`page:${p}`, writeJpeg(white(832, 72))])),
   }));
   return id;
 }
-const call = (args) => showSnippets({ phrase: 'Zürich', start_page: 1, max_snippets: 5, layout: 'separate', ...args }, { mcpReq: {} });
+const call = (args) => showSnippets({ phrase: 'Zürich', start_page: 1, max_snippets: 5, ...args }, { mcpReq: {} });
 const pictures = (res) => res.content.filter((c) => c.type === 'image');
 
-test('separate gives one image per passage, combined one for all', async () => {
-  const id = volume({ pages: [1, 2] });
-  assert.equal(pictures(await call({ id })).length, 2);
-  const combined = await call({ id, layout: 'combined' });
-  assert.equal(pictures(combined).length, 1);
-  assert.equal(combined.structuredContent.snippets.length, 2);
+test('each passage has an image of its own', async () => {
+  assert.equal(pictures(await call({ id: volume({ pages: [1, 2] }) })).length, 2);
+});
+
+test('a page with further passages says so in both channels, and gives them on request', async () => {
+  const id = volume({ pages: [1, 2], also: [2] });
+  const res = await call({ id });
+  assert.deepEqual(res.structuredContent.snippets.map((s) => [s.page, s.more_on_page]), [[1, undefined], [2, 1]]);
+  assert.match(res.content.at(-1).text, /1 more passage.*page 2\b/);
+  const { snippets } = (await call({ id, page: 2 })).structuredContent;
+  assert.deepEqual(snippets.map((s) => [s.page, s.more_on_page]), [[2, undefined], [2, undefined]]);
 });
 
 test('the viewer link carries the phrase, so the page opens with it marked', async () => {
@@ -129,15 +125,6 @@ test('a page content search has no hit on is read directly, in any accent form',
   assert.equal(res.structuredContent.snippets[0]?.page, 3);
   assert.equal(pictures(res).length, 1);
   assert.doesNotMatch(res.structuredContent.snippets[0].viewer_url, /q=/, 'the viewer would find nothing for this spelling');
-});
-
-test('a combined image too tall to arrive at full size stops, and says where to resume', async () => {
-  const res = await call({ id: volume({ pages: [1, 2, 3], size: [832, 900] }), layout: 'combined' });
-  const { snippets, next_start_page: next } = res.structuredContent;
-  const { width, height } = readJpeg(Buffer.from(pictures(res)[0].data, 'base64'));
-  assert.ok(Math.max(width, height) <= 2000, `${width}x${height}`);
-  assert.ok(snippets.length < 3);
-  assert.equal(next, snippets.at(-1).page + 1);
 });
 
 test('a phrase with no match gives no image and says so', async () => {

@@ -306,7 +306,7 @@ Show the passages of **one scan volume** that match a word or phrase as pictures
 ### Tool description
 
 <!-- generated:sgbr_show_snippets:description -->
-> Show the user printed passages with a word or phrase highlighted. Each comes beside its OCR text, so they can judge the OCR for themselves. Use it only when the user asks to see the passages or to check the OCR; to find pages for yourself use sgbr_locate_text. Searches one scan. Give the user each passage's page, OCR text and viewer_url, which opens the page in the library's viewer. Passages are found through the OCR, so words it misread do not appear: tell the user that these alone do not measure its accuracy.
+> Show the user printed passages with a word or phrase highlighted. Each comes beside its OCR text, so they can judge the OCR for themselves. Use it only when the user asks to see the passages or to check the OCR; to find pages for yourself use sgbr_locate_text. Searches one scan. Give the user every passage's page, OCR text and its own viewer_url as a link, copied whole: its `q=` highlights the phrase in the library's viewer. Many apps do not show the user the images, so never say they are shown above. Passages are found through the OCR, so words it misread do not appear: tell the user that these alone do not measure its accuracy.
 <!-- /generated -->
 
 ### Parameters
@@ -320,11 +320,13 @@ Show the passages of **one scan volume** that match a word or phrase as pictures
 | `page` | int (1–100000) | — | Show every matching passage on this scanned page only (the viewer's `?page=N`). Omit it for the first matching passage on each page of the volume. |
 | `start_page` | int (1–100000) | `1` | First page to show passages from; pass `next_start_page` to continue. Ignored with `page`. |
 | `max_snippets` | int (1–10) | `5` | Passages to show (default 5, max 10). |
-| `layout` | enum: `separate` · `combined` | `separate` | "separate" returns one image per passage; "combined" returns one image with the passages one under another, for a client that shows only one. |
 <!-- /generated -->
 
 Notes:
 
+- Without `page`, each page shows its first passage only; `more_on_page` counts the others, which a call with that `page` shows.
+- `viewer_url` carries the phrase as `q=` when content search found the match, so the viewer opens the page with it highlighted.
+- Whether the user sees the images depends on the client; the links work everywhere. A prompt such as "show the highlighted crops next to the OCR" can help where they stay hidden.
 - With `page`, a page content search has no hit on is read directly, which also finds other accent forms and parts of words.
 - A **fold-out plate** `id` shows the plate's own page.
 
