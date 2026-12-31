@@ -8,7 +8,7 @@ import { fetchOcrAsset, OcrError } from '../ocr/client.js';
 import { isAbort, mapPool } from '../lib/async.js';
 import { ToolError } from '../lib/errors.js';
 import { imageUrl, viewerUrl } from '../lib/image.js';
-import { contentSearchPages, locateRegions, normalizeForMatch } from '../lib/locate.js';
+import { contentSearchPages, locateRegions, matchBox, normalizeForMatch } from '../lib/locate.js';
 import { bboxToRegionPct, ocrAssetUrl, parseHocr } from '../lib/ocr.js';
 import { attributedRecordId, findScanRecordId, resolveScanTarget } from '../lib/resolve.js';
 import { cutPassages, highlight, marksInImage, readJpeg, writeJpeg } from '../lib/snippet.js';
@@ -16,7 +16,7 @@ import { resolveDeliveryEdge } from '../lib/vision.js';
 import { withWarnings } from '../lib/warnings.js';
 import { withTool } from '../lib/tool.js';
 import {
-  DEFAULT_IMAGE_LONG_EDGE, DEFAULT_SNIPPETS, FULLTEXT_INJECTION_BOUNDARY, MAX_LOCATE_START_PAGE, MAX_SNIPPETS,
+  DEFAULT_IMAGE_LONG_EDGE, DEFAULT_SNIPPETS, FULLTEXT_INJECTION_BOUNDARY, MAX_LOCATE_START_PAGE, MAX_SNIPPETS, NO_CONTENT_SEARCH_MATCH,
   OCR_PAGE_CONCURRENCY, OCR_SOURCE_NOTE, READ_ONLY_ANNOTATIONS, SNIPPET_MATCH_NOTE,
 } from '../config.js';
 import { idString } from './id-schema.js';
@@ -48,7 +48,8 @@ const description =
   'Give the user every passage\'s page, OCR text and its own viewer_url as a link, copied whole: its `q=` ' +
   'highlights the phrase in the library\'s viewer. Many apps do not show the user the images, so never say ' +
   'they are shown above. Passages are found through the OCR, ' +
-  'so words it misread do not appear: tell the user that these alone do not measure its accuracy.';
+  'so words it misread do not appear: tell the user that these alone do not measure its accuracy. ' +
+  `One call shows at most ${MAX_SNIPPETS} passages: when there are more, tell the user that limit and how many you showed.`;
 
 export const outputSchema = z.object({
   scan_id: z.string(),
@@ -75,13 +76,16 @@ async function searchVolume({ scanRecordId, scanId, phrase, page: onlyPage, sign
   try {
     const lines = await fetchContentSearch(scanRecordId, phrase, { signal });
     return contentSearchPages(lines, scanId).map(({ page, lines: hits }) => ({
-      page, boxes: hits.map(({ box: [x, y, w, h] }) => [x, y, x + w, y + h]),
+      page, boxes: hits.map(matchBox),
     }));
   } catch (err) {
     if (isAbort(err, signal) || !(err instanceof ContentSearchError)) throw err;
     if (onlyPage) return null;
     if (!err.tooLarge) throw err;
-    throw new ToolError('The phrase has too many matches in this volume.', 'Pass a `page`, or a longer phrase.');
+    throw new ToolError(
+      'The phrase has too many matches in this volume to search it as a whole.',
+      `Pass a \`page\` or a longer phrase, and tell the user about this limit. One call shows at most ${MAX_SNIPPETS} passages.`,
+    );
   }
 }
 
@@ -192,11 +196,13 @@ export function registerShowSnippetsTool(server) {
       } else if (!all.length) {
         warnings.push(page
           ? `No match for the phrase in the OCR of page ${page}: compare the page itself with sgbr_inspect_image and sgbr_get_page_ocr.`
-          : 'No matches: content search matches whole words with exact accents. sgbr_locate_text with engine "page_scan" also ' +
-            'finds other accent forms and parts of words; pass a page it returns as `page`.');
+          : `${NO_CONTENT_SEARCH_MATCH} Pass a page it returns as \`page\`.`);
       }
       if (all.length > passages.length) warnings.push(`Page ${page} has ${all.length} matching passages; only the first ${passages.length} were taken. ` +
         (args.max_snippets < MAX_SNIPPETS ? 'Raise max_snippets to see more.' : 'Read the others with sgbr_get_page_ocr.'));
+      if (!page && pages.length > chosen.length) {
+        warnings.push(`This is a sample: ${chosen.length} of ${pages.length} matching pages${args.start_page > 1 ? ` from page ${args.start_page} on` : ''}. One call shows at most ${MAX_SNIPPETS} passages. Tell the user both numbers.`);
+      }
       if (unread.length) warnings.push(`The OCR of page ${unread.map((f) => f.page).join(', ')} could not be read, so its passages are missing here.`);
       if (failures.length) warnings.push(`The image could not be prepared for page ${failures.map((f) => f.page).join(', ')}.`);
 

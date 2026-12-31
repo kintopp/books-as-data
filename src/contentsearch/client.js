@@ -10,6 +10,7 @@ import {
 import { createAsyncCache } from '../lib/cache.js';
 import { authHeaders, authFingerprint } from '../lib/auth.js';
 import { fetchWithRetry } from '../lib/http.js';
+import { quotedPhrase } from '../lib/image.js';
 import { parseContentSearch } from '../lib/locate.js';
 
 export class ContentSearchError extends Error {
@@ -24,12 +25,8 @@ export class ContentSearchError extends Error {
 
 const cache = createAsyncCache({ max: CONTENT_SEARCH_CACHE_MAX, ttlMs: CONTENT_SEARCH_CACHE_TTL_MS });
 
-// The phrase goes out quoted, so the service matches it as a phrase rather than
-// OR-ing its words. A stray `"` or `\` inside would unbalance the query, which
-// the service answers with a silent `null`.
 export function contentSearchUrl(recordId, phrase) {
-  const q = `"${phrase.replace(/["\\]/g, ' ').replace(/\s+/g, ' ').trim()}"`;
-  return new URL(`/iiif/services/${encodeURIComponent(recordId)}/search?q=${encodeURIComponent(q)}`,
+  return new URL(`/iiif/services/${encodeURIComponent(recordId)}/search?q=${encodeURIComponent(quotedPhrase(phrase))}`,
     GRAPHQL_ENDPOINT).href;
 }
 

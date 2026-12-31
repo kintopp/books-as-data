@@ -198,6 +198,9 @@ export const MAX_LOCATE_MAX_PAGES = 2000;
 export const MAX_LOCATE_START_PAGE = 100_000;
 export const DEFAULT_LOCATE_MAX_HITS = 10;
 export const MAX_LOCATE_MAX_HITS = 50;
+export const NO_CONTENT_SEARCH_MATCH =
+  'No matches found: content search matches whole words with exact accents. sgbr_locate_text with engine "page_scan" ' +
+  'also finds the phrase inside longer words and in other accent forms.';
 export const LOCATE_SNIPPET_CONTEXT_CHARS = 120;
 export const LOCATE_MAX_REGIONS_PER_HIT = 20;
 

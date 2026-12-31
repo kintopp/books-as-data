@@ -13,6 +13,7 @@ const union = (boxes) => [
   Math.max(...boxes.map((b) => b[2])), Math.max(...boxes.map((b) => b[3])),
 ];
 const contains = (outer, inner) => inner[0] >= outer[0] && inner[1] >= outer[1] && inner[2] <= outer[2] && inner[3] <= outer[3];
+const centre = ([x0, y0, x1, y1]) => [(x0 + x1) / 2, (y0 + y1) / 2, (x0 + x1) / 2, (y0 + y1) / 2];
 
 // The line holding `box`: the one sharing most of its height, among those it lies across.
 function lineOf(lines, box) {
@@ -43,8 +44,8 @@ function neighbour(lines, line, dir) {
 /**
  * A page's match boxes as passages, top to bottom: the line with the match plus one line
  * either side, as { crop, marks, text }, all boxes in page pixels. Matches that fall inside
- * a passage already cut are marked there and get none of their own. `text` is those lines'
- * OCR, or null where the page has no line for the match.
+ * a passage already cut are marked there and get none of their own. `text` is the OCR of
+ * every line in that area, or null where the page has no line for the match.
  */
 export function cutPassages(boxes, lines, pageWidth, pageHeight) {
   const passages = [];
@@ -63,14 +64,13 @@ export function cutPassages(boxes, lines, pageWidth, pageHeight) {
     const pad = h * 0.4;
     // A table cell alone is too small to read and shows no context.
     const widen = Math.max(0, h * 10 - (x1 - x0)) / 2;
-    passages.push({
-      crop: [
-        Math.max(0, Math.floor(x0 - pad - widen)), Math.max(0, Math.floor(y0 - pad)),
-        Math.min(pageWidth, Math.ceil(x1 + pad + widen)), Math.min(pageHeight, Math.ceil(y1 + pad)),
-      ],
-      marks: [box],
-      text: shown.length ? shown.map((l) => l.text).join('\n') : null,
-    });
+    const crop = [
+      Math.max(0, Math.floor(x0 - pad - widen)), Math.max(0, Math.floor(y0 - pad)),
+      Math.min(pageWidth, Math.ceil(x1 + pad + widen)), Math.min(pageHeight, Math.ceil(y1 + pad)),
+    ];
+    // Not just `shown`: a short line between two of them, or the next cell, is in the picture too.
+    const text = line ? lines.filter((l) => contains(crop, centre(l.bbox_px))).map((l) => l.text).join('\n') : null;
+    passages.push({ crop, marks: [box], text });
   }
   return passages;
 }

@@ -7,6 +7,8 @@
 //   - a passage takes in the neighbouring column, or loses the lines around the match;
 //   - a crop runs past the page edge, or is too small to read;
 //   - a page with no hOCR line for the match yields no passage;
+//   - the text leaves out a line the picture shows;
+//   - a sample is passed off as every match;
 //   - a page's further passages are left out without a word;
 //   - the viewer link carries a search that finds nothing there;
 //   - a page that could not be read is reported as holding no match;
@@ -20,7 +22,7 @@ import { cutPassages, highlight, marksInImage, readJpeg, writeJpeg } from '../sr
 import { registerShowSnippetsTool } from '../src/tools/show_snippets.js';
 import { clearGraphqlCache } from '../src/graphql/client.js';
 import { makeRouter, installFetchStub, record } from './stub-backend.js';
-import { captureHandler } from './helpers.js';
+import { captureHandler, KNOWN_SCAN, LIVE } from './helpers.js';
 
 const PAGE = [1000, 2000];
 const line = (text, ...bbox_px) => ({ type: 'line', text, bbox_px });
@@ -37,6 +39,11 @@ test('a passage is the matching line with one line either side, in its own colum
   assert.equal(p.text, 'one\ntwo\nthree');
   assert.ok(p.crop[0] <= 100 && p.crop[1] <= 100 && p.crop[2] >= 480 && p.crop[3] >= 260, `crop ${p.crop}`);
   assert.ok(p.crop[2] < 520 && p.crop[3] < 280, `crop ${p.crop} reaches into other text`);
+});
+
+test('a short line between two others is in the text, as it is in the picture', () => {
+  const lines = [line('full line', 100, 100, 480, 144), line('end.', 100, 160, 140, 204), line('Indented', 160, 220, 480, 264)];
+  assert.equal(cutPassages([[200, 222, 260, 258]], lines, ...PAGE)[0].text, 'full line\nend.\nIndented');
 });
 
 test('a lone word in a table cell is cut with its surroundings', () => {
@@ -183,4 +190,23 @@ test('an explicit page wins over the page of a plate id, and is not credited to 
   assert.deepEqual([own.id, own.snippets[0].page], [plate, 3]);
   const other = (await call({ id: plate, page: 2 })).structuredContent;
   assert.deepEqual([other.id, other.snippets[0].page, other.snippets[0].viewer_url], [null, 2, null]);
+});
+
+test('a sample names how many pages match and the limit of a call', async () => {
+  const res = await call({ id: volume({ pages: [1, 2, 3] }), max_snippets: 2 });
+  assert.match(res.structuredContent.warnings.join(), /2 of 3 matching pages.*at most 10/);
+});
+
+test('live: a real passage comes with its picture, its text and a link that marks it', { skip: !LIVE }, async () => {
+  const res = await call({ scan_id: KNOWN_SCAN, phrase: 'Bläsi-Quartier', max_snippets: 1 });
+  assert.equal(res.isError, undefined, res.content[0].text);
+  const [s] = res.structuredContent.snippets;
+  assert.match(s.ocr_text, /Bläsi ?- ?Quartier/);
+  assert.match(s.viewer_url, new RegExp(`${KNOWN_SCAN}\\?page=${s.page}&q=%22`));
+  const image = readJpeg(Buffer.from(pictures(res)[0].data, 'base64'));
+  // The marker leaves blue far below red, which the paper of this scan never does.
+  let marked = 0;
+  for (let i = 0; i < image.data.length; i += 4) if (image.data[i] > 180 && image.data[i + 2] < image.data[i] * 0.4) marked++;
+  const share = marked / (image.width * image.height);
+  assert.ok(share > 0.005 && share < 0.2, `${share} of the picture is marked`);
 });

@@ -208,6 +208,9 @@ export function contentSearchPages(lines, scanId) {
   return [...byPage].sort((a, b) => a[0] - b[0]).map(([page, pageLines]) => ({ page, lines: pageLines }));
 }
 
+/** A Content Search line's box as page-pixel corners [x0, y0, x1, y1], as hOCR gives them. */
+export const matchBox = ({ box: [x, y, w, h] }) => [x, y, x + w, y + h];
+
 const boxArea = ([x0, y0, x1, y1]) => Math.max(0, x1 - x0) * Math.max(0, y1 - y0);
 // Two boxes cover the same text when they share most of the smaller one: a match
 // box lies inside its line and over its own words, and only grazes the next line.
@@ -223,7 +226,7 @@ function sameText(a, b) {
 function regionsUnderMatches(parsed, lines, level) {
   const regions = parsed?.regions?.[level] || [];
   if (!regions.length || !parsed.pageWidth || !parsed.pageHeight) return [];
-  const boxes = lines.map(({ box: [x, y, w, h] }) => [x, y, x + w, y + h]);
+  const boxes = lines.map(matchBox);
   return regions
     .filter((r) => boxes.some((box) => sameText(r.bbox_px, box)))
     .slice(0, LOCATE_MAX_REGIONS_PER_HIT)
@@ -235,8 +238,9 @@ function regionsUnderMatches(parsed, lines, level) {
 // block around it. Needs the page's pixel size (from its hOCR) for `region_pct`.
 function contentSearchRegions(lines, pageWidth, pageHeight) {
   if (!pageWidth || !pageHeight) return [];
-  return lines.slice(0, LOCATE_MAX_REGIONS_PER_HIT).map(({ box: [x, y, w, h], text, mark }) => {
-    const bbox = [x, y, x + w, y + h];
+  return lines.slice(0, LOCATE_MAX_REGIONS_PER_HIT).map((line) => {
+    const { text, mark } = line;
+    const bbox = matchBox(line);
     return {
       type: 'line', text: mark ? text.slice(...mark) : text, bbox_px: bbox, confidence: null,
       region_pct: bboxToRegionPct(bbox, pageWidth, pageHeight),

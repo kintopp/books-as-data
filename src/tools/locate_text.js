@@ -29,7 +29,7 @@ import { ToolError } from '../lib/errors.js';
 import { withWarnings } from '../lib/warnings.js';
 import {
   DEFAULT_LOCATE_MAX_PAGES, MAX_LOCATE_MAX_PAGES, MAX_LOCATE_START_PAGE, DEFAULT_LOCATE_MAX_HITS, MAX_LOCATE_MAX_HITS,
-  OCR_PAGE_CONCURRENCY, READ_ONLY_ANNOTATIONS,
+  NO_CONTENT_SEARCH_MATCH, OCR_PAGE_CONCURRENCY, READ_ONLY_ANNOTATIONS,
 } from '../config.js';
 import { idString } from './id-schema.js';
 
@@ -164,10 +164,7 @@ async function findWithContentSearch({ csRecordId, scanId, args, signal }) {
     engine: 'content_search',
     candidates: pages.slice(0, args.max_hits).map(({ page, lines: csLines }) => ({ page, csLines })),
     truncationReason: pages.length > args.max_hits ? 'max_hits' : null,
-    warnings: pages.length ? [] : [
-      'No matches found — content search matches whole words with exact accents; engine ' +
-      '"page_scan" also finds the phrase inside longer words and in other accent forms.',
-    ],
+    warnings: pages.length ? [] : [NO_CONTENT_SEARCH_MATCH],
   };
 }
 

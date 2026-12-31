@@ -33,12 +33,13 @@ export function viewerUrl(recordId, page, phrase) {
   if (!recordId) return null;
   const base = `${FRONTEND_BASE_URL}/en/detail/${recordId}`;
   if (page == null) return base;
-  return `${base}?page=${page}${phrase ? `&q=${encodeURIComponent(viewerQuery(phrase))}` : ''}`;
+  return `${base}?page=${page}${phrase ? `&q=${encodeURIComponent(quotedPhrase(phrase))}` : ''}`;
 }
 
-// The viewer reads bare words, and the halves of a hyphenated one, as alternatives, so the
-// phrase always goes out quoted, as contentSearchUrl sends it.
-function viewerQuery(phrase) {
+// Content search and the viewer both read bare words, and the halves of a hyphenated one,
+// as alternatives, so a phrase goes out quoted. A stray `"` or `\` inside would unbalance
+// the query, which the service answers with a silent `null`.
+export function quotedPhrase(phrase) {
   return `"${phrase.replace(/["\\]/g, ' ').replace(/\s+/g, ' ').trim()}"`;
 }
 
