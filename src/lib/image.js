@@ -36,10 +36,10 @@ export function viewerUrl(recordId, page, phrase) {
   return `${base}?page=${page}${phrase ? `&q=${encodeURIComponent(viewerQuery(phrase))}` : ''}`;
 }
 
-// The viewer reads bare words as alternatives, so a phrase goes out quoted.
+// The viewer reads bare words, and the halves of a hyphenated one, as alternatives, so the
+// phrase always goes out quoted, as contentSearchUrl sends it.
 function viewerQuery(phrase) {
-  const q = phrase.replace(/["\\]/g, ' ').replace(/\s+/g, ' ').trim();
-  return /\s/.test(q) ? `"${q}"` : q;
+  return `"${phrase.replace(/["\\]/g, ' ').replace(/\s+/g, ' ').trim()}"`;
 }
 
 // The text channel's line for a viewer_url, so every tool words the link alike. `page`

@@ -9,6 +9,8 @@
 //   - a page with no hOCR line for the match yields no passage;
 //   - a page's further passages are left out without a word;
 //   - the viewer link carries a search that finds nothing there;
+//   - a page that could not be read is reported as holding no match;
+//   - a `page` given with a plate's id is ignored;
 //   - a failed image is reported as a shown passage.
 
 import { test, afterEach } from 'node:test';
@@ -80,13 +82,13 @@ let stub = null;
 afterEach(() => { stub?.restore(); stub = null; clearGraphqlCache(); });
 
 let next = 0;
+const HOCR = `<div class='ocr_page' title='bbox 0 0 1000 2000'><div class='ocrx_block' title='bbox 100 100 900 140'>
+<span class='ocr_line' title='bbox 100 100 900 140'><span class='ocrx_word' title='bbox 200 100 300 140;x_wconf 90'>Zürich</span></span></div></div>`;
 // `also`: pages with a second match, far below the first.
-function volume({ pages, images = pages, also = [] }) {
+function volume({ pages, images = pages, matches = 1, also = [], unread = [] }) {
   const scan = `UBBS-0077${String(next++).padStart(4, '0')}`;
   const id = `id991000000000007701_${scan}`;
-  const hocr = `<div class='ocr_page' title='bbox 0 0 1000 2000'><div class='ocrx_block' title='bbox 100 100 900 140'>
-<span class='ocr_line' title='bbox 100 100 900 140'><span class='ocrx_word' title='bbox 200 100 300 140;x_wconf 90'>Zürich</span></span></div></div>`;
-  const hits = [...pages.map((p) => [p, 100]), ...also.map((p) => [p, 1500])];
+  const hits = [...pages.flatMap((p) => Array.from({ length: matches }, (_, i) => [p, 100 + i * 160])), ...also.map((p) => [p, 1500])];
   const resources = hits.map(([p, y]) => ({
     on: `https://host/media/gbooks/${scan.toLowerCase()}_${String(p).padStart(8, '0')}.jp2/iiif/v3/canvas#xywh=200,${y},100,40`,
     resource: { chars: '<em>Zürich</em>' },
@@ -94,7 +96,7 @@ function volume({ pages, images = pages, also = [] }) {
   stub = installFetchStub(makeRouter({
     graphql: { Get: { get: record(id, { sgbrScannedDigIds: [scan] }) } },
     search: { [id]: resources.length ? { resources } : null },
-    ocr: { 'hocr:1': hocr, 'hocr:2': hocr, 'hocr:3': hocr },
+    ocr: Object.fromEntries([1, 2, 3].filter((p) => !unread.includes(p)).map((p) => [`hocr:${p}`, HOCR])),
     image: Object.fromEntries(images.map((p) => [`page:${p}`, writeJpeg(white(832, 72))])),
   }));
   return id;
@@ -117,7 +119,7 @@ test('a page with further passages says so in both channels, and gives them on r
 
 test('the viewer link carries the phrase, so the page opens with it marked', async () => {
   const res = await call({ id: volume({ pages: [2] }) });
-  assert.match(res.structuredContent.snippets[0].viewer_url, /\?page=2&q=Z%C3%BCrich$/);
+  assert.match(res.structuredContent.snippets[0].viewer_url, /\?page=2&q=%22Z%C3%BCrich%22$/);
 });
 
 test('a page content search has no hit on is read directly, in any accent form', async () => {
@@ -139,4 +141,46 @@ test('a passage whose image fails is left out and named', async () => {
   assert.deepEqual(res.structuredContent.snippets.map((s) => s.page), [2]);
   assert.equal(pictures(res).length, 1);
   assert.match(res.structuredContent.warnings.join(), /page 1\b/);
+});
+
+test('a page whose OCR cannot be read is an error, not a page without a match', async () => {
+  const res = await call({ id: volume({ pages: [], unread: [3] }), page: 3 });
+  assert.equal(res.isError, true);
+  assert.match(res.content[0].text, /no OCR for page 3/);
+});
+
+test('a matching page whose OCR cannot be read is named beside the passages of the others', async () => {
+  const res = await call({ id: volume({ pages: [1, 2], unread: [1] }) });
+  assert.deepEqual(res.structuredContent.snippets.map((s) => s.page), [2]);
+  assert.match(res.structuredContent.warnings.join(), /page 1 could not be read/);
+});
+
+test('a start_page past the last match says where that is', async () => {
+  const res = await call({ id: volume({ pages: [1, 2] }), start_page: 3 });
+  assert.match(res.structuredContent.warnings.join(), /last matching page is 2\b/);
+});
+
+test('raising max_snippets is advised only below its maximum', async () => {
+  const id = volume({ pages: [1], matches: 11 });
+  const advice = async (max_snippets) => (await call({ id, page: 1, max_snippets })).structuredContent.warnings.join();
+  assert.match(await advice(9), /11 matching passages.*Raise max_snippets/);
+  assert.doesNotMatch(await advice(10), /Raise max_snippets/);
+});
+
+test('an explicit page wins over the page of a plate id, and is not credited to the plate', async () => {
+  const scan = 'UBBS-00779999';
+  const plate = `${scan}_00000003`;
+  const router = makeRouter({
+    graphql: {
+      Get: { get: record(plate, { sgbrObjectType: ['Falttafel'], sgbrScannedDigIds: [scan] }) },
+      Search: { search: { totalCount: 0, results: [] } },
+    },
+    ocr: Object.fromEntries([2, 3].map((p) => [`hocr:${p}`, HOCR])),
+    image: Object.fromEntries([2, 3].map((p) => [`page:${p}`, writeJpeg(white(832, 72))])),
+  });
+  stub = installFetchStub(router);
+  const own = (await call({ id: plate })).structuredContent;
+  assert.deepEqual([own.id, own.snippets[0].page], [plate, 3]);
+  const other = (await call({ id: plate, page: 2 })).structuredContent;
+  assert.deepEqual([other.id, other.snippets[0].page, other.snippets[0].viewer_url], [null, 2, null]);
 });

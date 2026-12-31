@@ -1,6 +1,6 @@
 # Hosted deployment
 
-`src/http.js` serves the same ten tools over stateless Streamable HTTP, so claude.ai and other web clients can use them without a local install. `src/index.js` stays the stdio entry, and the only one the `.mcpb` bundle ships. The server holds no credentials and only reads the public `books-as-data.ch` services.
+`src/http.js` serves the same eleven tools over stateless Streamable HTTP, so claude.ai and other web clients can use them without a local install. `src/index.js` stays the stdio entry, and the only one the `.mcpb` bundle ships. The server holds no credentials and only reads the public `books-as-data.ch` services.
 
 The endpoint is `POST /mcp`. Every other path answers 404. `GET /health` is public and returns `{ status, server, version, commit, node }`. `GET /icon.png` and `GET /favicon.ico` serve the plugins' logo, and the server names `/icon.png` as its icon in `serverInfo.icons`, for clients that show a connector's icon. `GET` and `DELETE` on the endpoint answer 405, because there are no sessions; the one exception is a browser's `GET` (an `Accept` naming `text/html`), which gets a static page in English and German that sends the reader to the install instructions. Every `/mcp` answer carries `Vary: Accept, Origin`, and every response `X-Content-Type-Options: nosniff` and `Strict-Transport-Security: max-age=31536000` (without `includeSubDomains`, since other people's apps share Railway's `up.railway.app`).
 

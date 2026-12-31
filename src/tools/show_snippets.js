@@ -3,14 +3,14 @@
 
 import { z } from 'zod';
 import { fetchContentSearch, ContentSearchError } from '../contentsearch/client.js';
-import { fetchImage, fetchImageInfo } from '../image/client.js';
-import { fetchOcrAsset } from '../ocr/client.js';
+import { fetchImage } from '../image/client.js';
+import { fetchOcrAsset, OcrError } from '../ocr/client.js';
 import { isAbort, mapPool } from '../lib/async.js';
 import { ToolError } from '../lib/errors.js';
-import { imageInfoUrl, imageUrl, viewerUrl } from '../lib/image.js';
+import { imageUrl, viewerUrl } from '../lib/image.js';
 import { contentSearchPages, locateRegions, normalizeForMatch } from '../lib/locate.js';
 import { bboxToRegionPct, ocrAssetUrl, parseHocr } from '../lib/ocr.js';
-import { findScanRecordId, resolveScanTarget } from '../lib/resolve.js';
+import { attributedRecordId, findScanRecordId, resolveScanTarget } from '../lib/resolve.js';
 import { cutPassages, highlight, marksInImage, readJpeg, writeJpeg } from '../lib/snippet.js';
 import { resolveDeliveryEdge } from '../lib/vision.js';
 import { withWarnings } from '../lib/warnings.js';
@@ -69,39 +69,33 @@ export const outputSchema = z.object({
   warnings: z.array(z.string()).optional(),
 });
 
-const readPage = (scanId, page, signal) => fetchOcrAsset(ocrAssetUrl(scanId, page, 'hocr'), { signal })
-  .then(parseHocr).catch((err) => {
-    if (isAbort(err, signal)) throw err;
-    return null;
-  });
-
 // Match boxes by page from content search, or null when it cannot answer for this scan.
-async function searchVolume({ scanRecordId, scanId, args, signal }) {
+async function searchVolume({ scanRecordId, scanId, phrase, page: onlyPage, signal }) {
   if (!scanRecordId) return null;
   try {
-    const lines = await fetchContentSearch(scanRecordId, args.phrase, { signal });
+    const lines = await fetchContentSearch(scanRecordId, phrase, { signal });
     return contentSearchPages(lines, scanId).map(({ page, lines: hits }) => ({
       page, boxes: hits.map(({ box: [x, y, w, h] }) => [x, y, x + w, y + h]),
     }));
   } catch (err) {
     if (isAbort(err, signal) || !(err instanceof ContentSearchError)) throw err;
-    if (args.page) return null;
+    if (onlyPage) return null;
     if (!err.tooLarge) throw err;
     throw new ToolError('The phrase has too many matches in this volume.', 'Pass a `page`, or a longer phrase.');
   }
 }
 
 async function passagesOn({ page, boxes }, { scanId, phrase, signal }) {
-  const [parsed, info] = await Promise.all([
-    readPage(scanId, page, signal),
-    fetchImageInfo(imageInfoUrl({ scanId, page }), { signal }),
-  ]);
-  const width = parsed?.pageWidth || info?.width;
-  const height = parsed?.pageHeight || info?.height;
-  if (!width || !height) return [];
+  const parsed = parseHocr(await fetchOcrAsset(ocrAssetUrl(scanId, page, 'hocr'), { signal }));
+  const { pageWidth, pageHeight } = parsed;
+  if (!pageWidth || !pageHeight) {
+    // Without a match box this is a blank page; with one, its layout is missing.
+    if (boxes) throw new OcrError(`The OCR of page ${page} has no layout.`);
+    return [];
+  }
   const found = boxes ?? locateRegions(parsed, normalizeForMatch(phrase), 'word').map((r) => r.bbox_px);
-  return cutPassages(found, parsed?.regions.line ?? [], width, height)
-    .map((p) => ({ ...p, page, pageWidth: width, pageHeight: height, searched: Boolean(boxes) }));
+  return cutPassages(found, parsed.regions.line, pageWidth, pageHeight)
+    .map((p) => ({ ...p, page, pageWidth, pageHeight, searched: Boolean(boxes) }));
 }
 
 async function draw(passage, scanId, signal) {
@@ -110,7 +104,8 @@ async function draw(passage, scanId, signal) {
   const { edge } = resolveDeliveryEdge(DEFAULT_IMAGE_LONG_EDGE, crop[2] - crop[0], crop[3] - crop[1]);
   const { buffer } = await fetchImage(imageUrl({ scanId, page, longEdge: edge, regionPct }), { signal });
   const image = readJpeg(buffer);
-  return { ...passage, regionPct, image: highlight(image, marksInImage(passage, pageWidth, pageHeight, image)) };
+  highlight(image, marksInImage(passage, pageWidth, pageHeight, image));
+  return { ...passage, regionPct, jpeg: writeJpeg(image).toString('base64') };
 }
 
 export function registerShowSnippetsTool(server) {
@@ -122,15 +117,19 @@ export function registerShowSnippetsTool(server) {
       if (!normalizeForMatch(args.phrase)) {
         throw new ToolError('Phrase is empty after normalization.', 'Provide letters or digits to search for.');
       }
-      const { scanId, recordId, page: platePage } = await resolveScanTarget(args, {
+      const target = await resolveScanTarget(args, {
         signal,
         allowDerivedScan: true,
         missing: { what: 'has no digitised pages', hint: 'Confirm digital.scan_id via sgbr_get_record first.' },
       });
+      const { scanId } = target;
+      const page = args.page ?? target.page;
+      const recordId = attributedRecordId(target, page);
       // A plate record is one page of its parent's scan, and content search does not cover it.
-      const page = platePage ?? args.page;
-      const scanRecordId = platePage ? null : await findScanRecordId(scanId, { recordId, signal });
-      let pages = await searchVolume({ scanRecordId, scanId, args: { ...args, page }, signal });
+      const onPlate = target.page != null && page === target.page;
+      const scanRecordId = onPlate ? null : await findScanRecordId(scanId, { recordId, signal });
+      let pages = await searchVolume({ scanRecordId, scanId, phrase: args.phrase, page, signal });
+      const lastMatch = pages?.at(-1)?.page;
       if (page) {
         pages = (pages ?? []).filter((p) => p.page === page);
         // One page is cheap to read directly, which also finds other accent forms and parts of words.
@@ -145,7 +144,20 @@ export function registerShowSnippetsTool(server) {
       }
 
       const chosen = pages.slice(0, args.max_snippets);
-      const perPage = await mapPool(chosen, OCR_PAGE_CONCURRENCY, (p) => passagesOn(p, { scanId, phrase: args.phrase, signal }));
+      const unread = [];
+      const perPage = await mapPool(chosen, OCR_PAGE_CONCURRENCY, (p) => passagesOn(p, { scanId, phrase: args.phrase, signal }).catch((err) => {
+        if (isAbort(err, signal)) throw err;
+        unread.push({ page: p.page, err });
+        return [];
+      }));
+      if (unread.length && unread.length === chosen.length) {
+        const { err } = unread[0];
+        if (!page || err.status !== 404) throw err;
+        throw new ToolError(
+          `Scan "${scanId}" has no OCR for page ${page}.`,
+          'The page may be past the end of the scan, or an image without text: check it with sgbr_inspect_image.',
+        );
+      }
       const all = page ? perPage.flat() : perPage.flatMap(([first, ...more]) => (first ? [{ ...first, more: more.length }] : []));
       const passages = all.slice(0, args.max_snippets);
       const failures = [];
@@ -156,11 +168,10 @@ export function registerShowSnippetsTool(server) {
       }))).filter(Boolean);
       if (failures.length && !drawn.length) throw failures[0].err;
 
-      const viewerId = platePage ? recordId : scanRecordId ?? recordId;
-      const viewerLink = (p) => {
-        // A plate record's own viewer has no page N of the parent.
-        return platePage ? viewerUrl(viewerId) : viewerUrl(viewerId, p.page, p.searched ? args.phrase : undefined);
-      };
+      // A plate record's own viewer has no page N of the parent.
+      const viewerLink = (p) => (onPlate
+        ? viewerUrl(recordId)
+        : viewerUrl(scanRecordId ?? recordId, p.page, p.searched ? args.phrase : undefined));
       const snippets = drawn.map((p) => ({
         page: p.page, ocr_text: p.text, region_pct: p.regionPct, viewer_url: viewerLink(p),
         ...(p.more ? { more_on_page: p.more } : {}),
@@ -176,13 +187,17 @@ export function registerShowSnippetsTool(server) {
         snippets,
       };
       const warnings = [];
-      if (!all.length) {
+      if (!pages.length && lastMatch) {
+        warnings.push(`No matches from page ${args.start_page} on: the last matching page is ${lastMatch}.`);
+      } else if (!all.length) {
         warnings.push(page
           ? `No match for the phrase in the OCR of page ${page}: compare the page itself with sgbr_inspect_image and sgbr_get_page_ocr.`
           : 'No matches: content search matches whole words with exact accents. sgbr_locate_text with engine "page_scan" also ' +
             'finds other accent forms and parts of words; pass a page it returns as `page`.');
       }
-      if (all.length > passages.length) warnings.push(`Page ${page} has ${all.length} matching passages; only the first ${passages.length} were taken. Raise max_snippets to see more.`);
+      if (all.length > passages.length) warnings.push(`Page ${page} has ${all.length} matching passages; only the first ${passages.length} were taken. ` +
+        (args.max_snippets < MAX_SNIPPETS ? 'Raise max_snippets to see more.' : 'Read the others with sgbr_get_page_ocr.'));
+      if (unread.length) warnings.push(`The OCR of page ${unread.map((f) => f.page).join(', ')} could not be read, so its passages are missing here.`);
       if (failures.length) warnings.push(`The image could not be prepared for page ${failures.map((f) => f.page).join(', ')}.`);
 
       const caption = (s, i) => `[${i + 1}] page ${s.page}${s.viewer_url ? ` ${s.viewer_url}` : ''} region_pct=[${s.region_pct.join(',')}]\nOCR: ${s.ocr_text ?? '(no OCR line here)'}` +
@@ -195,8 +210,7 @@ export function registerShowSnippetsTool(server) {
         ...(snippets.length ? [FULLTEXT_INJECTION_BOUNDARY] : []),
       ].join('\n');
       const { structured: checked, text } = withWarnings({ structured, text: head }, warnings);
-      const picture = (image) => ({ type: 'image', data: writeJpeg(image).toString('base64'), mimeType: 'image/jpeg' });
-      const body = drawn.flatMap((p, i) => [picture(p.image), { type: 'text', text: caption(snippets[i], i) }]);
+      const body = drawn.flatMap((p, i) => [{ type: 'image', data: p.jpeg, mimeType: 'image/jpeg' }, { type: 'text', text: caption(snippets[i], i) }]);
       return { content: [{ type: 'text', text }, ...body], structuredContent: checked };
     }),
   );

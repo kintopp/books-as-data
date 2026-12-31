@@ -74,7 +74,7 @@ test('auto on a volume id answers from content search: hit pages in page order, 
   assert.equal(out.pages_scanned, null);
   assert.equal(out.hits[0].snippet, 'uber die brucke.', 'the service\'s block, normalized like a page-scan snippet');
   assert.deepEqual(out.hits[0].regions.map((r) => r.text), ['die Brücke'], 'the hOCR line under the match box');
-  assert.match(out.hits[0].viewer_url, new RegExp(`${volumeId}\\?page=47&q=Br%C3%BCcke$`), 'the phrase as asked, so the viewer marks it');
+  assert.match(out.hits[0].viewer_url, new RegExp(`${volumeId}\\?page=47&q=%22Br%C3%BCcke%22$`), 'the phrase as asked, so the viewer marks it');
   assert.deepEqual(pagesRead(calls, 'html'), [47, 72], 'hOCR is read for the hit pages only');
   assert.deepEqual(pagesRead(calls, 'txt'), [], 'no page scan ran: the page text is not read at all');
   assert.match(res.content[0].text, /by content search: 2 page\(s\)/);

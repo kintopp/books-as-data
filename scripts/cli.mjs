@@ -521,8 +521,8 @@ function resultNotes(verbCfg, data) {
     notes.push(`${role} truncated — showing the top ${axis.returned}${of} "${axis.dimension}" values${rest}; raise ${flag}`);
   }
   if (data.period_note) notes.push(data.period_note);
-  if (data.match_note) {
-    notes.push(data.match_note);
+  if (data.match_note) notes.push(data.match_note);
+  if (data.snippets) {
     if (data.next_start_page) notes.push(`more matching pages — resume with --start_page ${data.next_start_page}`);
     const fuller = data.snippets.filter((s) => s.more_on_page).map((s) => s.page);
     if (fuller.length) notes.push(`further passages on page ${fuller.join(', ')} — rerun with --page <page> to see them`);
