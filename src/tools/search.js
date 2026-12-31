@@ -111,7 +111,8 @@ export const outputSchema = z.object({
 
 const description =
   'Read sgbr_guide before your first search. ' +
-  'Search records by relevance across full text and catalogue metadata. ' +
+  'Search book records and full text. ' +
+  'Ranks by relevance across OCR full text, catalogue metadata and image descriptions. ' +
   'Each hit returns title, author, date, place, language, type, availability, and an `id` to pass to ' +
   'sgbr_get_record. Narrow with `filters` (library, language, genre, object_type/foldouts, …), ' +
   'a `year_from`/`year_to` range, `scope` (title/author/subject/call_number/fulltext/image_description/identifier), or `full_text_only`. ' +

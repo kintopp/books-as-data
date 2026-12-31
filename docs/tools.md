@@ -17,7 +17,7 @@ Faceted search over the corpus, relevance-ranked by default and re-orderable by 
 ### Tool description
 
 <!-- generated:sgbr_search:description -->
-> Read sgbr_guide before your first search. Search records by relevance across full text and catalogue metadata. Each hit returns title, author, date, place, language, type, availability, and an `id` to pass to sgbr_get_record. Narrow with `filters` (library, language, genre, object_type/foldouts, …), a `year_from`/`year_to` range, `scope` (title/author/subject/call_number/fulltext/image_description/identifier), or `full_text_only`. For object type (work/multivolume/volume/foldout), filter with `filters.object_type` or survey with sgbr_facet_values — hits do not carry it; their `availability` tells a fold-out plate from a book.
+> Read sgbr_guide before your first search. Search book records and full text. Ranks by relevance across OCR full text, catalogue metadata and image descriptions. Each hit returns title, author, date, place, language, type, availability, and an `id` to pass to sgbr_get_record. Narrow with `filters` (library, language, genre, object_type/foldouts, …), a `year_from`/`year_to` range, `scope` (title/author/subject/call_number/fulltext/image_description/identifier), or `full_text_only`. For object type (work/multivolume/volume/foldout), filter with `filters.object_type` or survey with sgbr_facet_values — hits do not carry it; their `availability` tells a fold-out plate from a book.
 <!-- /generated -->
 
 ### Parameters
@@ -74,7 +74,7 @@ Break a search down by one dimension, returning each value with its record count
 ### Tool description
 
 <!-- generated:sgbr_facet_values:description -->
-> Read sgbr_guide before your first search. Break a query down by one dimension, returning each value with its count. Dimensions include library, language, publication year, author, genre, and topic. Counts are scoped to the query (and any `filters` / ranges) so they agree with sgbr_search. The year facet is an overlapping density profile; if warnings appear, verify exact totals with sgbr_search. Facet one dimension while filtering on another to build a cross-tab slice. Some dimensions (notably object_type) store "no value" as an empty bucket: those records are reported as absent_records, excluded from coverage_pct, and cannot be reached by a filter on that dimension — so read a value's absence as evidence only across matching_records.
+> Read sgbr_guide before your first search. Count records by one dimension. Breaks a query down into each value and its count. Dimensions include library, language, publication year, author, genre, and topic. Counts are scoped to the query (and any `filters` / ranges) so they agree with sgbr_search. The year facet is an overlapping density profile; if warnings appear, verify exact totals with sgbr_search. Facet one dimension while filtering on another to build a cross-tab slice. Some dimensions (notably object_type) store "no value" as an empty bucket: those records are reported as absent_records, excluded from coverage_pct, and cannot be reached by a filter on that dimension — so read a value's absence as evidence only across matching_records.
 <!-- /generated -->
 
 ### Parameters
@@ -175,7 +175,7 @@ Retrieve the machine-readable **OCR full text** of a digitised item, one bounded
 ### Tool description
 
 <!-- generated:sgbr_get_fulltext:description -->
-> Read one item's OCR full text in paged character windows. Books are large, so page forward with `offset`/`next_offset`, or read a span of scan pages with `page_from`/`page_to`. Identify the item by record `id` (from sgbr_search) or `scan_id` (from sgbr_get_record). Text is uncorrected OCR, often Fraktur, so expect recognition errors. A fold-out plate `id` is refused: a plate is one page and its scan_id is the parent volume's, so read the plate's own lettering with sgbr_get_page_ocr, or pass the parent `scan_id` here to read the whole volume deliberately.
+> Read one item's OCR full text in paged character windows. Books are large, so page forward with `offset`/`next_offset`, or read a span of scan pages with `page_from`/`page_to`. The library allows only about 100 whole-book reads a day; page spans do not count towards it. Identify the item by record `id` (from sgbr_search) or `scan_id` (from sgbr_get_record). Text is uncorrected OCR, often Fraktur, so expect recognition errors. A fold-out plate `id` is refused: a plate is one page and its scan_id is the parent volume's, so read the plate's own lettering with sgbr_get_page_ocr, or pass the parent `scan_id` here to read the whole volume deliberately.
 <!-- /generated -->
 
 ### Parameters
@@ -252,7 +252,7 @@ Fetch **one page's OCR** from IIIF hOCR and parse it into layout regions: block,
 ### Tool description
 
 <!-- generated:sgbr_get_page_ocr:description -->
-> Get one page's OCR text and layout regions (line/word boxes). Fetches IIIF hOCR for a single page and parses it into block/line/word regions, each with a pixel `bbox_px` and a `region_pct` — the latter is ready to pass straight to sgbr_inspect_image's `region_pct` argument to crop and visually verify that exact spot on the page. Also returns the page's plain OCR text (reading order) unless `include_text` is false. Text is uncorrected OCR, often Fraktur, so expect recognition errors. Identify the page by record `id` or `scan_id` plus a `page`; a fold-out plate `id` needs no `page` (it resolves to its own plate page, so a map or table's printed lettering can be read directly). If you do not yet know which page, use sgbr_locate_text to find the page(s) a phrase appears on first.
+> Get one page's OCR text and layout regions (line/word boxes). Fetches IIIF hOCR for a single page and parses it into block/line/word regions, each with a pixel `bbox_px` and a `region_pct` — the latter is ready to pass straight to sgbr_inspect_image's `region_pct` argument to crop and visually verify that exact spot on the page. Also returns the page's plain OCR text (reading order) unless `include_text` is false. Quote from that: region texts have extra spaces around punctuation. Text is uncorrected OCR, often Fraktur, so expect recognition errors. Identify the page by record `id` or `scan_id` plus a `page`; a fold-out plate `id` needs no `page` (it resolves to its own plate page, so a map or table's printed lettering can be read directly). If you do not yet know which page, use sgbr_locate_text to find the page(s) a phrase appears on first.
 <!-- /generated -->
 
 ### Parameters
@@ -275,7 +275,7 @@ Locate a phrase in a scanned book's OCR and return the page(s) it is on, in **on
 ### Tool description
 
 <!-- generated:sgbr_locate_text:description -->
-> Locate a phrase in a scanned book's OCR and return the page(s) it is on. Asks the platform's content search (whole words, exact accents) and, when that finds nothing, scans the pages' OCR for the phrase as a substring; `engine` says which answered. For each hit returns the page, a normalised context snippet (not for quoting), and line/word regions with `bbox_px` + `region_pct` (feed `region_pct` to sgbr_inspect_image to crop/verify; `regions` is best-effort and may be empty — the page and snippet still stand). When you report a page to the user, link it with the hit's `viewer_url`, copied whole: a `q=` in it highlights the phrase. Text is uncorrected Fraktur OCR, so expect misses. Searches one scan — for a work with several volumes or copies it returns the `volumes` list and `scan_labels` so you can call again with another `scan_id`, and `unsearched_scans` names any other scan the record lists (a volume or another library's copy) that went unsearched. A fold-out plate `id` is refused (a plate is one page; its scan_id is the parent volume's) — pass the parent `scan_id` to search the volume.
+> Locate a phrase in a scanned book's OCR and return the page(s) it is on. Asks the platform's content search (whole words, exact accents) and, when that finds nothing, scans the pages' OCR for the phrase as a substring; `engine` says which answered. For each hit returns the page, a normalised context snippet (not for quoting), and line/word regions with `bbox_px` + `region_pct` (feed `region_pct` to sgbr_inspect_image to crop/verify; `regions` is best-effort and may be empty — the page and snippet still stand). When you report a page to the user, link it with the hit's `viewer_url`, copied whole: a `q=` in it highlights the phrase. Text is uncorrected OCR, often Fraktur, so expect misses. Searches one scan — for a work with several volumes or copies it returns the `volumes` list and `scan_labels` so you can call again with another `scan_id`, and `unsearched_scans` names any other scan the record lists (a volume or another library's copy) that went unsearched. A fold-out plate `id` is refused (a plate is one page; its scan_id is the parent volume's) — pass the parent `scan_id` to search the volume.
 <!-- /generated -->
 
 ### Parameters

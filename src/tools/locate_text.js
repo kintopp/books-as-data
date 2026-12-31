@@ -80,7 +80,7 @@ const description =
   '`bbox_px` + `region_pct` ' +
   '(feed `region_pct` to sgbr_inspect_image to crop/verify; `regions` is best-effort and may be ' +
   'empty — the page and snippet still stand). When you report a page to the user, link it with the hit\'s ' +
-  '`viewer_url`, copied whole: a `q=` in it highlights the phrase. Text is uncorrected Fraktur OCR, so ' +
+  '`viewer_url`, copied whole: a `q=` in it highlights the phrase. Text is uncorrected OCR, often Fraktur, so ' +
   'expect misses. Searches one scan — for a work with several volumes or copies it returns the ' +
   '`volumes` list and `scan_labels` so you can call again with another `scan_id`, and `unsearched_scans` names any other ' +
   'scan the record lists (a volume or another library\'s copy) that went unsearched. A fold-out plate `id` is refused (a plate ' +

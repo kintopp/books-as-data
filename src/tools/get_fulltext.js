@@ -47,7 +47,7 @@ const inputSchema = z.object({
 const description =
   'Read one item\'s OCR full text in paged character windows. ' +
   'Books are large, so page forward with `offset`/`next_offset`, or read a span of scan pages with ' +
-  '`page_from`/`page_to`. Identify the item by record `id` ' +
+  '`page_from`/`page_to`. The library allows only about 100 whole-book reads a day; page spans do not count towards it. Identify the item by record `id` ' +
   '(from sgbr_search) or `scan_id` (from sgbr_get_record). Text is uncorrected OCR, often Fraktur, ' +
   'so expect recognition errors. A fold-out plate `id` is refused: a plate is one page and its ' +
   'scan_id is the parent volume\'s, so read the plate\'s own lettering with sgbr_get_page_ocr, or ' +

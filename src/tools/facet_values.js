@@ -56,7 +56,7 @@ const inputSchema = z.object({
 
 const description =
   'Read sgbr_guide before your first search. ' +
-  'Break a query down by one dimension, returning each value with its count. ' +
+  'Count records by one dimension. Breaks a query down into each value and its count. ' +
   'Dimensions include library, language, publication year, author, genre, and topic. ' +
   'Counts are scoped to the query (and any `filters` / ranges) so they agree with sgbr_search. ' +
   'The year facet is an overlapping density profile; if warnings appear, verify exact totals with sgbr_search. ' +

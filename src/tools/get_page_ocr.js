@@ -49,7 +49,8 @@ const description =
   'Fetches IIIF hOCR for a single page and parses it into block/line/word regions, each with a pixel ' +
   '`bbox_px` and a `region_pct` — the latter is ready to pass straight to sgbr_inspect_image\'s ' +
   '`region_pct` argument to crop and visually verify that exact spot on the page. Also returns the ' +
-  'page\'s plain OCR text (reading order) unless `include_text` is false. Text is uncorrected OCR, ' +
+  'page\'s plain OCR text (reading order) unless `include_text` is false. Quote from ' +
+  'that: region texts have extra spaces around punctuation. Text is uncorrected OCR, ' +
   'often Fraktur, so expect recognition errors. Identify the page by record `id` or `scan_id` plus a ' +
   '`page`; a fold-out plate `id` needs no `page` (it resolves to its own plate page, so a map or ' +
   'table\'s printed lettering can be read directly). If you do not yet know which page, use ' +

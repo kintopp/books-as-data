@@ -353,7 +353,7 @@ test('search --help shows the live description, schema flags, and the --max alia
   const r = await runCli(['search', '--help']);
   assert.equal(r.code, 0, r.stderr);
   assert.match(r.stdout, /search → sgbr_search/);
-  assert.match(r.stdout, /Search records by relevance/, 'the tool\'s own description is rendered live');
+  assert.match(r.stdout, /Search book records and full text/, 'the tool\'s own description is rendered live');
   assert.match(r.stdout, /--query <string>/, 'schema-derived flag listed');
   assert.match(r.stdout, /Aliases:\s+--max, -n\s+→\s+page_size/, 'documents the per-verb --max alias');
   assert.match(r.stdout, /Example:\n\s+bbad search/, 'worked example present');
