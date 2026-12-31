@@ -61,7 +61,10 @@ is cheaper and more informative than paging through search results.
 - Check `coverage_pct` and the availability class before arguing from absence;
   don't run `sgbr_facet_values` on a dimension you are also filtering.
 - Place a passage with `sgbr_locate_text`, verify wording and page with
-  `sgbr_get_page_ocr` or the page image, then cite `viewer_url` with `?page=N`.
+  `sgbr_get_page_ocr` or the page image, then cite the page's `viewer_url`.
+- **Link every page you report, each with its own full link.** Copy a page's `viewer_url`
+  whole: a `q=` in it highlights the phrase in the viewer. Add `?page=N` yourself only
+  to a record's link, which has no page yet.
 - Fetch whole page images deliberately, never speculatively across a result set;
   a `region_pct` crop is the cheap form.
 - The library allows only about 100 whole-book reads a day (`sgbr_get_fulltext`
@@ -360,7 +363,7 @@ form alone — and that ratio worsens the further back you go.
   first.** The whole-book stream carries no page boundaries, so a
   `sgbr_get_fulltext` offset cannot be converted into a scanned-page citation
   directly; read by `page_from`/`page_to` when the pages matter. Cite the item
-  via its `viewer_url`; append `?page=N` only when you actually know the page.
+  via its `viewer_url`; append `?page=N` to a record's link only when you actually know the page.
   **Every `page` in these tools — and `?page=N` — is a *scan* page (image 1 = the
   first scanned leaf), never the number printed on that leaf.** Front matter,
   plates and bound-together parts push the two far apart (scan page 30 can carry
@@ -565,7 +568,7 @@ claim no broader than the data supports:
   `sgbr_inspect_image` on that page — the image with a `region_pct` crop (reuse the
   region from the locate/page-OCR hit, or a corner `[0, 85, 30, 15]` for a page
   number, a band for a running head) — quote from the image, cite the `viewer_url`
-  with the confirmed `?page=N`. When you have only an offset (no searchable
+  the hit gave for that page, whole. When you have only an offset (no searchable
   phrase), follow topic `citing_pages`.
 - **A corpus to download** → give the user each volume's `digital.ocr_zip_url`
   (its whole OCR) or `scans_zip_url` (its page images) from `sgbr_get_record` —

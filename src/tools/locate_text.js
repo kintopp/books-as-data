@@ -79,7 +79,8 @@ const description =
   'returns the page, a normalised context snippet (not for quoting), and line/word regions with ' +
   '`bbox_px` + `region_pct` ' +
   '(feed `region_pct` to sgbr_inspect_image to crop/verify; `regions` is best-effort and may be ' +
-  'empty — the page and snippet still stand). Text is uncorrected Fraktur OCR, so ' +
+  'empty — the page and snippet still stand). When you report a page to the user, link it with the hit\'s ' +
+  '`viewer_url`, copied whole: a `q=` in it highlights the phrase. Text is uncorrected Fraktur OCR, so ' +
   'expect misses. Searches one scan — for a work with several volumes or copies it returns the ' +
   '`volumes` list and `scan_labels` so you can call again with another `scan_id`, and `unsearched_scans` names any other ' +
   'scan the record lists (a volume or another library\'s copy) that went unsearched. A fold-out plate `id` is refused (a plate ' +
@@ -261,10 +262,12 @@ async function confirmVolumePageCount(scanId, outcomes, boundary, signal) {
 // One hit page: its text (a page-scan hit holds it, a content-search hit brings
 // the service's own lines) and its hOCR. A failed hOCR fetch degrades the hit,
 // never drops it — the page still stands.
-async function buildHit({ cand, scanId, phraseNorm, level, viewerRecordId, signal }) {
+async function buildHit({ cand, scanId, phrase, phraseNorm, level, viewerRecordId, signal }) {
   const parsed = await fetchOcrAsset(ocrAssetUrl(scanId, cand.page, 'hocr'), { signal })
     .then(parseHocr).catch(degrade(signal, null));
-  return shapeLocateHit({ page: cand.page, text: cand.rawTxt, parsed, csLines: cand.csLines }, { phraseNorm, level, viewerRecordId });
+  return shapeLocateHit({ page: cand.page, text: cand.rawTxt, parsed, csLines: cand.csLines }, {
+    phrase, phraseNorm, level, viewerRecordId,
+  });
 }
 
 // What the record says about its other scans: the labelled copies, and the ordered scan
@@ -372,7 +375,7 @@ export function registerLocateTextTool(server) {
       const viewerRecordId = !multiScan ? csRecordId || recordId
         : found.candidates.length ? await scanRecord.catch(degrade(signal, null)) : null;
       const hits = await mapPool(found.candidates, OCR_PAGE_CONCURRENCY, (cand) => buildHit({
-        cand, scanId, phraseNorm, level: args.level, viewerRecordId, signal,
+        cand, scanId, phrase: args.phrase, phraseNorm, level: args.level, viewerRecordId, signal,
       }));
 
       // The other-scans caveat is rendered once by buildLocateResponse's sibling

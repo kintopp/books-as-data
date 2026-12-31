@@ -265,15 +265,17 @@ function shapeContentSearchHit(csLines, parsed, level) {
 
 // One hit page: from Content Search's lines when it answered, else from the
 // page's text and parsed hOCR (which may be missing — the page still stands).
-export function shapeLocateHit({ page, text, parsed, csLines }, { phraseNorm, level, viewerRecordId }) {
-  const { match_count: matchCount, snippet, regions } = csLines?.length
+export function shapeLocateHit({ page, text, parsed, csLines }, { phrase, phraseNorm, level, viewerRecordId }) {
+  const searched = csLines?.length > 0;
+  const { match_count: matchCount, snippet, regions } = searched
     ? shapeContentSearchHit(csLines, parsed, level)
     : {
       match_count: countMatches(text, phraseNorm),
       snippet: snippetAround(text, phraseNorm, LOCATE_SNIPPET_CONTEXT_CHARS),
       regions: parsed ? locateRegions(parsed, phraseNorm, level) : [],
     };
-  return { page, match_count: matchCount, snippet, viewer_url: viewerUrl(viewerRecordId, page), regions };
+  const viewer_url = viewerUrl(viewerRecordId, page, searched ? phrase : undefined);
+  return { page, match_count: matchCount, snippet, viewer_url, regions };
 }
 
 // Extract the ordered, de-duplicated child scan ids from a parsed IIIF manifest

@@ -275,7 +275,7 @@ Locate a phrase in a scanned book's OCR and return the page(s) it is on, in **on
 ### Tool description
 
 <!-- generated:sgbr_locate_text:description -->
-> Locate a phrase in a scanned book's OCR and return the page(s) it is on. Asks the platform's content search (whole words, exact accents) and, when that finds nothing, scans the pages' OCR for the phrase as a substring; `engine` says which answered. For each hit returns the page, a normalised context snippet (not for quoting), and line/word regions with `bbox_px` + `region_pct` (feed `region_pct` to sgbr_inspect_image to crop/verify; `regions` is best-effort and may be empty — the page and snippet still stand). Text is uncorrected Fraktur OCR, so expect misses. Searches one scan — for a work with several volumes or copies it returns the `volumes` list and `scan_labels` so you can call again with another `scan_id`, and `unsearched_scans` names any other scan the record lists (a volume or another library's copy) that went unsearched. A fold-out plate `id` is refused (a plate is one page; its scan_id is the parent volume's) — pass the parent `scan_id` to search the volume.
+> Locate a phrase in a scanned book's OCR and return the page(s) it is on. Asks the platform's content search (whole words, exact accents) and, when that finds nothing, scans the pages' OCR for the phrase as a substring; `engine` says which answered. For each hit returns the page, a normalised context snippet (not for quoting), and line/word regions with `bbox_px` + `region_pct` (feed `region_pct` to sgbr_inspect_image to crop/verify; `regions` is best-effort and may be empty — the page and snippet still stand). When you report a page to the user, link it with the hit's `viewer_url`, copied whole: a `q=` in it highlights the phrase. Text is uncorrected Fraktur OCR, so expect misses. Searches one scan — for a work with several volumes or copies it returns the `volumes` list and `scan_labels` so you can call again with another `scan_id`, and `unsearched_scans` names any other scan the record lists (a volume or another library's copy) that went unsearched. A fold-out plate `id` is refused (a plate is one page; its scan_id is the parent volume's) — pass the parent `scan_id` to search the volume.
 <!-- /generated -->
 
 ### Parameters
@@ -297,6 +297,7 @@ Notes:
 
 - A `scan_id` call reaches content search through the `identifier` lookup; the few scans without a record of their own fall back to the page scan.
 - `start_page` bounds both engines.
+- A content-search hit's `viewer_url` carries the phrase as `q=`, which highlights it in the viewer. A page-scan hit's does not, since the viewer may not find that form.
 
 ## `sgbr_show_snippets`
 

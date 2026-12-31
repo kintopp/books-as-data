@@ -27,10 +27,19 @@ export function gbooksPageSegment(page) {
 // Shareable front-end viewer deep-link for a record, optionally opened at a
 // scanned page (`?page=N`). Null when there's no record id (e.g. a scan_id-only
 // call) — the portal is keyed by record id. The one place this grammar lives.
-export function viewerUrl(recordId, page) {
+// `phrase` opens the page with it highlighted. The viewer runs its own content search
+// for that, so pass a phrase only for a page content search found it on.
+export function viewerUrl(recordId, page, phrase) {
   if (!recordId) return null;
   const base = `${FRONTEND_BASE_URL}/en/detail/${recordId}`;
-  return page != null ? `${base}?page=${page}` : base;
+  if (page == null) return base;
+  return `${base}?page=${page}${phrase ? `&q=${encodeURIComponent(viewerQuery(phrase))}` : ''}`;
+}
+
+// The viewer reads bare words as alternatives, so a phrase goes out quoted.
+function viewerQuery(phrase) {
+  const q = phrase.replace(/["\\]/g, ' ').replace(/\s+/g, ' ').trim();
+  return /\s/.test(q) ? `"${q}"` : q;
 }
 
 // The text channel's line for a viewer_url, so every tool words the link alike. `page`
