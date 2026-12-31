@@ -8,6 +8,8 @@
 //   - a crop runs past the page edge, or is too small to read;
 //   - a page with no hOCR line for the match yields no passage;
 //   - the combined image loses or overlaps a passage;
+//   - the combined image grows past what a model receives undownscaled, or drops passages silently;
+//   - the viewer link carries a search that finds nothing there;
 //   - a failed image is reported as a shown passage.
 
 import { test, afterEach } from 'node:test';
@@ -74,11 +76,12 @@ test('a box past the image edge does not wrap onto the next row', () => {
 
 test('the combined image holds every passage once, in order', () => {
   const [a, b] = [highlight(white(80, 20), [[0, 0, 80, 20]]), white(120, 30)];
-  const all = stack([a, b], 10);
-  assert.deepEqual([all.width, all.height], [120, 60]);
+  const all = stack([a, b]);
+  assert.equal(all.width, 120);
+  assert.ok(all.height >= 50, 'neither passage is cut');
   assert.ok(blue(all, 40, 10) < 120);
   assert.equal(blue(all, 100, 10), 255);
-  assert.equal(blue(all, 40, 45), 255);
+  assert.equal(blue(all, 40, all.height - 5), 255);
 });
 
 // ── the tool ─────────────────────────────────────────────────────────────────
@@ -88,7 +91,7 @@ let stub = null;
 afterEach(() => { stub?.restore(); stub = null; clearGraphqlCache(); });
 
 let next = 0;
-function volume({ pages, images = pages }) {
+function volume({ pages, images = pages, size = [832, 72] }) {
   const scan = `UBBS-0077${String(next++).padStart(4, '0')}`;
   const id = `id991000000000007701_${scan}`;
   const hocr = `<div class='ocr_page' title='bbox 0 0 1000 2000'><div class='ocrx_block' title='bbox 100 100 900 140'>
@@ -101,7 +104,7 @@ function volume({ pages, images = pages }) {
     graphql: { Get: { get: record(id, { sgbrScannedDigIds: [scan] }) } },
     search: { [id]: resources.length ? { resources } : null },
     ocr: { 'hocr:1': hocr, 'hocr:2': hocr, 'hocr:3': hocr },
-    image: Object.fromEntries(images.map((p) => [`page:${p}`, writeJpeg(white(832, 72))])),
+    image: Object.fromEntries(images.map((p) => [`page:${p}`, writeJpeg(white(...size))])),
   }));
   return id;
 }
@@ -125,6 +128,16 @@ test('a page content search has no hit on is read directly, in any accent form',
   const res = await call({ id: volume({ pages: [], images: [3] }), phrase: 'Zurich', page: 3 });
   assert.equal(res.structuredContent.snippets[0]?.page, 3);
   assert.equal(pictures(res).length, 1);
+  assert.doesNotMatch(res.structuredContent.snippets[0].viewer_url, /q=/, 'the viewer would find nothing for this spelling');
+});
+
+test('a combined image too tall to arrive at full size stops, and says where to resume', async () => {
+  const res = await call({ id: volume({ pages: [1, 2, 3], size: [832, 900] }), layout: 'combined' });
+  const { snippets, next_start_page: next } = res.structuredContent;
+  const { width, height } = readJpeg(Buffer.from(pictures(res)[0].data, 'base64'));
+  assert.ok(Math.max(width, height) <= 2000, `${width}x${height}`);
+  assert.ok(snippets.length < 3);
+  assert.equal(next, snippets.at(-1).page + 1);
 });
 
 test('a phrase with no match gives no image and says so', async () => {

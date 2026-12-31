@@ -143,9 +143,9 @@ export function buildSearchVariables({
     first: (page - 1) * pageSize,
     sort: SORT_ORDERS[sort],
     highlights: [SEARCH_HIGHLIGHT_FIELD],
-    // Forward-compat only — INERT on the current backend: RDV does not forward
-    // highlighter params to Elasticsearch, so these do NOT bound anything. The
-    // window is fixed at the ES defaults (UP TO 5 fragments — fewer when the record
+    // Neither bounds `highlights`: RDV does not forward highlighter params to
+    // Elasticsearch. (`maxSnippetCount` does set how many `previewSnippets` a hit
+    // carries, a result key no tool reads.) The highlight window is fixed at the ES defaults (UP TO 5 fragments — fewer when the record
     // has fewer matching passages — × ~100 chars); the shaper in record.js is what
     // actually caps count/length. Kept as the front-end-observed config names so it
     // starts working for free if RDV wires the highlighter through later.

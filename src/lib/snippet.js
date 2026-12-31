@@ -4,6 +4,7 @@
 
 import { decodeJpeg, encodeJpeg } from '@jimp/jpeg-js';
 import { bboxToRegionPct } from './ocr.js';
+import { fitsVisionBudget } from './vision.js';
 import { SNIPPET_DECODE_MAX_MB, SNIPPET_JPEG_QUALITY } from '../config.js';
 
 const height = (b) => b[3] - b[1];
@@ -106,17 +107,28 @@ export function highlight(image, boxes) {
   return image;
 }
 
+const GAP = 24;
+const stackedSize = (images) => [
+  Math.max(...images.map((i) => i.width)), images.reduce((n, i) => n + i.height, GAP * (images.length - 1)),
+];
+
+/** How many of the images, at least one, a stack can hold and still arrive at full size. */
+export function countThatFit(images) {
+  let n = Math.min(1, images.length);
+  while (n < images.length && fitsVisionBudget(...stackedSize(images.slice(0, n + 1)))) n++;
+  return n;
+}
+
 /** The images one under another on white, with a gap between them. */
-export function stack(images, gap = 24) {
-  const width = Math.max(...images.map((i) => i.width));
-  const rows = images.reduce((n, i) => n + i.height, gap * (images.length - 1));
+export function stack(images) {
+  const [width, rows] = stackedSize(images);
   const data = new Uint8Array(width * rows * 4).fill(255);
   let top = 0;
   for (const image of images) {
     for (let y = 0; y < image.height; y++) {
       data.set(image.data.subarray(y * image.width * 4, (y + 1) * image.width * 4), (top + y) * width * 4);
     }
-    top += image.height + gap;
+    top += image.height + GAP;
   }
   return { width, height: rows, data };
 }

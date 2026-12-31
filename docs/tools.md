@@ -305,7 +305,7 @@ Show the passages of **one scan volume** that match a word or phrase as pictures
 ### Tool description
 
 <!-- generated:sgbr_show_snippets:description -->
-> Show the user printed passages with a word or phrase highlighted. Each comes beside its OCR text, so they can judge the OCR for themselves. Use it only when the user asks to see the passages or to check the OCR; to find pages for yourself use sgbr_locate_text. Searches one scan. Give the user each passage's page, OCR text and viewer_url, which opens the page with the phrase marked. Passages are found through the OCR, so words it misread do not appear: tell the user that these alone do not measure its accuracy.
+> Show the user printed passages with a word or phrase highlighted. Each comes beside its OCR text, so they can judge the OCR for themselves. Use it only when the user asks to see the passages or to check the OCR; to find pages for yourself use sgbr_locate_text. Searches one scan. Give the user each passage's page, OCR text and viewer_url, which opens the page in the library's viewer. Passages are found through the OCR, so words it misread do not appear: tell the user that these alone do not measure its accuracy.
 <!-- /generated -->
 
 ### Parameters
