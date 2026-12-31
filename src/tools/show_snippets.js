@@ -4,14 +4,14 @@
 import { z } from 'zod';
 import { fetchContentSearch, ContentSearchError } from '../contentsearch/client.js';
 import { fetchImage } from '../image/client.js';
-import { fetchOcrAsset, OcrError } from '../ocr/client.js';
-import { isAbort, mapPool } from '../lib/async.js';
+import { fetchOcrAsset, fetchOcrPageText, OcrError } from '../ocr/client.js';
+import { degrade, isAbort, mapPool } from '../lib/async.js';
 import { ToolError } from '../lib/errors.js';
 import { imageUrl, viewerUrl } from '../lib/image.js';
 import { contentSearchPages, locateRegions, matchBox, normalizeForMatch } from '../lib/locate.js';
 import { bboxToRegionPct, ocrAssetUrl, parseHocr } from '../lib/ocr.js';
 import { attributedRecordId, findScanRecordId, resolveScanTarget } from '../lib/resolve.js';
-import { cutPassages, highlight, marksInImage, readJpeg, writeJpeg } from '../lib/snippet.js';
+import { cutPassages, highlight, marksInImage, readJpeg, withPageSpacing, writeJpeg } from '../lib/snippet.js';
 import { resolveDeliveryEdge } from '../lib/vision.js';
 import { withWarnings } from '../lib/warnings.js';
 import { withTool } from '../lib/tool.js';
@@ -90,7 +90,10 @@ async function searchVolume({ scanRecordId, scanId, phrase, page: onlyPage, sign
 }
 
 async function passagesOn({ page, boxes }, { scanId, phrase, signal }) {
-  const parsed = parseHocr(await fetchOcrAsset(ocrAssetUrl(scanId, page, 'hocr'), { signal }));
+  const [parsed, pageText] = await Promise.all([
+    fetchOcrAsset(ocrAssetUrl(scanId, page, 'hocr'), { signal }).then(parseHocr),
+    fetchOcrPageText(scanId, page, { signal }).then((r) => r.text, degrade(signal, '')),
+  ]);
   const { pageWidth, pageHeight } = parsed;
   if (!pageWidth || !pageHeight) {
     // Without a match box this is a blank page; with one, its layout is missing.
@@ -98,7 +101,7 @@ async function passagesOn({ page, boxes }, { scanId, phrase, signal }) {
     return [];
   }
   const found = boxes ?? locateRegions(parsed, normalizeForMatch(phrase), 'word').map((r) => r.bbox_px);
-  return cutPassages(found, parsed.regions.line, pageWidth, pageHeight)
+  return cutPassages(found, withPageSpacing(parsed.regions.line, pageText), pageWidth, pageHeight)
     .map((p) => ({ ...p, page, pageWidth, pageHeight, searched: Boolean(boxes) }));
 }
 

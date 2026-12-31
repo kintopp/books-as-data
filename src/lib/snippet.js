@@ -42,6 +42,18 @@ function neighbour(lines, line, dir) {
 }
 
 /**
+ * hOCR lines worded as in the page's plain text. The hOCR has punctuation as words of its
+ * own, so its joined lines read "Brücke ." where the OCR text has "Brücke.". Only spacing
+ * can change: a line the text does not hold letter for letter keeps its own.
+ */
+export function withPageSpacing(lines, pageText) {
+  const bare = (s) => s.replace(/\s+/g, '');
+  const byLetters = Map.groupBy(pageText.split('\n'), bare);
+  // Both list a page in the same order, so a repeated line takes its own occurrence.
+  return lines.map((l) => ({ ...l, text: byLetters.get(bare(l.text))?.shift()?.trim() ?? l.text }));
+}
+
+/**
  * A page's match boxes as passages, top to bottom: the line with the match plus one line
  * either side, as { crop, marks, text }, all boxes in page pixels. Matches that fall inside
  * a passage already cut are marked there and get none of their own. `text` is the OCR of

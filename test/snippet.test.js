@@ -8,6 +8,7 @@
 //   - a crop runs past the page edge, or is too small to read;
 //   - a page with no hOCR line for the match yields no passage;
 //   - the text leaves out a line the picture shows;
+//   - the text shows spacing the OCR does not have, or loses a line's own letters for it;
 //   - a sample is passed off as every match;
 //   - a page's further passages are left out without a word;
 //   - the viewer link carries a search that finds nothing there;
@@ -18,7 +19,7 @@
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { cutPassages, highlight, marksInImage, readJpeg, writeJpeg } from '../src/lib/snippet.js';
+import { cutPassages, highlight, marksInImage, readJpeg, withPageSpacing, writeJpeg } from '../src/lib/snippet.js';
 import { registerShowSnippetsTool } from '../src/tools/show_snippets.js';
 import { clearGraphqlCache } from '../src/graphql/client.js';
 import { makeRouter, installFetchStub, record } from './stub-backend.js';
@@ -44,6 +45,14 @@ test('a passage is the matching line with one line either side, in its own colum
 test('a short line between two others is in the text, as it is in the picture', () => {
   const lines = [line('full line', 100, 100, 480, 144), line('end.', 100, 160, 140, 204), line('Indented', 160, 220, 480, 264)];
   assert.equal(cutPassages([[200, 222, 260, 258]], lines, ...PAGE)[0].text, 'full line\nend.\nIndented');
+});
+
+test('lines take the page text\'s spacing, each repeated line its own, and never other letters', () => {
+  const texts = (page, ...lines) => withPageSpacing(lines.map((t) => line(t, 0, 0, 1, 1)), page).map((l) => l.text);
+  assert.deepEqual(texts('graben, und\nBläsi-Quartier', 'graben , und', 'Bläsi - Quartier'), ['graben, und', 'Bläsi-Quartier']);
+  assert.deepEqual(texts('J. D. . .\nJ. D...', 'J . D ...', 'J . D ...'), ['J. D. . .', 'J. D...']);
+  assert.deepEqual(texts('Brücke.', 'Brucke .', 'Brücke .', 'Brücke .'), ['Brucke .', 'Brücke.', 'Brücke .']);
+  assert.deepEqual(texts('', 'Brücke .'), ['Brücke .']);
 });
 
 test('a lone word in a table cell is cut with its surroundings', () => {
@@ -201,7 +210,7 @@ test('live: a real passage comes with its picture, its text and a link that mark
   const res = await call({ scan_id: KNOWN_SCAN, phrase: 'Bläsi-Quartier', max_snippets: 1 });
   assert.equal(res.isError, undefined, res.content[0].text);
   const [s] = res.structuredContent.snippets;
-  assert.match(s.ocr_text, /Bläsi ?- ?Quartier/);
+  assert.match(s.ocr_text, /Bläsi-Quartier/);
   assert.match(s.viewer_url, new RegExp(`${KNOWN_SCAN}\\?page=${s.page}&q=%22`));
   const image = readJpeg(Buffer.from(pictures(res)[0].data, 'base64'));
   // The marker leaves blue far below red, which the paper of this scan never does.

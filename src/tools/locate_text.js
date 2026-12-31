@@ -24,7 +24,7 @@ import { graphqlRequest } from '../graphql/client.js';
 import { getCopies, isEmptyRecord, getManifestUrl } from '../lib/detail.js';
 import { withTool } from '../lib/tool.js';
 import { progressReporter } from '../lib/progress.js';
-import { isAbort, mapPool } from '../lib/async.js';
+import { degrade, isAbort, mapPool } from '../lib/async.js';
 import { ToolError } from '../lib/errors.js';
 import { withWarnings } from '../lib/warnings.js';
 import {
@@ -238,13 +238,6 @@ async function findWithPageScan({ scanId, phraseNorm, args, signal, report }) {
     warnings,
   };
 }
-
-// A rejection handler for a best-effort read: a caller's cancel still propagates,
-// anything else degrades to `fallback`.
-const degrade = (signal, fallback) => (err) => {
-  if (isAbort(err, signal)) throw err;
-  return fallback;
-};
 
 // The scan proves the volume's size only when it saw the page before the first
 // 404. Otherwise (a start_page past the end, or that page failed to fetch) a

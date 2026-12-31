@@ -22,6 +22,13 @@ export function isAbort(err, signal) {
   return err?.name === 'AbortError' || Boolean(signal?.aborted);
 }
 
+// A rejection handler for a best-effort read: a caller's cancel still propagates,
+// anything else degrades to `fallback`.
+export const degrade = (signal, fallback) => (err) => {
+  if (isAbort(err, signal)) throw err;
+  return fallback;
+};
+
 // Map `items` through `fn` with at most `limit` calls in flight, in input order.
 // A rejection stops further launches and rejects the whole map.
 export async function mapPool(items, limit, fn) {
