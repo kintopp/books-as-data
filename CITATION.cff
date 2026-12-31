@@ -16,7 +16,7 @@ authors:
 repository-code: "https://github.com/kintopp/books-as-data"
 url: "https://books-as-data-test.up.railway.app/mcp"
 license: MIT
-version: "0.37.0"
+version: "0.38.0"
 date-released: "2026-12-31"
 keywords:
   - digital humanities
