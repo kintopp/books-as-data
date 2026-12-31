@@ -42,8 +42,8 @@ const inputSchema = z.object({
 }).strict();
 
 const description =
-  'Show the user printed passages with a word or phrase highlighted. ' +
-  'Each comes beside its OCR text, so they can judge the OCR for themselves. Use it only when the user asks to ' +
+  'Show the user a phrase highlighted in the printed pages, to check the OCR. ' +
+  'Each passage comes beside its OCR text, so they can compare the two. Use it only when the user asks to ' +
   'see the passages or to check the OCR; to find pages for yourself use sgbr_locate_text. Searches one scan. ' +
   'Give the user every passage\'s page, OCR text and its own viewer_url as a link, copied whole: its `q=` ' +
   'highlights the phrase in the library\'s viewer. Many apps do not show the user the images, so never say ' +
