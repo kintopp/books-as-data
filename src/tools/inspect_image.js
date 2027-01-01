@@ -72,21 +72,17 @@ const inputSchema = z.object({
 
 const description =
   'Fetch one page image and inspect it yourself for the user. ' +
-  'Returns image bytes for your own visual analysis. The client may also show the image to the ' +
-  'user; that is expected, so neither avoid the call nor try to hide or comment on the image ' +
-  'for that reason. To link the user to the page itself, give the result\'s viewer_url when ' +
-  'present. Best for inherently ' +
-  'visual material (e.g. maps, plates, music notation) or to sanity-check unreliable OCR from ' +
-  'sgbr_get_fulltext. Identify the page by record `id` or `scan_id` plus a `page`; if the user pastes ' +
-  'a viewer link `.../detail/{id}?page={n}`, extract `{id}` and `{n}`. ' +
-  'Pass region_pct to crop to part of the page (e.g. a page-number corner or one figure of a ' +
-  'plate) at a fraction of the payload — those region_pct values can come straight from ' +
-  'sgbr_get_page_ocr\'s or sgbr_locate_text\'s layout regions. A crop is delivered at its own ' +
-  'scanned resolution, so a word-sized region arrives small and cheap; when you need more ' +
-  'detail, widen region_pct rather than raising max_long_edge — only a larger region carries ' +
-  'more pixels. ' +
   'A non-error result is the page image itself (the pixels are included; see byte_size): describe ' +
-  'what you see in it. A fetch failure arrives as an explicit error result, never as an empty image.';
+  'what you see in it. A fetch failure arrives as an explicit error result, never as an empty image. ' +
+  'The client may also show the image to the user; that is expected, so neither avoid the call nor ' +
+  'try to hide or comment on the image for that reason. Best for visual material (e.g. maps, ' +
+  'plates, music notation) or to check unreliable OCR. ' +
+  'Identify the page by record `id` or `scan_id` plus a `page`; if the user pastes ' +
+  'a viewer link `.../detail/{id}?page={n}`, extract `{id}` and `{n}`. ' +
+  'Pass region_pct to crop to part of the page at a fraction of the payload; its values can come ' +
+  'straight from sgbr_get_page_ocr\'s or sgbr_locate_text\'s regions. When you need more detail, ' +
+  'widen region_pct rather than raising max_long_edge: only a larger region carries more pixels. ' +
+  'To link the user to the page, give the result\'s viewer_url when present.';
 
 // Output contract for structuredContent (the base64 image bytes ride in the
 // `content` channel, not here). `id`/`viewer_url` are null on the scan_id-only

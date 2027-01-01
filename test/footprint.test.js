@@ -8,6 +8,8 @@
 //     without a commit that raises it and says why;
 //   - the instructions grow past the 4,096 characters Claude Code keeps of
 //     them, which would cut the source-text rule at their end;
+//   - a tool description grows past the 1,000 bytes Codex keeps of a plugin
+//     tool's, which would cut its last sentences without a warning;
 //   - the measured catalogue includes output schemas, which hosts do not give
 //     the model, so the budget measures the wrong thing.
 
@@ -15,6 +17,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { withClient } from './helpers.js';
 import { estimate, toApiTool } from '../scripts/footprint.mjs';
+
+const CODEX_DESCRIPTION_BYTES = 1_000;
 
 // About 10% above the estimate. Raise one only in a commit that says why.
 const CATALOGUE_BUDGET = 11_300;
@@ -48,6 +52,12 @@ test('the catalogue and the instructions stay within their budget', async (t) =>
     await t.test('each tool', () => {
       const over = api.map((x) => [x.name, estimate(JSON.stringify(x))]).filter(([, n]) => n > TOOL_BUDGET);
       assert.deepEqual(over, [], `over ${TOOL_BUDGET}`);
+    });
+
+    await t.test('each description', () => {
+      const over = tools.map((x) => [x.name, Buffer.byteLength(x.description ?? '')])
+        .filter(([, n]) => n > CODEX_DESCRIPTION_BYTES);
+      assert.deepEqual(over, [], `over ${CODEX_DESCRIPTION_BYTES} bytes`);
     });
 
     await t.test('the instructions', () => {

@@ -22,15 +22,16 @@ const inputSchema = z.object({
 
 const description =
   'Expand one search-result `id` into that record\'s complete detail. ' +
-  'Returns full bibliographic metadata, a ready-to-use CSL-JSON citation, the IIIF manifest URL, ' +
-  'full-text and bulk-download links, thumbnail, license, and GND/GeoNames authorities. It is the hub between ' +
-  'search and the page tools: `digital.scan_id` is what sgbr_get_fulltext, sgbr_locate_text, ' +
+  'Returns full bibliographic metadata, a CSL-JSON citation, the IIIF manifest URL, ' +
+  'full-text and bulk-download links, thumbnail, license, and GND/GeoNames authorities; no page text. ' +
+  '`digital.scan_id` is what sgbr_get_fulltext, sgbr_locate_text, ' +
   'sgbr_get_page_ocr and sgbr_inspect_image address. A record listing several scans shows them as ' +
-  '`digital.scan_ids`, and in `digital.scans` which volume or library\'s copy each is, with its own viewer link: pass one scan id, since the other page tools refuse its id and sgbr_locate_text ' +
+  '`digital.scan_ids`, and in `digital.scans` which volume or library\'s copy each is, with its own viewer link: ' +
+  'pass one scan id, since the other page tools refuse its id and sgbr_locate_text ' +
   'searches only the first. A record without a scan id (often partner-scanned) ' +
   'cannot be read or viewed page by page whatever its availability says; `viewer_url` is the citable ' +
-  'link. Per-page media lists are summarised to counts and a license, not enumerated, and no page ' +
-  'text is returned. A fold-out plate `id` returns the plate\'s record, whose `scan_id` is its parent ' +
+  'link. Per-page media lists are summarised to counts and a license. ' +
+  'A fold-out plate `id` returns the plate\'s record, whose `scan_id` is its parent ' +
   'volume\'s. An unknown id is an error result, not an empty record.';
 
 // Output contract for structuredContent. The shaper (`src/lib/detail.js`) prunes

@@ -74,17 +74,15 @@ export const inputSchema = z.object({
 
 const description =
   'Locate a phrase in a scanned book\'s OCR and return the page(s) it is on. ' +
-  'Asks the platform\'s content search (whole words, exact accents) and, when that finds nothing, ' +
-  'scans the pages\' OCR for the phrase as a substring; `engine` says which answered. For each hit ' +
-  'returns the page, a normalised context snippet (not for quoting), and line/word regions with ' +
-  '`bbox_px` + `region_pct` ' +
-  '(feed `region_pct` to sgbr_inspect_image to crop/verify; `regions` is best-effort and may be ' +
-  'empty — the page and snippet still stand). When you report a page to the user, link it with the hit\'s ' +
+  'Asks the platform\'s content search and, when that finds nothing, scans the pages\' OCR; ' +
+  '`engine` says which answered. Each hit has the page, a normalised snippet (not for quoting) and ' +
+  'line/word regions, whose `region_pct` sgbr_inspect_image takes to crop/verify; `regions` may be ' +
+  'empty, and the page and snippet still stand. When you report a page to the user, link it with the hit\'s ' +
   '`viewer_url`, copied whole: a `q=` in it highlights the phrase. Text is uncorrected OCR, often Fraktur, so ' +
-  'expect misses. Searches one scan — for a work with several volumes or copies it returns the ' +
-  '`volumes` list and `scan_labels` so you can call again with another `scan_id`, and `unsearched_scans` names any other ' +
+  'expect misses. Searches one scan: for a work with several volumes or copies it returns ' +
+  '`volumes` and `scan_labels` so you can call again with another `scan_id`, and `unsearched_scans` names any other ' +
   'scan the record lists (a volume or another library\'s copy) that went unsearched. A fold-out plate `id` is refused (a plate ' +
-  'is one page; its scan_id is the parent volume\'s) — pass the parent `scan_id` to search the volume.';
+  'is one page): pass its `scan_id`, which is the parent volume\'s, to search the volume.';
 
 const regionSchema = z.object({
   type: z.enum(['line', 'word']),
