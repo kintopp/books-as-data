@@ -14,7 +14,7 @@ cd books-as-data
 npm install
 ```
 
-The MCP client (e.g. Claude Desktop, OpenAI Codex) starts the server itself, on demand, once it's registered as shown below. `npm install` is still required — it fetches the two runtime dependencies and checks the Node version against the `engines` range. To verify the install without a client, run `npm test`. Note that currently (October, 2026) Mistral Vibe can't use a locally hosted MCP server.
+The MCP client (e.g. Claude Desktop, OpenAI Codex) starts the server itself, on demand, once it's registered as shown below. `npm install` is still required — it fetches the three runtime dependencies and checks the Node version against the `engines` range. To verify the install without a client, run `npm test`. Note that currently (October, 2026) Mistral Vibe can't use a locally hosted MCP server.
 
 #### Register with an MCP client
 

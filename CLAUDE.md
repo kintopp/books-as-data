@@ -93,10 +93,17 @@ it has — no secrets, no scheduled or manual live workflow. The accepted cost:
 backend-host change** — the offline suite stubs the backend and can never catch
 the real one moving. The same run revalidates the fixture ids in `test/helpers.js`.
 
-**Record the run structurally, not just in a commit body:** the annotated release
-tag message and the release notes must both carry a
-`Live: <pass>/<total> @ <YYYY-MM-DD>, <host>` line — without it, "not run" is
-indistinguishable from "run successfully".
+## Releasing
+
+1. `npm version <x.y.z> --no-git-tag-version`, then edit `CITATION.cff` (`version`,
+   `date-released`) and the README's APA and BibTeX citations by hand.
+2. `npm run build:skill`, which stamps SKILL.md and the plugin manifests and repacks the zips.
+3. `npm run lint`, `npm test` and `npm run test:live`; then commit as `Release v<x.y>`.
+4. Push `main` (this deploys; see below) and check `GET /health`.
+5. Push an annotated tag, and publish a GitHub release with the `.mcpb` from
+   `npm run build:mcpb`. Tag message and release notes must both carry a
+   `Live: <pass>/<total> @ <YYYY-MM-DD>, <host>` line: without it, "not run" is
+   indistinguishable from "run successfully".
 
 ## Hosted deployment (Railway)
 
@@ -112,83 +119,12 @@ them. Never run `railway up` or `railway redeploy` here, even when a Railway ski
 suggests it: deploys go only through a push to `main`, and `up` would ship the
 uncommitted working tree to production or create a stray project.
 
-## Packaging (MCPB desktop bundle)
+## Packaging
 
-`manifest.json` (MCPB v0.3; the eleven tools + five user_config entries — the
-sensitive `access_token` and four endpoint overrides, each mapped to its `SGBR_*`
-env var) is the source of truth for the Claude Desktop bundle.
-`npm run build:mcpb` (`scripts/build-mcpb.mjs`) stages `src/`, the plugins'
-`assets/logo.png` at the manifest's `icon` path, and a **production-only** `npm ci --omit=dev --omit=optional` into a temp dir and packs it
-→ `dist/books-as-data.mcpb`
-(fat, ~2.4 MB, no devDeps; the repo's own `node_modules` is never touched). The
-`mcpb` CLI is a devDependency (`@anthropic-ai/mcpb`, local `node_modules/.bin`
-preferred — no global install needed); CI runs the bundle build.
-`package.json` pins `"overrides": { "tmp": "^0.2.7" }` to force a patched `tmp` into
-the dev-only `@anthropic-ai/mcpb → @inquirer/* → external-editor` chain (which
-declares `tmp@^0.0.33`, below the `<=0.2.5` advisory ceiling); `mcpb pack` builds
-fine against it. Drop the override once `@anthropic-ai/mcpb` upgrades its
-`@inquirer/*` deps past the vulnerable `tmp`.
-A second override points `@anthropic-ai/mcpb`'s `zod` at our own (`"$zod"`): it
-declares `^3.25.67`, and no zod 3 release has the fix for GHSA-mrhx-c7xc-m3w5. That
-crosses a major `mcpb` doesn't declare support for, so after bumping `mcpb` or `zod`
-re-run `build:mcpb` and `mcpb validate` a stamped manifest (the repo's own has no
-`version`, so it always fails). Drop it once `mcpb` declares zod 4.
-**`@modelcontextprotocol/client` is an `optionalDependency`, not a devDependency**
-— it is imported only by `scripts/cli.mjs`, which `package.json#files`/`bin` ship
-as `bbad`. As a devDependency the bin worked in the checkout and failed with
-`ERR_MODULE_NOT_FOUND` in every real install (npm never installs a dependency's
-devDependencies); optional means a consumer install resolves it, while the bundle's
-`--omit=optional` keeps it (and its `jose`/`eventsource`/`pkce-challenge`/
-`cross-spawn` subtree, ~7 MB) out of the Desktop payload — safe precisely because
-`PAYLOAD_DIRS` excludes `scripts/`. **`@modelcontextprotocol/node` is optional for
-the same reason**: only `src/http.js` imports it, and `build-mcpb.mjs`'s
-`PAYLOAD_EXCLUDE` keeps that file out of the bundle. **So no file the bundle ships
-may import an optional dep, and the bundle payload must never grow to include
-`scripts/` or `src/http.js`** (all enforced, with the shipped-entrypoint import
-walk, by `test/packaging.test.js`).
-**The version is written once, in `package.json`; bump it with
-`npm version <x.y.z> --no-git-tag-version`** (which also rewrites the two
-`package-lock.json` copies — a hand edit strands them, and `test/version.test.js`
-catches that). `config.js` imports `SERVER_VERSION` from it; `build:mcpb` stamps it
-into the staged `manifest.json` (the repo's copy has no `version`) and `build:skill`
-into SKILL.md's `metadata.version`, source and zip alike, and into all three plugin manifests — so a bump means re-running
-`npm run build:skill` and committing the result. `CITATION.cff` (`version`,
-`date-released`) and the README's APA/BibTeX citation are edited by hand on a bump;
-`test/version.test.js` checks their version, not the date. `metadata.last_updated` moves on
-every content edit, release or not, but not on the version stamp alone. Only spec
-fields go at the top level of the frontmatter.
-
-`skill/<name>.skill` (with an identical `.skill.zip` copy) is a **committed** zip of
-the `skill/<name>/` folder — the installable form, not a `dist/` output — so
-**editing SKILL.md means running
-`npm run build:skill` and committing the result** (enforced by
-`test/skill.test.js`, which rebuilds and compares bytes). `scripts/build-skill.mjs`
-writes the archive by hand rather than shelling out to `zip` so the output is
-deterministic **on any machine**: every entry's timestamp comes from SKILL.md's own
-`metadata.last_updated` frontmatter, never the clock or an mtime, entries are in byte order with SKILL.md first and
-dotfiles skipped, and each is
-**stored, not deflated** — DEFLATE output differs between a shared system zlib and
-Node's bundled one, so compressing it made the byte comparison fail in CI while
-passing locally. So an unchanged rebuild is byte-identical and never dirties the
-tree. Nothing else regenerates it.
-
-`plugin/books-as-data/` is the source of the three plugin zips users upload by hand,
-built into `plugin/` and committed, so collaborators can download them from the remote
-(claude.ai/Desktop: Customize → Plugins → Upload plugin; ChatGPT: personal plugin
-upload; Antigravity: attach the zip to a `/plugin` prompt). It is not listed in any
-marketplace. It holds Claude files (`.claude-plugin/plugin.json`, `.mcp.json`), Agent
-Plugins files (`plugin.json`, `mcp.json`) and Antigravity files
-(`.antigravity-plugin/plugin.json`, `mcp_config.json`, `README.md`) side by side, plus
-one `assets/logo.png` that every zip carries and every manifest names. All three MCP
-configs point at the hosted `/mcp` URL, under the connector key `Books-as-Data`, but `hosted` for Antigravity, which shows it as `books-as-data_hosted`.
-Each zip must carry only its own platform's files, at the archive root: Claude refuses
-an archive with more than one `plugin.json`, so the Antigravity zip carries its
-manifest as the root `plugin.json`. No plugin carries a skill: the server instructions
-and the tool descriptions already send the model to `sgbr_guide`, and a skill only adds
-an entry to each app's UI (a slash command in Antigravity). `build:skill` writes all
-three manifest versions; never edit those by hand. ChatGPT cuts
-`shortDescription` off after 57 characters. Installed copies update only when
-`version` changes, and the URL is baked in, so a host change needs a release.
+**Read `scripts/CLAUDE.md` before changing `package.json`, `manifest.json`, `plugin/`,
+`skill/` or a build script**; it loads by itself only for files in `scripts/`. Two rules
+reach beyond those: no file the `.mcpb` ships may import an optional dependency, and
+everything in `src/` ships except `src/http.js` and `src/landing.html`.
 
 ## Backend facts that drive the whole design
 
@@ -217,7 +153,7 @@ write-up, implementation in `src/config.js` + `src/search/compiler.js`):
   → `isError`). The inner-parenthesis and mid-word traps are **deliberately
   guidance-only** (`src/guide.md`, tool description): heuristic detection misfired on
   ordinary punctuation, and a wrong warning outranks the result the model just
-  saw. Only word `AND/OR/NOT` and `field:value` are warned
+  saw. Only word `AND/OR/NOT`, `field:value` and a curly apostrophe are warned
   (`detectQueryWarnings`). `test/query_contract.test.js` (live) pins every trap;
   `test/query_refusal.test.js` derives the refusal's coverage from the tool list.
   → `rdv-search-syntax.md`,
@@ -495,12 +431,12 @@ tool → shaper):
   section that would misname or split one). SKILL.md is only a pointer to the
   tool: an installed skill is never updated by the server, so guidance there
   would go stale. Never copy guidance back into it.
-- **Adding a tool touches nine places:** `src/tools/<name>.js` + its registration
+- **Adding a tool touches all of these:** `src/tools/<name>.js` + its registration
   in `server.js` (in manifest order), `manifest.json` `tools[]`, `REQUIRED_PROPS` in
   `test/smoke.test.js`, a scenario in `test/channel_parity.test.js`, a
   `docs/tools.md` section (then `build:docs`), a `VERBS` row + example in
-  `scripts/cli.mjs`, `src/guide.md`, and the "eleven" counts here, in README and in
-  `docs/technical-guide.md` (diagram, CLI verbs, source tree).
+  `scripts/cli.mjs`, `src/guide.md`, and the "eleven" counts here, in README, `docs/deploy.md`,
+  `manifest.json`'s `long_description` and `docs/technical-guide.md` (diagram, CLI verbs, source tree).
 - **Committed files never reference `plans/` or `research/` by path** — those
   dirs are gitignored maintainer-local notes, so a path there is a broken link
   for every other reader. In `docs/`, name what a probe backs in resolvable
@@ -512,7 +448,8 @@ tool → shaper):
   table) are rendered from a live `listTools()`; everything outside them is
   hand-written. `test/docs.test.js` fails on a stale block, and the generator
   fails when a **newly registered tool** has no `## \`sgbr_x\`` section with both
-  markers — document it as you add it.
+  markers — document it as you add it. Keep each description within 1,000 bytes: Codex
+  cuts the rest (`test/footprint.test.js`).
 - **`docs/research-scenarios.md` quotes real tool output, and NO test guards its
   figures.** A shifted figure falsifies it silently. Its argument fragments, like
   `src/guide.md`'s and the descriptions', are checked by
