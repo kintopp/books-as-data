@@ -49,10 +49,14 @@ is cheaper and more informative than paging through search results.
   `"phrase"~N`, `term~1`, trailing `*`, `-term` to exclude. No `AND`/`OR`/`NOT`
   words, no `field:value`, no parentheses, no mid-word wildcards; restrict
   fields with the `scope` argument.
-- OR period spellings (or add `~1`) wherever recall matters, and accent variants
-  too — only title/author/subject scope folds them, and never for fold-out plates.
-  For a French or Italian word that begins with a vowel or h, OR the forms with an
-  article as well (`histoire|l'histoire|d'histoire`).
+- OR period spellings wherever recall matters (topic `historic_spelling` lists
+  the shifts, `spelling_in_other_languages` those of French, Latin, Italian and
+  English), and accent variants too — only title/author/subject scope folds
+  them, and never for fold-out plates. For a French or Italian word that begins
+  with a vowel or h, OR the forms with an article as well
+  (`histoire|l'histoire|d'histoire`). The same topics list common OCR misreadings
+  to OR in (`jetzt|jeßt`, `raison|raifon`). A fuzzy `~1` helps only on words of
+  seven letters or more.
 - Harvest full-text passages one phrase or single term per call — multi-term
   queries rank fine but snippet almost nothing.
 - Read `availability` values and author name forms live from
@@ -85,6 +89,7 @@ is cheaper and more informative than paging through search results.
 **Read further as the question needs** (pass the name as `topic`):
 `collection` before any claim about what the corpus holds or lacks;
 `query_syntax` and `historic_spelling` before relying on a count or a miss;
+`spelling_in_other_languages` before searching a French, Latin, Italian or English word;
 `ocr_text` before quoting or citing a page; `facets` before reading facet counts
 or cross-tabs; `evidence` before arguing from a count; `ordering_and_scale` for
 earliest/latest questions or deep paging; `patterns` for worked research moves;
@@ -196,7 +201,7 @@ The free-text `query` accepts **symbolic Lucene operators only**:
 | exact phrase | `"Stadtplan Basel"` | — |
 | phrase, words between | `"Stadtplan Basel"~6` (finds "Stadtplan von Basel") | `Stadtplan Basel ~6` (unquoted: 0) |
 | word stem | `Karte*` (Karte, Karten, Kartenwerk) — trailing `*` only | `Bur*hardt`, `Ni?laus` |
-| spelling variants | `Arzney~1` (fuzzy), or OR the spellings | bare `Arzney~` (edit distance 2 — looser still) |
+| spelling variants | OR the spellings (`Thal\|Tal`); `Gefängnis~1` only for words of 7+ letters | `Brot~1` on a short word (other words, misses *Brod*); bare `Arzney~` (edit distance 2 — looser still) |
 | grouping | not possible — one clause group per call | `(Cholera \| Karte)` |
 | one field only | the `scope` argument | `title:Basel` (0 — or a wrong handful) |
 
@@ -231,15 +236,18 @@ The free-text `query` accepts **symbolic Lucene operators only**:
   hundreds), and in full text return an unrelated set — the term is split at
   the wildcard and both fragments searched as words (`Ni?laus` finds four times
   as many records as `Niklaus`, `Bur*hardt` fewer than `Burckhardt`). Only a
-  trailing `*` works; for internal variation use `~1` or OR the spellings.
+  trailing `*` works; for internal variation OR the spellings (or use `~1`
+  on a word of seven letters or more).
 
 ## Historic spelling
 
+General rules and German words. For French, Latin, Italian and English words read
+topic `spelling_in_other_languages` as well.
+
 Pre-1900 orthography differs from modern German, and the index does **no**
-spelling normalisation. One modern spelling systematically undercounts:
-searching a term like *Arznei* (medicine) with its period spellings OR-ed in
-(`Arzney|Arznei|Arzeney`) returns **over 60% more** records than the modern
-form alone — and that ratio worsens the further back you go.
+spelling normalisation. One modern spelling systematically undercounts, and the
+gap widens the further back you go: before 1800, `Heirat|Heirath|Heyrath` finds
+far more records than `Heirat` alone.
 
 - **Case is folded everywhere; diacritics only in the catalogue scopes.** Never
   spend a query on case (`messager boiteux` finds *Messager Boiteux*). Accents
@@ -249,8 +257,22 @@ form alone — and that ratio worsens the further back you go.
   records in any scope. So in the default scope, and wherever full text or
   foldouts matter, **OR the accent variants** (`Cholera|choléra`). `ü`→`ue` is a
   spelling variant everywhere, so OR that too.
-- Typical shifts: *th*→*t* (Thal/Tal), *ey*→*ei* (Arzney/Arznei), *C*→*K*
-  (Carte/Karte), *ck*→*k*, Latinised names (Jacobus/Jakob).
+- Typical shifts: *th*→*t* (Thal/Tal, Heirath/Heirat), *ey*→*ei* (Arzney/Arznei),
+  *C*→*K* (Carte/Karte), *ck*→*k*, and in southern and Swiss print also *k*→*ck*
+  and *z*→*tz* (Zwek/Zweck, Gesez/Gesetz), *-niß*/*-nuß*→*-nis* (Gefängniß/Gefängnis),
+  *eu*→*ei* (Heurath/Heirat), an inserted *e* (Arzeney/Arznei), *ß*→*ss*
+  (Straße/Strasse), Latinised names (Jacobus/Jakob).
+- **German words with an s, in books of any year up to 1900:** the OCR of Fraktur
+  sometimes keeps the printed ſ. When the user wants everything, OR the ſ-form in
+  full text: `Verfassung|Verfaſſung`. An s at the end of a word or of a part of it
+  stays: `Geſchichtsbuch`. Before about 1825 it also reads ſ as f, mostly a double
+  one or one before a vowel: `Wasser|Waffer`, `Besitz|Befitz`. Read what such a form
+  finds when it is a word too (*Reise*/*Reife*).
+- **German words with an ä, before about 1850:** the OCR sometimes reads ä as å, which
+  the search keeps apart: `Hände|Hånde`, `länger|långer`.
+- **German words with tz, in books of any year up to 1900, most of all before 1850:**
+  the OCR often reads tz as ß: `Gesetz|Geseß`, `jetzt|jeßt`. Leave such a form out
+  when it is a word too (*Schutz*/*Schuß*). Quote the word with tz.
 - **OR the endings too, for each spelling.** The index matches whole words, so
   `Lawine|Lauine` misses *Lawinen* and *Lauinen*, and `Welschkorn` misses
   *Welschkorns*. A stem (`Lawine*`) finds all the endings, but use one only when no
@@ -258,12 +280,35 @@ form alone — and that ratio worsens the further back you go.
   `Gefangn*` (for *Gefangniß*, prison) mostly finds *Gefangnen*, prisoners. To see
   what a stem brings in, exclude the forms you know
   (`Lauin* -Lauine -Lauinen`) and read some of the hits.
-- For any term where recall matters, OR the era spellings (`Thal|Tal`) or add
-  a fuzzy `~1`; a mid-word wildcard (`Bur*hardt`) finds nothing in the
-  catalogue scopes.
-- The same goes for **French and Latin** material (two-fifths of the
-  collection is not German): try the Latin title of a work when the vernacular
-  one comes up empty.
+- Spellings of the same word can be OR-ed freely. A different word of the period
+  (*Blattern* for *Pocken*, *Ehe* for *Heirat*) or a shift that can make another
+  word (*eu*, *ä*→*e*, *s*→*ss*: Feier/Feuer; ss/ß between vowels: Masse/Maße)
+  needs a look at its hits first.
+- Search with the OCR's misreadings (*Waffer*, *Hånde*, *Geseß*) and the kept ſ
+  (*Verfaſſung*), but never report them as period spellings.
+- To check what a form adds, count `Form -Term` with the exact term, never
+  `Term*`: a stem exclusion removes every form that begins with the term
+  (`Heirath -Heirat*` finds nothing). Then run `sgbr_facet_values` with
+  `facet: "language"` over the same query: a form whose added records are mostly
+  not German is a foreign word (`tuer` is French).
+- A form with only a handful of records is not necessarily a typo. Dialect and
+  early forms are rare (*Hüroot*, Swiss German for Heirat), and their few hits
+  are quick to read.
+- Quote a hyphenated or two-word form as a phrase (`"Weh Mutter"`): the search
+  splits words at hyphens, so a bare `Weh-Mutter` matches *Weh* and *Mutter*
+  anywhere.
+- A `language` filter on `Deutsch` alone drops records catalogued
+  `Schweizerdeutsch`. For German material, filter on both.
+- For any term where recall matters, OR the era spellings (`Thal|Tal`). A fuzzy
+  `~1` helps only for words of seven letters or more (`Gefängnis~1` finds
+  *Gefängniß* and *Gefängniss*). There it catches forms one letter away,
+  inflections included. It never reaches forms two letters away (*Gefängnuß*,
+  *Creutz*), so OR those as well. On shorter words `~1` brings in many records
+  that hold no form of the word at all (`Tier~1`, and even `Weizen~1`), and it
+  can miss the main period spelling (`Brot~1` misses most *Brod*), so OR the
+  spellings instead. A fuzzy search returns no snippets, and its count includes
+  inflections, so it does not compare with an exact count. A mid-word wildcard
+  (`Bur*hardt`) finds nothing in the catalogue scopes.
 - **A title-scoped hit may not show your phrase in its displayed title.**
   `search.title` also indexes variant and uniform titles, so
   `"Alemannische Gedichte"` (scope `title`) returns an item shown as
@@ -290,40 +335,63 @@ form alone — and that ratio worsens the further back you go.
   contributor of matching records, not just people named X, and its counts are
   scoped to your query — take the form from the facet, the count from
   `sgbr_search`; see topic `facets`.)
-- **Latin, French, Italian and English words with an s, in books of before about 1820:** roman type
-  printed a long s (ſ) that the OCR reads as f or keeps as ſ, and full-text search
-  matches neither with s. OR both forms, with every s but a final one changed:
-  `possessio|poffeffio|poſſeſſio`, `raison|raifon|raiſon`. Without them many of the
-  older books are missed. Leave out the f-form where it is a word of its own (Latin
-  *sero*/*fero*, English *same*/*fame*, *sound*/*found*); the ſ-form never is. Quote the word with s.
-- **German words with an s, in books of any year up to 1900:** the OCR of Fraktur
-  seldom reads ſ as f, but sometimes keeps it. When the user wants everything, OR the
-  ſ-form in full text: `Verfassung|Verfaſſung`. An s at the end of a word or of a
-  part of it stays: `Geſchichtsbuch`.
-- **Latin and English words with *ae* or *oe* and French words with *œ*, in books of any year:** the
-  full text often has the pair as one letter (*æ*, *œ*), and full-text search does not
-  match the two. OR both, in endings too: `naturae|naturæ`, `coeur|cœur`. If the word
-  also has an s, most books of before about 1820 need both changes at once:
-  `quaestio|quæstio|quaeftio|quæftio|quaeſtio|quæſtio`. In titles the plain spelling finds both.
-- **French and Italian words that begin with a vowel or h, in books of any year:** full
-  text keeps *l'histoire* as one word, so `histoire` misses it. OR the elided forms:
-  `histoire|l'histoire|d'histoire`, in Italian
+
+## Spelling in other languages
+
+French, Latin, Italian and English words; about two-fifths of the collection is
+not German. The general rules (accents, endings, fuzzy search, checking what a form
+adds) are in topic `historic_spelling`. The first three points below apply to several
+languages, and one word can need more than one of them.
+
+- **Latin, French, Italian and English words with an s, in books of before about
+  1820:** roman type printed a long s (ſ) that the OCR reads as f or keeps as ſ, and
+  full-text search matches neither with s. OR both forms, with every s but a final one
+  changed: `possessio|poffeffio|poſſeſſio`, `raison|raifon|raiſon`. Without them many
+  of the older books are missed. Leave out the f-form where it is a word of its own
+  (Latin *sero*/*fero*, English *same*/*fame*, *sound*/*found*); the ſ-form never is.
+  Quote the word with s.
+- **Latin and English words with *ae* or *oe* and French words with *œ*, in books of
+  any year:** the full text often has the pair as one letter (*æ*, *œ*), and full-text
+  search does not match the two. OR both, in endings too: `naturae|naturæ`,
+  `coeur|cœur`. If the word also has an s, most books of before about 1820 need both
+  changes at once: `quaestio|quæstio|quaeftio|quæftio|quaeſtio|quæſtio`. In titles the
+  plain spelling finds both.
+- **French and Italian words that begin with a vowel or h, in books of any year:**
+  full text keeps *l'histoire* as one word, so `histoire` misses it. OR the elided
+  forms: `histoire|l'histoire|d'histoire`, in Italian
   `arte|l'arte|d'arte|dell'arte|all'arte|dall'arte|nell'arte|sull'arte`. If the word
-  also has a long s, its other readings need them too (`l'hiftoire|l'hiſtoire`). Type the
-  straight apostrophe ('): the curly one (’) finds almost nothing. In titles the bare word
-  finds them all, except on fold-out plates.
-- **Italian words, in books of any year:** OR *j* for an *i* between vowels, at the
-  start and in the plural of words in *-io*, which also ends in *-ii*
-  (`gennaio|gennajo`, `ieri|jeri`, `studi|studj|studii`). Other shifts:
-  `ufficio|uffizio|officio`, `pubblico|publico`, `immagine|imagine`, and *perchè* for
-  *perché*. Search singular and plural.
-- **English words, in books of any year:** OR the British and the American form, since
-  the collection has books from both (`colour|color`, `civilisation|civilization`),
-  and `connection|connexion`, `encyclopaedia|encyclopædia|encyclopedia`. Add a
-  `language` filter: *color* is a Latin and a Spanish word too. Mostly before 1800, also
-  *-ick* (`public|publick`), `show|shew`, `expense|expence`, `surprise|surprize`,
-  `complete|compleat`. *Today* was mostly printed *to-day*: `"to day"` finds it, but
-  *from day to day* as well.
+  also has a long s, its other readings need them too (`l'hiftoire|l'hiſtoire`). Type
+  the straight apostrophe ('): the curly one (’) finds almost nothing. In titles the
+  bare word finds them all, except on fold-out plates.
+- **French:** *-oi-* for *-ai-* (françois/français, connoître/connaître,
+  disoit/disait, seroient/seraient),
+  *-ans*/*-ens* for *-ants*/*-ents* (enfans/enfants), *tems*/temps, *y* for *i*
+  (roy/roi), a mute *s* (teste/tête), missing or other accents (siecle, siécle).
+  Search singular and plural: *enfans* is the plural of *enfant*.
+- **Latin adverbs, before about 1800:** many have an accent, which full text keeps
+  apart: `certe|certè`, `primo|primò`, `minus|minùs`.
+- **Latin:** *j*/*i* and *v*/*u* (major/maior), *y*/*i* (sylva/silva), *ae*/*oe*/*e*
+  (foemina/femina, coelum/caelum), *ch*, *th* and *ph* (lachryma, author), doubled
+  letters. Search the endings too, since a word is matched whole
+  (`lacrima|lacrimae|lacrimam|lacrimis`), or a stem (`lacrim*`) when no other word
+  begins that way.
+- **Italian:** OR *j* for an *i* between vowels, at the start and in the plural of
+  words in *-io*, which also ends in *-ii* (`gennaio|gennajo`, `ieri|jeri`,
+  `studi|studj|studii`). The Latin genitive has the same *-ii* (*studii*, *collegii*),
+  so expect Latin passages among the hits, even with a `language` filter on
+  `Italienisch`. Other shifts: `ufficio|uffizio|officio`, `pubblico|publico`,
+  `immagine|imagine`, and *perchè* for *perché*. Many words also lose the last vowel
+  (`condizione|condizion`, `andare|andar`). Search singular and plural.
+- **English:** OR the British and the American form, since the collection has books
+  from both (`colour|color`, `civilisation|civilization`), and `connection|connexion`,
+  `encyclopaedia|encyclopædia|encyclopedia`. Add a `language` filter: *color* is a
+  Latin and a Spanish word too. Mostly before 1800, also *-ick* (`public|publick`),
+  `show|shew`, `expense|expence`, `surprise|surprize`, `complete|compleat`, and an
+  apostrophe for a silent *e* (`called|call'd`, `heaven|heav'n`). *Today*
+  was mostly printed *to-day*: `"to day"` finds it, but *from day to day* as well.
+- Search with the misread and joined forms (*poffeffio*, *quæftio*, *l'histoire*), but
+  never report them as period spellings.
+- **Titles:** try the Latin title of a work when the vernacular one comes up empty.
 
 ## OCR text
 
