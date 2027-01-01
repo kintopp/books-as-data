@@ -125,7 +125,7 @@ Note: The inconsistent mix of languages in the answers is a side-effect of Claud
 
 ## Reading the Full Text
 
-`sgbr_get_fulltext` reads a digitised book's OCR text in sections, or a span of scan pages with each page marked. The text is uncorrected machine recognition of mostly Fraktur print — usable for finding and skimming, never quotable without verification. For page-level work, `sgbr_locate_text` finds the scanned page for a phrase, `sgbr_get_page_ocr` returns that page's text and layout boxes, and `sgbr_inspect_image` checks the crucial passage against the page image.
+`sgbr_get_fulltext` reads a digitised book's OCR text in sections, or a span of scan pages with each page marked. The text is uncorrected machine recognition, of Fraktur print for most German books — usable for finding and skimming, never quotable without verification. For page-level work, `sgbr_locate_text` finds the scanned page for a phrase, `sgbr_get_page_ocr` returns that page's text and layout boxes, and `sgbr_inspect_image` checks the crucial passage against the page image.
 
 ### 9. Finding Dialect Poetry despite poor OCR
 

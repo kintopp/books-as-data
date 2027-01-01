@@ -52,8 +52,9 @@ is cheaper and more informative than paging through search results.
 - OR period spellings wherever recall matters (topic `historic_spelling` lists
   the shifts, `spelling_in_other_languages` those of French, Latin, Italian and
   English), and accent variants too — only title/author/subject scope folds
-  them, and never for fold-out plates. For a French or Italian word that begins
-  with a vowel or h, OR the forms with an article as well
+  them, and never for fold-out plates. OR the endings of each spelling too,
+  since a word is matched whole (`Lawine|Lawinen|Lauine|Lauinen`). For a French
+  or Italian word that begins with a vowel or h, OR the forms with an article as well
   (`histoire|l'histoire|d'histoire`). The same topics list common OCR misreadings
   to OR in (`jetzt|jeßt`, `raison|raifon`). A fuzzy `~1` helps only on words of
   seven letters or more.
@@ -372,7 +373,8 @@ languages, and one word can need more than one of them.
   apart: `certe|certè`, `primo|primò`, `minus|minùs`.
 - **Latin:** *j*/*i* and *v*/*u* (major/maior), *y*/*i* (sylva/silva), *ae*/*oe*/*e*
   (foemina/femina, coelum/caelum), *ch*, *th* and *ph* (lachryma, author), doubled
-  letters. Search the endings too, since a word is matched whole
+  letters (littera/litera). A form you make yourself by adding an h or doubling a
+  letter is often another word or a piece of one: read what it finds. Search the endings too, since a word is matched whole
   (`lacrima|lacrimae|lacrimam|lacrimis`), or a stem (`lacrim*`) when no other word
   begins that way.
 - **Italian:** OR *j* for an *i* between vowels, at the start and in the plural of
@@ -395,11 +397,19 @@ languages, and one word can need more than one of them.
 
 ## OCR text
 
-- The full text is **uncorrected OCR of mostly Fraktur print**. Expect
-  systematic confusions (long-s read as f, u/n swaps, broken hyphenation).
+- The full text is **uncorrected OCR**, of Fraktur print for most German books
+  and of roman type otherwise. Expect systematic misreadings: a long s read as f,
+  in German books also tz read as ß and ä as å, other letters now and then, and
+  words divided at line ends. Full-text search matches the text as the OCR has
+  it, so each of these costs hits: topics `historic_spelling` and
+  `spelling_in_other_languages` list the forms to OR in.
   Don't present an OCR passage as a faithful transcription of a source that
   matters; for individual critical passages, or when the user asks, verify the
   wording against the page image ("Verify before you quote" in topic `patterns`).
+- **A word divided at a line end is not found as a whole.** Search sees its two
+  pieces as two words, so a book that has the word only in that form is missed,
+  and no spelling brings it back. Within one volume the page scan of
+  `sgbr_locate_text` (`engine: "page_scan"`) joins such words.
 - **Whole page images are context-expensive — fetch them deliberately.** Reach for
   `sgbr_inspect_image` for inherently visual material (maps, plates, illustrations,
   music notation) or a decisive passage — a full page is large and accumulates in the
@@ -449,6 +459,10 @@ languages, and one word can need more than one of them.
   other listed scan, volume or library copy, left unsearched). Content search misses a phrase
   inside a compound, in another accent form, or split at a line break: when its
   hits look incomplete, re-run with `engine: "page_scan"`.
+  A misread word is found only as misread, and the page scan keeps *æ* and *œ*
+  apart from *ae* and *oe*: when a word finds nothing, locate it in the form the
+  OCR has, as a search snippet shows it (*poffeffio* for *possessio*, *Geseß* for
+  *Gesetz*, *quæstio* for *quaestio*).
   Then confirm the wording with `sgbr_get_page_ocr` (that page's own OCR text +
   line/word boxes, cheapest) or `sgbr_inspect_image` on the returned `region_pct`;
   only a page confirmed this way — its own OCR or its image — earns `?page=N`. Because the OCR is uncorrected, a
@@ -573,9 +587,9 @@ claim no broader than the data supports:
   significance. State what was counted: records in this corpus matching this
   query.
 - **Absence in a count is not absence in the world.** Low `coverage_pct`, OCR
-  misreads, period spelling, and the availability class (topic `collection`) all
-  suppress hits — a thin full-text count often means the OCR misread the word,
-  not that the topic is missing. Argue from absence only after checking coverage
+  misreads, words divided at line ends, period spelling, and the availability
+  class (topic `collection`) all suppress hits — a thin full-text count often
+  means the OCR misread the word, not that the topic is missing. Argue from absence only after checking coverage
   and triangulating: metadata scope (`title`/`subject`), spelling variants, fuzzy,
   and, when the answer could be a map, table or picture, a separate
   `object_type: ["foldout"]` search with no year filter (topic `foldouts`).
