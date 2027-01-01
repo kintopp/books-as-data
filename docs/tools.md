@@ -188,7 +188,7 @@ Retrieve the machine-readable **OCR full text** of a digitised item, one bounded
 | `page_from` | int (≥ 1) | — | Read from this scan page (the numbering sgbr_locate_text, sgbr_get_page_ocr and the viewer's ?page=N use) instead of the whole book. Each page is marked `--- page N ---`. |
 | `page_to` | int (≥ 1) | — | Last scan page to read (inclusive; defaults to page_from; at most 50 pages per call). Requires page_from. |
 | `offset` | int (≥ 0) | `0` | 0-based character offset into the full text (or into the page span). Use the `next_offset` from a prior call to page forward. |
-| `max_chars` | int (500–60000) | `15000` | Max characters to return in this window (15000 default, 60000 max). The window snaps to a word boundary. |
+| `max_chars` | int (500–35000) | `15000` | Max characters to return in this window (15000 default, 35000 max). The window snaps to a word boundary. |
 <!-- /generated -->
 
 Notes:

@@ -229,11 +229,11 @@ export const COLLECTION_CACHE_TTL_MS = 5 * 60 * 1000;
 // authenticated human in a browser — it is not something a tool can fetch.
 export const FRONTEND_BASE_URL = baseUrl(process.env.SGBR_FRONTEND_URL, 'https://books-as-data.ch');
 
-// Full-text windowing. A whole book is ~650k chars; both response channels
-// (text + structuredContent) carry the slice, so keep 2×window under
-// RESULT_CHAR_CEILING (150k). Default a comfortable page; cap the max.
+// Full-text windowing. A whole book is ~650k chars. The max is set by Claude Code,
+// which passes the model one channel and saves a result over 25k tokens or 50k chars
+// to a file instead: dense Latin or Greek OCR runs at ~1.5 chars per token, not 4.
 export const DEFAULT_FULLTEXT_MAX_CHARS = 15000;
-export const MAX_FULLTEXT_MAX_CHARS = 60000;
+export const MAX_FULLTEXT_MAX_CHARS = 35000;
 
 // Prompt-injection boundary line prefixed to OCR in the human-readable
 // text channel only (structuredContent keeps the raw text; a host that shows the
@@ -265,13 +265,14 @@ export const FULLTEXT_CACHE_TTL_MS = 5 * 60 * 1000;
 
 // sgbr_get_fulltext page_from/page_to read the mediaserver's per-page text, NOT
 // the full-text service's `/<from>-<to>` range form, which allows only 100
-// requests per IP per day. ~2k chars a page puts 50 pages near the
-// MAX_FULLTEXT_MAX_CHARS window anyway.
+// requests per IP per day. At ~2k chars a page, 50 pages take about three
+// MAX_FULLTEXT_MAX_CHARS windows.
 export const MAX_FULLTEXT_PAGE_SPAN = 50;
 
-// Per-tool result size ceiling (chars). claude.ai / Claude Desktop cap ~150k;
-// Claude Code ~25k tokens. Keep well under to leave headroom for the text +
-// structuredContent channels (a host may meter both).
+// Per-tool result size ceiling (chars), from claude.ai / Claude Desktop's ~150k cap.
+// Keep well under to leave headroom for the text + structuredContent channels (a host
+// may meter both). It does not keep a result under Claude Code's lower limit (see
+// MAX_FULLTEXT_MAX_CHARS).
 export const RESULT_CHAR_CEILING = posIntEnv('SGBR_RESULT_CHAR_CEILING', 150000, { min: 1000, max: 5_000_000 });
 
 // A record rides on BOTH channels (rendered text + the structuredContent copy)
@@ -279,8 +280,8 @@ export const RESULT_CHAR_CEILING = posIntEnv('SGBR_RESULT_CHAR_CEILING', 150000,
 // at 40% of the ceiling (an 80% safe fraction ÷ 2 copies): their SUM then stays
 // ~20% under the ceiling even if the host meters both together — an undocumented
 // question, so stay defensively below it (mirrors GLOBALISE
-// effectiveResultBudgetBytes / RIJKS+ SAFE_RESULT_BUDGET). get_fulltext encodes the
-// same 2×window ≤ 0.8×ceiling rule as MAX_FULLTEXT_MAX_CHARS (both land at 60k).
+// effectiveResultBudgetBytes / RIJKS+ SAFE_RESULT_BUDGET). Not lowered to
+// MAX_FULLTEXT_MAX_CHARS: page OCR regions cut by this budget cannot be paged to.
 export const PER_CHANNEL_RESULT_BUDGET = Math.floor(RESULT_CHAR_CEILING * 0.8 / 2);
 
 // sgbr_get_page_ocr splits its structuredContent budget between the plain-text
