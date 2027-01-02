@@ -17,7 +17,8 @@ import {
   FRONTEND_BASE_URL, FULLTEXT_INJECTION_BOUNDARY, PER_CHANNEL_RESULT_BUDGET,
   RESULT_CHAR_CEILING, LOCATE_FAILED_PAGES_LIST_CAP, LOCATE_SNIPPET_CONTEXT_CHARS,
 } from '../src/config.js';
-import { KNOWN_OCR_SCAN, KNOWN_OCR_PAGE, KNOWN_OCR_PHRASE, LIVE } from './helpers.js';
+import { fetchContentSearch } from '../src/contentsearch/client.js';
+import { KNOWN_OCR_SCAN, KNOWN_OCR_PAGE, KNOWN_OCR_PHRASE, KNOWN_MISREAD_ID, LIVE } from './helpers.js';
 
 // A small hOCR fixture: 2 blocks, 4 lines, 15 words. Deliberately contains the
 // phrase "in Basel" ONCE (spanning the end of line A / start of line B) plus
@@ -600,6 +601,18 @@ test(
     const regions = locateRegions(parsed, phraseNorm, 'line');
     assert.ok(regions.length >= 1, 'expected at least one matching line region');
     for (const r of regions) assert.equal(r.region_pct.length, 4);
+  },
+);
+
+// The guide's advice to locate a word in the form the OCR has rests on this.
+test(
+  'live: Content Search finds a misread long s and a ligature only in the form the OCR has',
+  { skip: !LIVE },
+  async () => {
+    const hits = async (phrase) => (await fetchContentSearch(KNOWN_MISREAD_ID, phrase) ?? []).length;
+    assert.deepEqual([await hits('possunt'), await hits('quaedam')], [0, 0]);
+    assert.ok(await hits('poffunt') > 0, 'the f-form is found');
+    assert.ok(await hits('quædam') > 0, 'the form with the ligature is found');
   },
 );
 

@@ -38,6 +38,9 @@ export const KNOWN_OCR_SCAN = 'ZBZ-00057370';
 export const KNOWN_OCR_PAGE = 5;
 export const KNOWN_OCR_PHRASE = 'Beschäftigungen';
 
+// A Latin book of 1743 whose OCR has the long s as f (poffunt) and ae as one letter (quædam).
+export const KNOWN_MISREAD_ID = 'id991008492219705501_UBBE-00061769';
+
 // Fold-out plate fixture. The one record shape no offline stub can be trusted to
 // model, because its shape is exactly what moved: before 2026-08-10 a plate had no
 // `sgbrScannedDigIds`, and the relaunched index fills it with the PARENT volume's
